@@ -157,26 +157,45 @@
           </div>
         </div>
 
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:0.85rem;">
+          <span style="font-size:0.85rem; color:var(--muted);">Configura el ciclo, la carrera/modalidad y la categoría de seguimiento:</span>
+          <div id="controles-gestion-ciclo" style="display:none; gap:0.5rem; flex-wrap:wrap;">
+            <button id="btn-abrir-ciclo" type="button" class="secondary" style="padding:0.4rem 0.75rem; font-size:0.82rem;">+ Nuevo año / ciclo</button>
+            <button id="btn-abrir-asignar-plan" type="button" style="padding:0.4rem 0.75rem; font-size:0.82rem;">+ Registrar / asignar carrera</button>
+          </div>
+        </div>
+
         <div class="grid-filtros">
           <div>
             <label for="select-ciclo">Año / Ciclo de seguimiento</label>
             <select id="select-ciclo"></select>
           </div>
           <div>
-            <label for="select-plan">Plan de estudio / Carrera</label>
+            <label for="select-plan">Plan de estudio / Carrera (y modalidad)</label>
             <select id="select-plan"></select>
           </div>
           <div>
-            <label for="select-categoria">Categoría</label>
+            <label for="select-modalidad-filtro">Modalidad (alcance de la guía)</label>
+            <select id="select-modalidad-filtro">
+              <option value="AUTO">Según plan seleccionado</option>
+              <option value="nueva">Carrera nueva (Ind. 1, 2, 3, 4, 8 y 9)</option>
+              <option value="actualizada">Actualización y rediseño (Ind. 1–9)</option>
+              <option value="redisenada">Rediseño / Actualización (Ind. 1–9)</option>
+            </select>
+          </div>
+          <div>
+            <label for="select-categoria">Categoría de seguimiento e indicadores</label>
             <select id="select-categoria">
-              <option value="TODAS">Todas las categorías</option>
-              <option value="CD">CD — Docencia</option>
-              <option value="VE">VE — Vinculación con el entorno</option>
-              <option value="SG">SG — Seguimiento a graduados</option>
-              <option value="PI">PI — Seguimiento al plan de implementación</option>
+              <option value="TODAS">Todas las categorías (Ind. 1–9)</option>
+              <option value="CD">Categoría 1: Docencia (CD) — Ind. 1, 2 y 3</option>
+              <option value="VE">Categoría 2: Vinculación con el entorno (VE) — Ind. 4</option>
+              <option value="SG">Categoría 3: Seguimiento a graduados (SG) — Ind. 5, 6 y 7</option>
+              <option value="PI">Categoría 4: Seguimiento al plan de implementación (PI) — Ind. 8 y 9</option>
             </select>
           </div>
         </div>
+
+        <div id="resumen-alcance-box" class="guia-box" style="display:none; margin-top:0.85rem;"></div>
         <p id="info-plan" style="color:var(--muted); font-size:0.85rem; margin-bottom:0; margin-top:0.75rem;"></p>
       </div>
 
@@ -305,7 +324,93 @@
     </div>
   </div>
 
-  <script type="module">
+  <!-- Modal para crear nuevo año / ciclo de seguimiento -->
+  <div id="modal-ciclo" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-ciclo-titulo">
+    <div class="modal-panel">
+      <h3 id="modal-ciclo-titulo" style="margin-top:0;">Nuevo año / ciclo de seguimiento</h3>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:-0.35rem;">
+        Crea un nuevo período anual para registrar y dar seguimiento a evidencias.
+      </p>
+      <form id="form-nuevo-ciclo">
+        <div class="grid-filtros" style="margin-top:0; margin-bottom:0.85rem;">
+          <div>
+            <label for="ciclo-anio">Año</label>
+            <input type="number" id="ciclo-anio" min="2020" max="2040" placeholder="Ej. 2027" required />
+          </div>
+          <div>
+            <label for="ciclo-estado">Estado inicial</label>
+            <select id="ciclo-estado">
+              <option value="activo">activo</option>
+              <option value="en_preparacion">en_preparacion</option>
+              <option value="cerrado">cerrado</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:0.95rem;">
+          <label for="ciclo-etiqueta">Etiqueta del ciclo</label>
+          <input type="text" id="ciclo-etiqueta" placeholder="Ej. Seguimiento anual 2027" required />
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <button type="submit">Crear ciclo</button>
+          <button type="button" id="btn-cerrar-ciclo" class="secondary">Cancelar</button>
+          <span id="msg-nuevo-ciclo" style="font-size:0.85rem;"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal para registrar o asignar carrera/plan al ciclo con modalidad -->
+  <div id="modal-asignar-plan" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-plan-titulo">
+    <div class="modal-panel">
+      <h3 id="modal-plan-titulo" style="margin-top:0;">Registrar / asignar carrera o plan al ciclo</h3>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:-0.35rem;">
+        Selecciona una carrera existente o crea una nueva, define su modalidad según el alcance de la guía y vincúlala al ciclo activo.
+      </p>
+      <form id="form-asignar-plan">
+        <div style="margin-bottom:0.85rem;">
+          <label for="plan-existente">Carrera / Plan registrado</label>
+          <select id="plan-existente"></select>
+        </div>
+
+        <div id="bloque-nueva-carrera" style="display:none; padding:0.75rem; background:#f8fafc; border:1px solid var(--border); border-radius:8px; margin-bottom:0.85rem;">
+          <div style="margin-bottom:0.65rem;">
+            <label for="nuevo-plan-nombre">Nombre de la carrera / Plan de estudio</label>
+            <input type="text" id="nuevo-plan-nombre" placeholder="Ej. Doctorado en Medicina / Licenciatura..." />
+          </div>
+          <div>
+            <label for="nuevo-plan-codigo">Código de plan (opcional)</label>
+            <input type="text" id="nuevo-plan-codigo" placeholder="Ej. PLAN-2026-01" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:0.85rem;">
+          <label for="plan-modalidad">Modalidad / Tipo de intervención (Alcance de la guía)</label>
+          <select id="plan-modalidad" required>
+            <option value="nueva">Carrera nueva (Aplica Ind. 1, 2, 3, 4, 8 y 9 — Plan de Implementación)</option>
+            <option value="actualizada">Actualización y rediseño de carrera (Aplica Ind. 1 al 9 — Programación de actividades)</option>
+            <option value="redisenada">Rediseño de carrera (Aplica Ind. 1 al 9 — Programación de actividades)</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:0.95rem;">
+          <label for="seg-estado-ciclo">Estado en el ciclo</label>
+          <select id="seg-estado-ciclo">
+            <option value="en_seguimiento">en_seguimiento</option>
+            <option value="activo">activo</option>
+            <option value="cerrado">cerrado</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <button type="submit">Guardar asignación</button>
+          <button type="button" id="btn-cerrar-asignar-plan" class="secondary">Cancelar</button>
+          <span id="msg-asignar-plan" style="font-size:0.85rem;"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+    <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
     const SUPABASE_URL = "https://xpprfdklskqtcetcujik.supabase.co";
@@ -384,9 +489,33 @@
     const subtituloUsuario = document.getElementById("subtitulo-usuario");
     const rolesTexto = document.getElementById("roles-texto");
     const avisoLectura = document.getElementById("aviso-lectura");
+    const controlesGestionCiclo = document.getElementById("controles-gestion-ciclo");
+    const btnAbrirCiclo = document.getElementById("btn-abrir-ciclo");
+    const btnAbrirAsignarPlan = document.getElementById("btn-abrir-asignar-plan");
     const selectCiclo = document.getElementById("select-ciclo");
     const selectPlan = document.getElementById("select-plan");
+    const selectModalidadFiltro = document.getElementById("select-modalidad-filtro");
     const selectCategoria = document.getElementById("select-categoria");
+    const resumenAlcanceBox = document.getElementById("resumen-alcance-box");
+
+    const modalCiclo = document.getElementById("modal-ciclo");
+    const formNuevoCiclo = document.getElementById("form-nuevo-ciclo");
+    const btnCerrarCiclo = document.getElementById("btn-cerrar-ciclo");
+    const msgNuevoCiclo = document.getElementById("msg-nuevo-ciclo");
+    const cicloAnio = document.getElementById("ciclo-anio");
+    const cicloEtiqueta = document.getElementById("ciclo-etiqueta");
+    const cicloEstado = document.getElementById("ciclo-estado");
+
+    const modalAsignarPlan = document.getElementById("modal-asignar-plan");
+    const formAsignarPlan = document.getElementById("form-asignar-plan");
+    const btnCerrarAsignarPlan = document.getElementById("btn-cerrar-asignar-plan");
+    const msgAsignarPlan = document.getElementById("msg-asignar-plan");
+    const planExistente = document.getElementById("plan-existente");
+    const bloqueNuevaCarrera = document.getElementById("bloque-nueva-carrera");
+    const nuevoPlanNombre = document.getElementById("nuevo-plan-nombre");
+    const nuevoPlanCodigo = document.getElementById("nuevo-plan-codigo");
+    const planModalidad = document.getElementById("plan-modalidad");
+    const segEstadoCiclo = document.getElementById("seg-estado-ciclo");
     const infoPlan = document.getElementById("info-plan");
     const tablaIndicadores = document.getElementById("tabla-indicadores");
     const tablaEvidencias = document.getElementById("tabla-evidencias");
@@ -422,6 +551,7 @@
       puedeConsolidar: false
     };
     let catalogoIndicadores = [];
+    let catalogoPlanesEstudio = [];
     let planesCicloActual = [];
     let evidenciasActuales = [];
     let evidenciaEnEdicion = null;
@@ -503,20 +633,58 @@
 
       avisoLectura.style.display = permisos.esSoloLectura ? "inline-block" : "none";
       btnExportar.style.display = permisos.puedeConsolidar ? "inline-block" : "none";
+      controlesGestionCiclo.style.display = (permisos.puedeEditar && !permisos.esSoloLectura) ? "flex" : "none";
+    }
+
+    function etiquetaModalidad(tipo) {
+      if (tipo === "nueva") return "Carrera nueva (Ind. 1, 2, 3, 4, 8 y 9)";
+      if (tipo === "actualizada") return "Actualización y rediseño (Ind. 1–9)";
+      if (tipo === "redisenada") return "Rediseño / Actualización (Ind. 1–9)";
+      return tipo || "Sin modalidad definida";
+    }
+
+    function instrumentoPorModalidad(tipo) {
+      if (tipo === "nueva") return "Plan de Implementación";
+      if (tipo === "actualizada" || tipo === "redisenada") return "Programación de actividades";
+      return "Instrumento según plan";
+    }
+
+    function actualizarResumenAlcance(tipoEfectivo, cat) {
+      const esNueva = tipoEfectivo === "nueva";
+      const textoModalidad = esNueva
+        ? "<strong>Alcance — Carrera nueva:</strong> aplican los indicadores <strong>1, 2, 3, 4, 8 y 9</strong> (los indicadores 5, 6 y 7 de seguimiento a graduados no aplican para carreras nuevas). Instrumento de referencia para Ind. 8 y 9: <strong>Plan de Implementación</strong>."
+        : "<strong>Alcance — Actualización y rediseño de carrera:</strong> aplican los indicadores <strong>1, 2, 3, 4, 5, 6, 7, 8 y 9</strong>. Instrumento de referencia para Ind. 8 y 9: <strong>Programación de actividades</strong>.";
+
+      const mapaCat = {
+        TODAS: "Mostrando todas las categorías (CD: Ind. 1–3, VE: Ind. 4, SG: Ind. 5–7, PI: Ind. 8–9).",
+        CD: "Categoría 1 — Docencia (CD): vincula los indicadores 1, 2 y 3.",
+        VE: "Categoría 2 — Vinculación con el entorno (VE): vincula el indicador 4.",
+        SG: "Categoría 3 — Seguimiento a graduados (SG): vincula los indicadores 5, 6 y 7 (aplica a carreras actualizadas o rediseñadas con graduados).",
+        PI: "Categoría 4 — Seguimiento al plan de implementación o programación de actividades (PI): vincula los indicadores 8 y 9."
+      };
+
+      resumenAlcanceBox.style.display = "block";
+      resumenAlcanceBox.innerHTML = `
+        <div>${textoModalidad}</div>
+        <div style="margin-top:0.35rem; color:#334155;">${mapaCat[cat] || ""}</div>
+      `;
     }
 
     function renderIndicadores() {
       const seg = planesCicloActual.find(p => p.id === selectPlan.value);
       const plan = seg?.planes_estudio;
-      const tipo = plan?.tipo_intervencion || null;
+      const tipoPlan = plan?.tipo_intervencion || null;
+      const tipoEfectivo = selectModalidadFiltro.value === "AUTO" ? tipoPlan : selectModalidadFiltro.value;
       const cat = selectCategoria.value;
 
       infoPlan.textContent = plan
-        ? `Carrera: ${plan.nombre_carrera} | Intervención: ${tipo} | Estado del ciclo: ${seg.estado_ciclo}`
+        ? `Carrera: ${plan.nombre_carrera} | Modalidad del plan: ${etiquetaModalidad(tipoPlan)} | Instrumento base (Ind. 8–9): ${instrumentoPorModalidad(tipoEfectivo)} | Estado del ciclo: ${seg.estado_ciclo}`
         : "";
 
+      actualizarResumenAlcance(tipoEfectivo, cat);
+
       const filtrados = catalogoIndicadores.filter(ind =>
-        (cat === "TODAS" || ind.codigo_categoria === cat) && aplicaAPlan(ind, tipo)
+        (cat === "TODAS" || ind.codigo_categoria === cat) && aplicaAPlan(ind, tipoEfectivo)
       );
 
       tablaIndicadores.innerHTML = "";
@@ -666,7 +834,13 @@
         planesCicloActual.forEach(reg => {
           const opt = document.createElement("option");
           opt.value = reg.id;
-          opt.textContent = `${reg.planes_estudio?.nombre_carrera || "Plan"} (${reg.planes_estudio?.tipo_intervencion || ""})`;
+          const nombreCarrera = reg.planes_estudio?.nombre_carrera || "Plan";
+          const modCorto = reg.planes_estudio?.tipo_intervencion === "nueva"
+            ? "Carrera nueva"
+            : reg.planes_estudio?.tipo_intervencion
+              ? "Actualización y rediseño"
+              : "Sin modalidad";
+          opt.textContent = `${nombreCarrera} — [${modCorto}]`;
           selectPlan.appendChild(opt);
         });
       }
@@ -690,6 +864,12 @@
         .eq("vigente", true)
         .order("numero_indicador", { ascending: true });
       catalogoIndicadores = indData || [];
+
+      const { data: planesCatalogo } = await supabase
+        .from("planes_estudio")
+        .select("id, codigo_plan, nombre_carrera, tipo_intervencion")
+        .order("nombre_carrera", { ascending: true });
+      catalogoPlanesEstudio = planesCatalogo || [];
 
       const { data: ciclosData } = await supabase
         .from("ciclos_seguimiento")
@@ -1061,11 +1241,222 @@
       subtituloUsuario.textContent = "Acceso institucional";
     });
 
+    function poblarSelectorPlanesModal(planActualId = null) {
+      planExistente.innerHTML = "";
+      const optNueva = document.createElement("option");
+      optNueva.value = "__NUEVA__";
+      optNueva.textContent = "+ Nueva carrera / plan de estudio...";
+      planExistente.appendChild(optNueva);
+
+      catalogoPlanesEstudio.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.nombre_carrera} (${p.tipo_intervencion || "sin modalidad"})`;
+        planExistente.appendChild(opt);
+      });
+
+      if (planActualId && catalogoPlanesEstudio.some(p => p.id === planActualId)) {
+        planExistente.value = planActualId;
+        bloqueNuevaCarrera.style.display = "none";
+        const encontrado = catalogoPlanesEstudio.find(p => p.id === planActualId);
+        if (encontrado?.tipo_intervencion) planModalidad.value = encontrado.tipo_intervencion;
+      } else {
+        planExistente.value = "__NUEVA__";
+        bloqueNuevaCarrera.style.display = "block";
+      }
+    }
+
+    btnAbrirCiclo.addEventListener("click", () => {
+      msgNuevoCiclo.textContent = "";
+      msgNuevoCiclo.className = "";
+      const anioSugerido = new Date().getFullYear() + 1;
+      cicloAnio.value = String(anioSugerido);
+      cicloEtiqueta.value = `Seguimiento anual ${anioSugerido}`;
+      cicloEstado.value = "activo";
+      modalCiclo.style.display = "flex";
+    });
+
+    btnCerrarCiclo.addEventListener("click", () => {
+      modalCiclo.style.display = "none";
+    });
+    modalCiclo.addEventListener("click", (e) => {
+      if (e.target === modalCiclo) modalCiclo.style.display = "none";
+    });
+
+    formNuevoCiclo.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msgNuevoCiclo.className = "";
+      msgNuevoCiclo.textContent = "Guardando ciclo...";
+      const anioNum = Number(cicloAnio.value);
+      const etiquetaStr = cicloEtiqueta.value.trim();
+
+      const { data: creado, error } = await supabase
+        .from("ciclos_seguimiento")
+        .insert({
+          anio: anioNum,
+          etiqueta_ciclo: etiquetaStr,
+          estado: cicloEstado.value
+        })
+        .select("id, anio, etiqueta_ciclo")
+        .single();
+
+      if (error) {
+        msgNuevoCiclo.className = "msg-error";
+        msgNuevoCiclo.textContent = `Error: ${error.message}`;
+        return;
+      }
+
+      const { data: ciclosActualizados } = await supabase
+        .from("ciclos_seguimiento")
+        .select("id, anio, etiqueta_ciclo")
+        .order("anio", { ascending: false });
+
+      selectCiclo.innerHTML = "";
+      (ciclosActualizados || []).forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.anio} — ${c.etiqueta_ciclo}`;
+        selectCiclo.appendChild(opt);
+      });
+      if (creado?.id) selectCiclo.value = creado.id;
+
+      modalCiclo.style.display = "none";
+      await cargarPlanesDelCiclo();
+    });
+
+    btnAbrirAsignarPlan.addEventListener("click", () => {
+      msgAsignarPlan.textContent = "";
+      msgAsignarPlan.className = "";
+      nuevoPlanNombre.value = "";
+      nuevoPlanCodigo.value = "";
+      const segActual = planesCicloActual.find(p => p.id === selectPlan.value);
+      poblarSelectorPlanesModal(segActual?.planes_estudio?.id || null);
+      modalAsignarPlan.style.display = "flex";
+    });
+
+    planExistente.addEventListener("change", () => {
+      if (planExistente.value === "__NUEVA__") {
+        bloqueNuevaCarrera.style.display = "block";
+      } else {
+        bloqueNuevaCarrera.style.display = "none";
+        const encontrado = catalogoPlanesEstudio.find(p => p.id === planExistente.value);
+        if (encontrado?.tipo_intervencion) {
+          planModalidad.value = encontrado.tipo_intervencion;
+        }
+      }
+    });
+
+    btnCerrarAsignarPlan.addEventListener("click", () => {
+      modalAsignarPlan.style.display = "none";
+    });
+    modalAsignarPlan.addEventListener("click", (e) => {
+      if (e.target === modalAsignarPlan) modalAsignarPlan.style.display = "none";
+    });
+
+    formAsignarPlan.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cicloId = selectCiclo.value;
+      if (!cicloId) {
+        msgAsignarPlan.className = "msg-error";
+        msgAsignarPlan.textContent = "Primero selecciona o crea un ciclo.";
+        return;
+      }
+
+      msgAsignarPlan.className = "";
+      msgAsignarPlan.textContent = "Guardando...";
+
+      let planId = planExistente.value;
+      const modalidadElegida = planModalidad.value;
+
+      if (planId === "__NUEVA__") {
+        const nombreStr = nuevoPlanNombre.value.trim();
+        if (!nombreStr) {
+          msgAsignarPlan.className = "msg-error";
+          msgAsignarPlan.textContent = "Escribe el nombre de la carrera o plan.";
+          return;
+        }
+        const codigoStr = nuevoPlanCodigo.value.trim() || `PLAN-${Date.now().toString().slice(-5)}`;
+        const { data: planCreado, error: errPlan } = await supabase
+          .from("planes_estudio")
+          .insert({
+            codigo_plan: codigoStr,
+            nombre_carrera: nombreStr,
+            tipo_intervencion: modalidadElegida
+          })
+          .select("id, codigo_plan, nombre_carrera, tipo_intervencion")
+          .single();
+
+        if (errPlan) {
+          msgAsignarPlan.className = "msg-error";
+          msgAsignarPlan.textContent = `Error al crear carrera: ${errPlan.message}`;
+          return;
+        }
+        planId = planCreado.id;
+        catalogoPlanesEstudio.push(planCreado);
+      } else {
+        const { error: errUpdPlan } = await supabase
+          .from("planes_estudio")
+          .update({ tipo_intervencion: modalidadElegida })
+          .eq("id", planId);
+
+        if (errUpdPlan) {
+          msgAsignarPlan.className = "msg-error";
+          msgAsignarPlan.textContent = `Error al actualizar modalidad: ${errUpdPlan.message}`;
+          return;
+        }
+        const idx = catalogoPlanesEstudio.findIndex(p => p.id === planId);
+        if (idx >= 0) catalogoPlanesEstudio[idx].tipo_intervencion = modalidadElegida;
+      }
+
+      const existenteEnCiclo = planesCicloActual.find(p => p.planes_estudio?.id === planId);
+      let segIdObjetivo = existenteEnCiclo?.id || null;
+
+      if (existenteEnCiclo) {
+        const { error: errUpdSeg } = await supabase
+          .from("seguimiento_plan_ciclo")
+          .update({ estado_ciclo: segEstadoCiclo.value })
+          .eq("id", existenteEnCiclo.id);
+
+        if (errUpdSeg) {
+          msgAsignarPlan.className = "msg-error";
+          msgAsignarPlan.textContent = `Error al actualizar estado en ciclo: ${errUpdSeg.message}`;
+          return;
+        }
+      } else {
+        const { data: segCreado, error: errSeg } = await supabase
+          .from("seguimiento_plan_ciclo")
+          .insert({
+            ciclo_id: cicloId,
+            plan_estudio_id: planId,
+            estado_ciclo: segEstadoCiclo.value
+          })
+          .select("id")
+          .single();
+
+        if (errSeg) {
+          msgAsignarPlan.className = "msg-error";
+          msgAsignarPlan.textContent = `Error al asignar al ciclo: ${errSeg.message}`;
+          return;
+        }
+        segIdObjetivo = segCreado?.id || null;
+      }
+
+      modalAsignarPlan.style.display = "none";
+      await cargarPlanesDelCiclo();
+      if (segIdObjetivo && [...selectPlan.options].some(o => o.value === segIdObjetivo)) {
+        selectPlan.value = segIdObjetivo;
+        renderIndicadores();
+        await renderEvidencias();
+      }
+    });
+
     selectCiclo.addEventListener("change", cargarPlanesDelCiclo);
     selectPlan.addEventListener("change", () => {
+      selectModalidadFiltro.value = "AUTO";
       renderIndicadores();
       renderEvidencias();
     });
+    selectModalidadFiltro.addEventListener("change", renderIndicadores);
     selectCategoria.addEventListener("change", renderIndicadores);
 
     const { data: { session } } = await supabase.auth.getSession();
