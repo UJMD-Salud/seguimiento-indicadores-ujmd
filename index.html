@@ -585,8 +585,7 @@
       ]);
       const encabezados = ["Categoria", "Indicador", "Codigo_Evidencia", "Actividad_Evidencia", "Estado", "URL_Drive"];
       const escapar = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csv = "﻿" + [encabezados, ...filas].map(r => r.map(escapar).join(",")).join("
-");
+      const csv = "\uFEFF" + [encabezados, ...filas].map(r => r.map(escapar).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
