@@ -312,7 +312,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_obiRy69VUT4xPlKLmMpKbA_DRa5Ffht";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Orientaciones de la guía por número de indicador para apoyo rápido en el formulario
     const GUIA_POR_INDICADOR = {
       1: {
         acciones: [
@@ -814,8 +813,7 @@
       ]);
       const encabezados = ["Categoria", "Indicador", "Codigo_Evidencia", "Actividad_Evidencia", "Estado", "URL_Drive"];
       const escapar = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csv = "﻿" + [encabezados, ...filas].map(r => r.map(escapar).join(",")).join("
-");
+      const csv = "﻿" + [encabezados, ...filas].map(r => r.map(escapar).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
