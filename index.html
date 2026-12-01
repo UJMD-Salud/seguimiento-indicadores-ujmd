@@ -11,9 +11,11 @@
       --card: #ffffff;
       --primary: #0f294a;
       --accent: #1d4ed8;
+      --accent-hover: #1e40af;
       --border: #d9e1ec;
       --text: #1e293b;
       --muted: #64748b;
+      --soft: #f8fafc;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,7 +28,7 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 1rem 1.5rem;
+      padding: 0.9rem 1.75rem;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -34,49 +36,159 @@
       gap: 0.75rem;
     }
     header h1 { margin: 0; font-size: 1.15rem; font-weight: 600; }
-    .container { max-width: 1120px; margin: 1.5rem auto; padding: 0 1rem; }
+    header small { color: #cbd5e1; }
+
+    .container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 1.15rem auto;
+      padding: 0 1.5rem;
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 0.85rem; margin: 0.85rem auto; }
+      header { padding: 0.85rem 1rem; }
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 1.25rem;
-      margin-bottom: 1.25rem;
+      padding: 1.15rem 1.3rem;
+      margin-bottom: 1rem;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn:hover { background: #eef2f7; }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-count {
+      background: rgba(15, 41, 74, 0.1);
+      color: inherit;
+      border-radius: 999px;
+      padding: 0.08rem 0.5rem;
+      font-size: 0.75rem;
+    }
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .context-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem 1.2rem;
+      padding: 0.7rem 1rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.86rem;
+    }
+    .context-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      align-items: center;
+    }
+
     .grid-filtros {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.9rem;
-      margin-top: 0.75rem;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.65rem;
     }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+    .kpi-box .kpi-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+    .kpi-box .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 0.28rem; }
     input, select, button, textarea { font: inherit; }
     input, select, textarea {
       width: 100%;
-      padding: 0.55rem 0.7rem;
+      padding: 0.52rem 0.7rem;
       border: 1px solid #cbd5e1;
       border-radius: 7px;
       background: #fff;
     }
-    textarea { min-height: 70px; resize: vertical; }
+    textarea { min-height: 68px; resize: vertical; }
     button {
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 7px;
-      padding: 0.55rem 0.95rem;
+      padding: 0.52rem 0.9rem;
       cursor: pointer;
       font-weight: 600;
+      font-size: 0.88rem;
     }
+    button:hover { background: var(--accent-hover); }
     button.secondary { background: #475569; }
-    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.9rem; }
+    button.secondary:hover { background: #334155; }
+    button.small { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 0.65rem; font-size: 0.89rem; }
     th, td {
       border-bottom: 1px solid var(--border);
-      padding: 0.65rem 0.5rem;
+      padding: 0.62rem 0.55rem;
       text-align: left;
       vertical-align: top;
     }
     th { background: #f8fafc; font-weight: 600; }
+
     .badge {
       display: inline-block;
       padding: 0.2rem 0.55rem;
@@ -86,17 +198,19 @@
       background: #e2e8f0;
       color: #0f172a;
     }
-    .msg-error { color: #b91c1c; font-size: 0.9rem; }
-    .msg-ok { color: #15803d; font-size: 0.85rem; font-weight: 600; }
+    .msg-error { color: #b91c1c; font-size: 0.88rem; margin-top: 0.45rem; }
+    .msg-ok { color: #15803d; font-size: 0.85rem; font-weight: 600; margin-top: 0.45rem; }
+
     .guia-box {
       margin-top: 0.65rem;
-      padding: 0.8rem 0.95rem;
+      padding: 0.75rem 0.95rem;
       background: #f1f5f9;
       border-left: 4px solid var(--accent);
       border-radius: 6px;
       font-size: 0.86rem;
     }
     .guia-box ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -112,10 +226,21 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       width: 100%;
-      max-width: 560px;
-      padding: 1.25rem;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.35rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
     }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .section-head h2 { margin: 0; font-size: 1.05rem; }
   </style>
 </head>
 <body>
@@ -128,7 +253,7 @@
   </header>
 
   <main class="container">
-    <section id="login-card" class="card" style="max-width:440px; margin: 2rem auto;">
+    <section id="login-card" class="card" style="max-width:460px; margin: 2.2rem auto;">
       <h2 style="margin-top:0;">Iniciar sesión</h2>
       <p style="color:var(--muted); font-size:0.9rem;">
         Ingresa con tu cuenta institucional registrada en Supabase.
@@ -146,143 +271,281 @@
     </section>
 
     <section id="app-card" style="display:none;">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-          <div>
-            <strong>Rol(es) activo(s):</strong> <span id="roles-texto">Cargando...</span>
-          </div>
-          <div style="display:flex; gap:0.5rem; align-items:center;">
-            <span id="aviso-lectura" class="badge" style="display:none;">Modo Consulta / Solo lectura</span>
-            <button id="btn-exportar" type="button" class="secondary" style="display:none;">Exportar Excel</button>
-          </div>
+      <!-- Barra de contexto activa siempre visible entre pestañas -->
+      <div class="context-strip">
+        <div class="context-items">
+          <div><strong>Ciclo:</strong> <span id="ctx-ciclo">—</span></div>
+          <div><strong>Carrera / Plan:</strong> <span id="ctx-plan">—</span></div>
+          <div><strong>Alcance:</strong> <span id="ctx-modalidad">—</span></div>
         </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:0.85rem;">
-          <span style="font-size:0.85rem; color:var(--muted);">Configura el ciclo, la carrera/modalidad y la categoría de seguimiento:</span>
-          <div id="controles-gestion-ciclo" style="display:none; gap:0.5rem; flex-wrap:wrap;">
-            <button id="btn-abrir-ciclo" type="button" class="secondary" style="padding:0.4rem 0.75rem; font-size:0.82rem;">+ Nuevo año / ciclo</button>
-            <button id="btn-abrir-asignar-plan" type="button" style="padding:0.4rem 0.75rem; font-size:0.82rem;">+ Registrar / asignar carrera</button>
-          </div>
-        </div>
-
-        <div class="grid-filtros">
-          <div>
-            <label for="select-ciclo">Año / Ciclo de seguimiento</label>
-            <select id="select-ciclo"></select>
-          </div>
-          <div>
-            <label for="select-plan">Plan de estudio / Carrera (y modalidad)</label>
-            <select id="select-plan"></select>
-          </div>
-          <div>
-            <label for="select-modalidad-filtro">Modalidad (alcance)</label>
-            <select id="select-modalidad-filtro">
-              <option value="AUTO">Según plan seleccionado</option>
-              <option value="nueva">Carrera nueva</option>
-              <option value="actualizada">Actualización y rediseño de carrera</option>
-            </select>
-          </div>
-          <div>
-            <label for="select-categoria">Categoría de seguimiento</label>
-            <select id="select-categoria">
-              <option value="TODAS">Todas las categorías</option>
-              <option value="CD">Categoría 1: Docencia</option>
-              <option value="VE">Categoría 2: Vinculación con el entorno</option>
-              <option value="SG">Categoría 3: Seguimiento a graduados</option>
-              <option value="PI">Categoría 4: Seguimiento al plan de implementación</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="resumen-alcance-box" class="guia-box" style="display:none; margin-top:0.85rem;"></div>
-        <p id="info-plan" style="color:var(--muted); font-size:0.85rem; margin-bottom:0; margin-top:0.75rem;"></p>
-      </div>
-
-      <div class="card">
-        <h2 style="margin-top:0;">Indicadores aplicables</h2>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>N.º</th>
-                <th>Categoría</th>
-                <th>Indicador</th>
-                <th>Referencia</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-indicadores"></tbody>
-          </table>
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <span><strong>Rol(es):</strong> <span id="roles-texto">Cargando...</span></span>
+          <span id="aviso-lectura" class="badge" style="display:none;">Modo Consulta / Solo lectura</span>
         </div>
       </div>
 
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-          <h2 style="margin:0;">Actividades y evidencias del ciclo</h2>
-          <button id="btn-toggle-nueva-evidencia" type="button" style="display:none;">+ Nueva actividad / evidencia</button>
-        </div>
+      <!-- Menú superior por etapas / módulos -->
+      <nav class="tabs-bar" role="tablist" aria-label="Etapas del seguimiento">
+        <button type="button" class="tab-btn active" data-tab="tab-configuracion">1. Configuración y Planes</button>
+        <button type="button" class="tab-btn" data-tab="tab-indicadores">
+          2. Indicadores Aplicables <span id="badge-cnt-ind" class="tab-count">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-evidencias">
+          3. Evidencias y Seguimiento <span id="badge-cnt-ev" class="tab-count">0</span>
+        </button>
+        <button type="button" id="tab-btn-consolidado" class="tab-btn" data-tab="tab-consolidado" style="display:none;">
+          4. Consolidado y Exportación
+        </button>
+        <button type="button" id="tab-btn-admin" class="tab-btn" data-tab="tab-admin" style="display:none;">
+          5. Gestión y Parámetros
+        </button>
+      </nav>
 
-        <form id="form-nueva-evidencia" style="display:none; margin-top:1rem; padding:1rem; background:#f8fafc; border:1px solid var(--border); border-radius:8px;">
-          <div class="grid-filtros" style="margin-top:0;">
+      <!-- PESTAÑA 1: CONFIGURACIÓN Y PLANES -->
+      <section id="tab-configuracion" class="tab-pane">
+        <div class="card">
+          <div class="section-head">
+            <h2>Configuración del ciclo, carrera y alcance</h2>
+            <div id="controles-gestion-ciclo" style="display:none; gap:0.5rem; flex-wrap:wrap;">
+              <button id="btn-abrir-ciclo" type="button" class="secondary small">+ Nuevo año / ciclo</button>
+              <button id="btn-abrir-asignar-plan" type="button" class="small">+ Registrar / asignar carrera</button>
+            </div>
+          </div>
+
+          <div class="grid-filtros">
             <div>
-              <label for="ev-indicador">Indicador aplicable</label>
-              <select id="ev-indicador" required></select>
+              <label for="select-ciclo">Año / Ciclo de seguimiento</label>
+              <select id="select-ciclo"></select>
             </div>
             <div>
-              <label for="ev-sugerida">Evidencia / Actividad sugerida (Guía)</label>
-              <select id="ev-sugerida"></select>
+              <label for="select-plan">Plan de estudio / Carrera (y modalidad)</label>
+              <select id="select-plan"></select>
             </div>
             <div>
-              <label for="ev-codigo">Código de evidencia</label>
-              <input type="text" id="ev-codigo" placeholder="Ej. CD-I1-01" required />
+              <label for="select-modalidad-filtro">Modalidad (alcance)</label>
+              <select id="select-modalidad-filtro">
+                <option value="AUTO">Según plan seleccionado</option>
+                <option value="nueva">Carrera nueva</option>
+                <option value="actualizada">Actualización y rediseño de carrera</option>
+              </select>
             </div>
             <div>
-              <label for="ev-estado">Estado</label>
-              <select id="ev-estado">
-                <option value="pendiente">pendiente</option>
-                <option value="en_proceso">en_proceso</option>
-                <option value="en_revision">en_revision</option>
-                <option value="observado">observado</option>
-                <option value="validado_listo">validado_listo</option>
+              <label for="select-categoria">Categoría de seguimiento</label>
+              <select id="select-categoria">
+                <option value="TODAS">Todas las categorías</option>
+                <option value="CD">Categoría 1: Docencia</option>
+                <option value="VE">Categoría 2: Vinculación con el entorno</option>
+                <option value="SG">Categoría 3: Seguimiento a graduados</option>
+                <option value="PI">Categoría 4: Seguimiento al plan de implementación</option>
               </select>
             </div>
           </div>
 
-          <div id="guia-indicador-box" class="guia-box" style="display:none;"></div>
-
-          <div style="margin-top:0.85rem;">
-            <label for="ev-actividad">Actividad / Evidencia (editable o prellenada desde la guía)</label>
-            <input type="text" id="ev-actividad" placeholder="Selecciona una sugerencia o describe la actividad / evidencia" required />
-          </div>
-
-          <div style="margin-top:0.85rem;">
-            <label for="ev-drive">Enlace de Google Drive (PDF con código al inicio del nombre)</label>
-            <input type="url" id="ev-drive" placeholder="https://drive.google.com/..." />
-          </div>
-
-          <div style="margin-top:0.9rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-            <button type="submit" id="btn-guardar-evidencia">Guardar evidencia</button>
-            <button type="button" id="btn-cancelar-evidencia" class="secondary">Cancelar</button>
-            <span id="msg-nueva-evidencia" style="font-size:0.85rem;"></span>
-          </div>
-        </form>
-
-        <p id="estado-evidencias" style="color:var(--muted); font-size:0.9rem;">Selecciona un ciclo y un plan de estudio.</p>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Indicador</th>
-                <th>Actividad / Evidencia</th>
-                <th>Estado</th>
-                <th>Enlace Drive</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-evidencias"></tbody>
-          </table>
+          <div id="resumen-alcance-box" class="guia-box" style="display:none; margin-top:0.85rem;"></div>
+          <p id="info-plan" style="color:var(--muted); font-size:0.86rem; margin-bottom:0; margin-top:0.7rem;"></p>
         </div>
-      </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div id="kpi-indicadores" class="kpi-num">0</div>
+            <div class="kpi-label">Indicadores aplicables</div>
+          </div>
+          <div class="kpi-box">
+            <div id="kpi-evidencias" class="kpi-num">0</div>
+            <div class="kpi-label">Evidencias registradas</div>
+          </div>
+          <div class="kpi-box">
+            <div id="kpi-validadas" class="kpi-num">0</div>
+            <div class="kpi-label">Validadas / Listas</div>
+          </div>
+          <div class="kpi-box">
+            <div id="kpi-pendientes" class="kpi-num">0</div>
+            <div class="kpi-label">Pendientes / En proceso</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 2: INDICADORES APLICABLES -->
+      <section id="tab-indicadores" class="tab-pane" style="display:none;">
+        <div class="card">
+          <div class="section-head">
+            <h2>Indicadores aplicables</h2>
+            <span id="subtitulo-indicadores" style="font-size:0.85rem; color:var(--muted);"></span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:70px;">N.º</th>
+                  <th style="width:240px;">Categoría</th>
+                  <th>Indicador</th>
+                  <th style="width:240px;">Referencia</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-indicadores"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 3: EVIDENCIAS Y SEGUIMIENTO -->
+      <section id="tab-evidencias" class="tab-pane" style="display:none;">
+        <div class="card">
+          <div class="section-head">
+            <h2>Actividades y evidencias del ciclo</h2>
+            <button id="btn-toggle-nueva-evidencia" type="button" style="display:none;">+ Nueva actividad / evidencia</button>
+          </div>
+
+          <form id="form-nueva-evidencia" style="display:none; margin-top:0.85rem; padding:1rem; background:var(--soft); border:1px solid var(--border); border-radius:8px;">
+            <div class="grid-filtros" style="margin-top:0;">
+              <div>
+                <label for="ev-indicador">Indicador aplicable</label>
+                <select id="ev-indicador" required></select>
+              </div>
+              <div>
+                <label for="ev-sugerida">Evidencia / Actividad sugerida (Guía)</label>
+                <select id="ev-sugerida"></select>
+              </div>
+              <div>
+                <label for="ev-codigo">Código de evidencia</label>
+                <input type="text" id="ev-codigo" placeholder="Ej. CD-I1-01" required />
+              </div>
+              <div>
+                <label for="ev-estado">Estado</label>
+                <select id="ev-estado">
+                  <option value="pendiente">pendiente</option>
+                  <option value="en_proceso">en_proceso</option>
+                  <option value="en_revision">en_revision</option>
+                  <option value="observado">observado</option>
+                  <option value="validado_listo">validado_listo</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="guia-indicador-box" class="guia-box" style="display:none;"></div>
+
+            <div class="grid-filtros">
+              <div style="grid-column: span 2;">
+                <label for="ev-actividad">Actividad / Evidencia (editable o prellenada desde la guía)</label>
+                <input type="text" id="ev-actividad" placeholder="Selecciona una sugerencia o describe la actividad / evidencia" required />
+              </div>
+              <div style="grid-column: span 2;">
+                <label for="ev-drive">Enlace de Google Drive (PDF con código al inicio del nombre)</label>
+                <input type="url" id="ev-drive" placeholder="https://drive.google.com/..." />
+              </div>
+            </div>
+
+            <div style="margin-top:0.9rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              <button type="submit" id="btn-guardar-evidencia">Guardar evidencia</button>
+              <button type="button" id="btn-cancelar-evidencia" class="secondary">Cancelar</button>
+              <span id="msg-nueva-evidencia" style="font-size:0.85rem;"></span>
+            </div>
+          </form>
+
+          <p id="estado-evidencias" style="color:var(--muted); font-size:0.9rem; margin-top:0.5rem;">Selecciona un ciclo y un plan de estudio.</p>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:125px;">Código</th>
+                  <th style="width:150px;">Indicador</th>
+                  <th>Actividad / Evidencia</th>
+                  <th style="width:140px;">Estado</th>
+                  <th style="width:125px;">Enlace Drive</th>
+                  <th style="width:155px;">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-evidencias"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 4: CONSOLIDADO Y EXPORTACIÓN -->
+      <section id="tab-consolidado" class="tab-pane" style="display:none;">
+        <div class="card">
+          <div class="section-head">
+            <h2>Consolidado del ciclo y exportación</h2>
+            <button id="btn-exportar" type="button" class="secondary">Exportar Excel (.xls)</button>
+          </div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0;">
+            Resumen del estado de evidencias para el ciclo y plan seleccionados, listo para revisión o descarga.
+          </p>
+          <div id="resumen-estados-consolidado" class="kpi-grid"></div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 5: GESTIÓN Y PARÁMETROS (DOCENTE GESTOR DE INFORMACIÓN / ADMIN) -->
+      <section id="tab-admin" class="tab-pane" style="display:none;">
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-head">
+              <h2>Usuarios y roles asignados</h2>
+              <button id="btn-refrescar-usuarios" type="button" class="secondary small">Actualizar</button>
+            </div>
+            <p style="color:var(--muted); font-size:0.85rem; margin-top:0;">
+              Espacio operativo para el docente asignado a la gestión de información (asignar rol o activar/desactivar acceso).
+            </p>
+            <form id="form-asignar-rol" style="padding:0.8rem; background:var(--soft); border:1px solid var(--border); border-radius:8px; margin-bottom:0.85rem;">
+              <div class="grid-filtros" style="margin-top:0;">
+                <div>
+                  <label for="admin-perfil-select">Usuario / Perfil</label>
+                  <select id="admin-perfil-select" required></select>
+                </div>
+                <div>
+                  <label for="admin-rol-select">Rol operativo</label>
+                  <select id="admin-rol-select" required></select>
+                </div>
+              </div>
+              <div style="margin-top:0.75rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <button type="submit" class="small">Guardar rol</button>
+                <span id="msg-admin-rol" style="font-size:0.84rem;"></span>
+              </div>
+            </form>
+
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-usuarios-roles"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2>Parámetros operativos del seguimiento</h2>
+            </div>
+            <p style="color:var(--muted); font-size:0.85rem; margin-top:0;">
+              Ajustes operativos del módulo de seguimiento (los cambios estructurales de esquema y políticas RLS se mantienen en administración técnica).
+            </p>
+            <form id="form-parametros-op">
+              <div style="margin-bottom:0.75rem;">
+                <label for="param-instrumento-nueva">Instrumento de referencia — Carrera nueva</label>
+                <input type="text" id="param-instrumento-nueva" value="Plan de Implementación" />
+              </div>
+              <div style="margin-bottom:0.75rem;">
+                <label for="param-instrumento-act">Instrumento de referencia — Actualización y rediseño</label>
+                <input type="text" id="param-instrumento-act" value="Programación de actividades" />
+              </div>
+              <div style="margin-bottom:0.85rem;">
+                <label for="param-prefijo-drive">Nota / Lineamiento de enlace Drive</label>
+                <input type="text" id="param-prefijo-drive" value="PDF con código de evidencia al inicio del nombre" />
+              </div>
+              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <button type="submit" class="small">Aplicar parámetros en sesión</button>
+                <span id="msg-parametros-op" style="font-size:0.84rem;"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -293,20 +556,21 @@
       <p id="modal-act-subtitulo" style="color:var(--muted); font-size:0.86rem; margin-top:-0.35rem;"></p>
 
       <form id="form-actualizar-evidencia">
-        <div style="margin-bottom:0.85rem;">
-          <label for="act-estado">Estado</label>
-          <select id="act-estado" required>
-            <option value="pendiente">pendiente</option>
-            <option value="en_proceso">en_proceso</option>
-            <option value="en_revision">en_revision</option>
-            <option value="observado">observado</option>
-            <option value="validado_listo">validado_listo</option>
-          </select>
-        </div>
-
-        <div style="margin-bottom:0.85rem;">
-          <label for="act-drive">Enlace de Google Drive</label>
-          <input type="url" id="act-drive" placeholder="https://drive.google.com/..." />
+        <div class="grid-filtros" style="margin-top:0; margin-bottom:0.85rem;">
+          <div>
+            <label for="act-estado">Estado</label>
+            <select id="act-estado" required>
+              <option value="pendiente">pendiente</option>
+              <option value="en_proceso">en_proceso</option>
+              <option value="en_revision">en_revision</option>
+              <option value="observado">observado</option>
+              <option value="validado_listo">validado_listo</option>
+            </select>
+          </div>
+          <div>
+            <label for="act-drive">Enlace de Google Drive</label>
+            <input type="url" id="act-drive" placeholder="https://drive.google.com/..." />
+          </div>
         </div>
 
         <div style="margin-bottom:0.95rem;">
@@ -363,34 +627,37 @@
     <div class="modal-panel">
       <h3 id="modal-plan-titulo" style="margin-top:0;">Registrar / asignar carrera o plan al ciclo</h3>
       <p style="color:var(--muted); font-size:0.86rem; margin-top:-0.35rem;">
-        Selecciona una carrera existente o crea una nueva, define su modalidad según el alcance de la guía y vincúlala al ciclo activo.
+        Selecciona una carrera existente o crea una nueva, define su modalidad según el alcance y vincúlala al ciclo activo.
       </p>
       <form id="form-asignar-plan">
-        <div style="margin-bottom:0.85rem;">
-          <label for="plan-existente">Carrera / Plan registrado</label>
-          <select id="plan-existente"></select>
-        </div>
-
-        <div id="bloque-nueva-carrera" style="display:none; padding:0.75rem; background:#f8fafc; border:1px solid var(--border); border-radius:8px; margin-bottom:0.85rem;">
-          <div style="margin-bottom:0.65rem;">
-            <label for="nuevo-plan-nombre">Nombre de la carrera / Plan de estudio</label>
-            <input type="text" id="nuevo-plan-nombre" placeholder="Ej. Doctorado en Medicina / Licenciatura..." />
+        <div class="grid-filtros" style="margin-top:0; margin-bottom:0.85rem;">
+          <div>
+            <label for="plan-existente">Carrera / Plan registrado</label>
+            <select id="plan-existente"></select>
           </div>
           <div>
-            <label for="nuevo-plan-codigo">Código de plan (opcional)</label>
-            <input type="text" id="nuevo-plan-codigo" placeholder="Ej. PLAN-2026-01" />
+            <label for="plan-modalidad">Modalidad (alcance)</label>
+            <select id="plan-modalidad" required>
+              <option value="nueva">Carrera nueva</option>
+              <option value="actualizada">Actualización y rediseño de carrera</option>
+            </select>
           </div>
         </div>
 
-        <div style="margin-bottom:0.85rem;">
-          <label for="plan-modalidad">Modalidad / Tipo de intervención (Alcance de la guía)</label>
-          <select id="plan-modalidad" required>
-            <option value="nueva">Carrera nueva</option>
-            <option value="actualizada">Actualización y rediseño de carrera</option>
-          </select>
+        <div id="bloque-nueva-carrera" style="display:none; padding:0.75rem; background:var(--soft); border:1px solid var(--border); border-radius:8px; margin-bottom:0.85rem;">
+          <div class="grid-filtros" style="margin-top:0;">
+            <div>
+              <label for="nuevo-plan-nombre">Nombre de la carrera / Plan de estudio</label>
+              <input type="text" id="nuevo-plan-nombre" placeholder="Ej. Doctorado en Medicina / Licenciatura..." />
+            </div>
+            <div>
+              <label for="nuevo-plan-codigo">Código de plan (opcional)</label>
+              <input type="text" id="nuevo-plan-codigo" placeholder="Ej. PLAN-2026-01" />
+            </div>
+          </div>
         </div>
 
-        <div style="margin-bottom:0.95rem;">
+        <div style="margin-bottom:0.95rem; max-width:320px;">
           <label for="seg-estado-ciclo">Estado en el ciclo</label>
           <select id="seg-estado-ciclo">
             <option value="en_seguimiento">en_seguimiento</option>
@@ -408,7 +675,7 @@
     </div>
   </div>
 
-    <script type="module">
+  <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
     const SUPABASE_URL = "https://xpprfdklskqtcetcujik.supabase.co";
@@ -478,6 +745,12 @@
       }
     };
 
+    const parametrosOperativos = {
+      instrumentoNueva: "Plan de Implementación",
+      instrumentoActualizada: "Programación de actividades",
+      notaDrive: "PDF con código de evidencia al inicio del nombre"
+    };
+
     const loginCard = document.getElementById("login-card");
     const appCard = document.getElementById("app-card");
     const btnLogin = document.getElementById("btn-login");
@@ -488,6 +761,21 @@
     const rolesTexto = document.getElementById("roles-texto");
     const avisoLectura = document.getElementById("aviso-lectura");
     const controlesGestionCiclo = document.getElementById("controles-gestion-ciclo");
+
+    const ctxCiclo = document.getElementById("ctx-ciclo");
+    const ctxPlan = document.getElementById("ctx-plan");
+    const ctxModalidad = document.getElementById("ctx-modalidad");
+    const badgeCntInd = document.getElementById("badge-cnt-ind");
+    const badgeCntEv = document.getElementById("badge-cnt-ev");
+    const tabBtnConsolidado = document.getElementById("tab-btn-consolidado");
+    const tabBtnAdmin = document.getElementById("tab-btn-admin");
+
+    const kpiIndicadores = document.getElementById("kpi-indicadores");
+    const kpiEvidencias = document.getElementById("kpi-evidencias");
+    const kpiValidadas = document.getElementById("kpi-validadas");
+    const kpiPendientes = document.getElementById("kpi-pendientes");
+    const resumenEstadosConsolidado = document.getElementById("resumen-estados-consolidado");
+
     const btnAbrirCiclo = document.getElementById("btn-abrir-ciclo");
     const btnAbrirAsignarPlan = document.getElementById("btn-abrir-asignar-plan");
     const selectCiclo = document.getElementById("select-ciclo");
@@ -495,6 +783,7 @@
     const selectModalidadFiltro = document.getElementById("select-modalidad-filtro");
     const selectCategoria = document.getElementById("select-categoria");
     const resumenAlcanceBox = document.getElementById("resumen-alcance-box");
+    const subtituloIndicadores = document.getElementById("subtitulo-indicadores");
 
     const modalCiclo = document.getElementById("modal-ciclo");
     const formNuevoCiclo = document.getElementById("form-nuevo-ciclo");
@@ -540,19 +829,96 @@
     const btnCerrarActualizar = document.getElementById("btn-cerrar-actualizar");
     const msgActualizarEvidencia = document.getElementById("msg-actualizar-evidencia");
 
+    const btnRefrescarUsuarios = document.getElementById("btn-refrescar-usuarios");
+    const formAsignarRol = document.getElementById("form-asignar-rol");
+    const adminPerfilSelect = document.getElementById("admin-perfil-select");
+    const adminRolSelect = document.getElementById("admin-rol-select");
+    const msgAdminRol = document.getElementById("msg-admin-rol");
+    const tablaUsuariosRoles = document.getElementById("tabla-usuarios-roles");
+
+    const formParametrosOp = document.getElementById("form-parametros-op");
+    const paramInstrumentoNueva = document.getElementById("param-instrumento-nueva");
+    const paramInstrumentoAct = document.getElementById("param-instrumento-act");
+    const paramPrefijoDrive = document.getElementById("param-prefijo-drive");
+    const msgParametrosOp = document.getElementById("msg-parametros-op");
+
     let usuarioActual = null;
     let permisos = {
       perfil: null,
       roles: [],
       esSoloLectura: false,
       puedeEditar: false,
-      puedeConsolidar: false
+      puedeConsolidar: false,
+      puedeGestionarInfo: false
     };
     let catalogoIndicadores = [];
     let catalogoPlanesEstudio = [];
     let planesCicloActual = [];
     let evidenciasActuales = [];
     let evidenciaEnEdicion = null;
+
+    function activarPestana(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".tab-pane").forEach(pane => {
+        pane.style.display = pane.id === tabId ? "block" : "none";
+      });
+      if (tabId === "tab-admin" && permisos.puedeGestionarInfo) {
+        cargarModuloAdminUsuarios();
+      }
+      if (tabId === "tab-consolidado") {
+        renderConsolidado();
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => activarPestana(btn.dataset.tab));
+    });
+
+    function actualizarBarraContexto(tipoEfectivo) {
+      const cicloOpt = selectCiclo.options[selectCiclo.selectedIndex];
+      ctxCiclo.textContent = cicloOpt ? cicloOpt.textContent : "—";
+
+      const seg = planesCicloActual.find(p => p.id === selectPlan.value);
+      const plan = seg?.planes_estudio;
+      ctxPlan.textContent = plan ? plan.nombre_carrera : "Sin plan asignado";
+
+      if (tipoEfectivo === "nueva") {
+        ctxModalidad.textContent = "Carrera nueva";
+      } else if (tipoEfectivo === "actualizada" || tipoEfectivo === "redisenada") {
+        ctxModalidad.textContent = "Actualización y rediseño de carrera";
+      } else {
+        ctxModalidad.textContent = "Sin definir";
+      }
+    }
+
+    function actualizarKpis(cantidadIndicadores) {
+      const totalEv = evidenciasActuales.length;
+      const validadas = evidenciasActuales.filter(e => e.estado === "validado_listo").length;
+      const pendientes = evidenciasActuales.filter(e => e.estado === "pendiente" || e.estado === "en_proceso").length;
+
+      kpiIndicadores.textContent = String(cantidadIndicadores);
+      kpiEvidencias.textContent = String(totalEv);
+      kpiValidadas.textContent = String(validadas);
+      kpiPendientes.textContent = String(pendientes);
+
+      badgeCntInd.textContent = String(cantidadIndicadores);
+      badgeCntEv.textContent = String(totalEv);
+    }
+
+    function renderConsolidado() {
+      const estados = ["pendiente", "en_proceso", "en_revision", "observado", "validado_listo"];
+      resumenEstadosConsolidado.innerHTML = estados.map(st => {
+        const cant = evidenciasActuales.filter(e => e.estado === st).length;
+        return `
+          <div class="kpi-box">
+            <div class="kpi-num">${cant}</div>
+            <div class="kpi-label">${st}</div>
+          </div>
+        `;
+      }).join("");
+    }
 
     function aplicaAPlan(indicador, tipoIntervencion) {
       if (!indicador || !tipoIntervencion) return true;
@@ -617,12 +983,15 @@
         !codigos.has("admin_informacion") &&
         !codigos.has("usuario_estandar");
 
+      const puedeGestionarInfo = codigos.has("admin_informacion") || codigos.has("disenador_sistema");
+
       permisos = {
         perfil: data?.[0] || null,
         roles: rolesActivos,
         esSoloLectura,
         puedeEditar: codigos.has("disenador_sistema") || codigos.has("admin_informacion") || codigos.has("usuario_estandar"),
-        puedeConsolidar: codigos.has("disenador_sistema") || codigos.has("admin_informacion")
+        puedeConsolidar: codigos.has("disenador_sistema") || codigos.has("admin_informacion"),
+        puedeGestionarInfo
       };
 
       rolesTexto.textContent = rolesActivos.length
@@ -630,28 +999,28 @@
         : "Sin rol asignado en perfiles_roles";
 
       avisoLectura.style.display = permisos.esSoloLectura ? "inline-block" : "none";
-      btnExportar.style.display = permisos.puedeConsolidar ? "inline-block" : "none";
+      tabBtnConsolidado.style.display = permisos.puedeConsolidar ? "inline-flex" : "none";
+      tabBtnAdmin.style.display = permisos.puedeGestionarInfo ? "inline-flex" : "none";
       controlesGestionCiclo.style.display = (permisos.puedeEditar && !permisos.esSoloLectura) ? "flex" : "none";
     }
 
     function etiquetaModalidad(tipo) {
-      if (tipo === "nueva") return "Carrera nueva (Ind. 1, 2, 3, 4, 8 y 9)";
-      if (tipo === "actualizada") return "Actualización y rediseño (Ind. 1–9)";
-      if (tipo === "redisenada") return "Rediseño / Actualización (Ind. 1–9)";
+      if (tipo === "nueva") return "Carrera nueva";
+      if (tipo === "actualizada" || tipo === "redisenada") return "Actualización y rediseño de carrera";
       return tipo || "Sin modalidad definida";
     }
 
     function instrumentoPorModalidad(tipo) {
-      if (tipo === "nueva") return "Plan de Implementación";
-      if (tipo === "actualizada" || tipo === "redisenada") return "Programación de actividades";
+      if (tipo === "nueva") return parametrosOperativos.instrumentoNueva;
+      if (tipo === "actualizada" || tipo === "redisenada") return parametrosOperativos.instrumentoActualizada;
       return "Instrumento según plan";
     }
 
     function actualizarResumenAlcance(tipoEfectivo, cat) {
       const esNueva = tipoEfectivo === "nueva";
       const textoModalidad = esNueva
-        ? "<strong>Alcance — Carrera nueva:</strong> aplican los indicadores <strong>1, 2, 3, 4, 8 y 9</strong> (los indicadores 5, 6 y 7 de seguimiento a graduados no aplican para carreras nuevas). Instrumento de referencia para Ind. 8 y 9: <strong>Plan de Implementación</strong>."
-        : "<strong>Alcance — Actualización y rediseño de carrera:</strong> aplican los indicadores <strong>1, 2, 3, 4, 5, 6, 7, 8 y 9</strong>. Instrumento de referencia para Ind. 8 y 9: <strong>Programación de actividades</strong>.";
+        ? `<strong>Alcance — Carrera nueva:</strong> aplican los indicadores <strong>1, 2, 3, 4, 8 y 9</strong> (los indicadores 5, 6 y 7 de seguimiento a graduados no aplican para carreras nuevas). Instrumento de referencia para Ind. 8 y 9: <strong>${parametrosOperativos.instrumentoNueva}</strong>.`
+        : `<strong>Alcance — Actualización y rediseño de carrera:</strong> aplican los indicadores <strong>1, 2, 3, 4, 5, 6, 7, 8 y 9</strong>. Instrumento de referencia para Ind. 8 y 9: <strong>${parametrosOperativos.instrumentoActualizada}</strong>.`;
 
       const mapaCat = {
         TODAS: "Mostrando todas las categorías (CD: Ind. 1–3, VE: Ind. 4, SG: Ind. 5–7, PI: Ind. 8–9).",
@@ -675,6 +1044,8 @@
       const tipoEfectivo = selectModalidadFiltro.value === "AUTO" ? tipoPlan : selectModalidadFiltro.value;
       const cat = selectCategoria.value;
 
+      actualizarBarraContexto(tipoEfectivo);
+
       infoPlan.textContent = plan
         ? `Carrera: ${plan.nombre_carrera} | Modalidad del plan: ${etiquetaModalidad(tipoPlan)} | Instrumento base (Ind. 8–9): ${instrumentoPorModalidad(tipoEfectivo)} | Estado del ciclo: ${seg.estado_ciclo}`
         : "";
@@ -684,6 +1055,8 @@
       const filtrados = catalogoIndicadores.filter(ind =>
         (cat === "TODAS" || ind.codigo_categoria === cat) && aplicaAPlan(ind, tipoEfectivo)
       );
+
+      subtituloIndicadores.textContent = `Mostrando ${filtrados.length} indicador(es) según filtro activo`;
 
       tablaIndicadores.innerHTML = "";
       filtrados.forEach(ind => {
@@ -705,6 +1078,7 @@
         evIndicador.appendChild(opt);
       });
 
+      actualizarKpis(filtrados.length);
       actualizarGuiaFormulario();
     }
 
@@ -736,6 +1110,8 @@
         evidenciasActuales = [];
         tablaEvidencias.innerHTML = "";
         estadoEvidencias.textContent = "No hay planes asignados en este ciclo.";
+        actualizarKpis(tablaIndicadores.querySelectorAll("tr").length);
+        renderConsolidado();
         return;
       }
 
@@ -757,6 +1133,8 @@
 
       evidenciasActuales = data || [];
       tablaEvidencias.innerHTML = "";
+      actualizarKpis(tablaIndicadores.querySelectorAll("tr").length);
+      renderConsolidado();
 
       if (!evidenciasActuales.length) {
         estadoEvidencias.textContent = "Aún no hay actividades registradas para este plan en el ciclo seleccionado.";
@@ -774,8 +1152,8 @@
 
         const accionesHtml = puedeEditarFila
           ? `
-            <button type="button" class="btn-editar" style="padding:0.35rem 0.6rem; font-size:0.8rem;">Actualizar</button>
-            <button type="button" class="btn-obs secondary" style="padding:0.35rem 0.6rem; font-size:0.8rem; margin-top:0.25rem;">Observación</button>
+            <button type="button" class="btn-editar small">Actualizar</button>
+            <button type="button" class="btn-obs secondary small" style="margin-top:0.25rem;">Observación</button>
           `
           : `<span style="color:var(--muted); font-size:0.8rem;">Solo lectura</span>`;
 
@@ -813,6 +1191,93 @@
       });
     }
 
+    async function cargarModuloAdminUsuarios() {
+      msgAdminRol.textContent = "";
+      msgAdminRol.className = "";
+
+      const [{ data: perfilesData, error: errPerfiles }, { data: rolesData, error: errRoles }] = await Promise.all([
+        supabase
+          .from("perfiles_roles")
+          .select("id, user_id, correo_institucional, nombre_completo, activo, rol_id, roles(codigo, nombre)")
+          .order("nombre_completo", { ascending: true }),
+        supabase
+          .from("roles")
+          .select("id, codigo, nombre, activo")
+          .eq("activo", true)
+          .order("nombre", { ascending: true })
+      ]);
+
+      if (errPerfiles || errRoles) {
+        msgAdminRol.className = "msg-error";
+        msgAdminRol.textContent = `Error al cargar usuarios/roles: ${(errPerfiles || errRoles).message}`;
+        return;
+      }
+
+      adminPerfilSelect.innerHTML = "";
+      (perfilesData || []).forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.nombre_completo || p.correo_institucional} (${p.correo_institucional})`;
+        adminPerfilSelect.appendChild(opt);
+      });
+
+      adminRolSelect.innerHTML = "";
+      (rolesData || []).forEach(r => {
+        const opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = r.nombre;
+        adminRolSelect.appendChild(opt);
+      });
+
+      tablaUsuariosRoles.innerHTML = "";
+      (perfilesData || []).forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.nombre_completo || "—"}</td>
+          <td>${p.correo_institucional || "—"}</td>
+          <td>${p.roles?.nombre || "Sin rol"}</td>
+          <td><span class="badge">${p.activo ? "activo" : "inactivo"}</span></td>
+        `;
+        tablaUsuariosRoles.appendChild(tr);
+      });
+    }
+
+    btnRefrescarUsuarios.addEventListener("click", cargarModuloAdminUsuarios);
+
+    formAsignarRol.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msgAdminRol.className = "";
+      msgAdminRol.textContent = "Guardando rol...";
+
+      const perfilId = adminPerfilSelect.value;
+      const rolId = adminRolSelect.value;
+
+      const { error } = await supabase
+        .from("perfiles_roles")
+        .update({ rol_id: rolId, activo: true })
+        .eq("id", perfilId);
+
+      if (error) {
+        msgAdminRol.className = "msg-error";
+        msgAdminRol.textContent = `Error al actualizar rol: ${error.message}`;
+        return;
+      }
+
+      msgAdminRol.className = "msg-ok";
+      msgAdminRol.textContent = "Rol actualizado correctamente.";
+      await cargarModuloAdminUsuarios();
+    });
+
+    formParametrosOp.addEventListener("submit", (e) => {
+      e.preventDefault();
+      parametrosOperativos.instrumentoNueva = paramInstrumentoNueva.value.trim() || "Plan de Implementación";
+      parametrosOperativos.instrumentoActualizada = paramInstrumentoAct.value.trim() || "Programación de actividades";
+      parametrosOperativos.notaDrive = paramPrefijoDrive.value.trim() || "PDF con código de evidencia al inicio del nombre";
+      msgParametrosOp.className = "msg-ok";
+      msgParametrosOp.textContent = "Parámetros aplicados en la vista actual.";
+      renderIndicadores();
+    });
+
     async function cargarPlanesDelCiclo() {
       const cicloId = selectCiclo.value;
       const { data } = await supabase
@@ -836,7 +1301,7 @@
           const modCorto = reg.planes_estudio?.tipo_intervencion === "nueva"
             ? "Carrera nueva"
             : reg.planes_estudio?.tipo_intervencion
-              ? "Actualización y rediseño"
+              ? "Actualización y rediseño de carrera"
               : "Sin modalidad";
           opt.textContent = `${nombreCarrera} — [${modCorto}]`;
           selectPlan.appendChild(opt);
@@ -980,7 +1445,7 @@
       await renderEvidencias();
     });
 
-  function escaparXml(v) {
+    function escaparXml(v) {
       return String(v ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -1218,7 +1683,7 @@
       URL.revokeObjectURL(url);
     });
 
-      btnLogin.addEventListener("click", async () => {
+    btnLogin.addEventListener("click", async () => {
       authMsg.textContent = "Ingresando...";
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
@@ -1364,7 +1829,6 @@
 
       let planId = planExistente.value;
       const modalidadElegida = planModalidad.value;
-
       let advertenciaPermisoPlan = "";
 
       if (planId === "__NUEVA__") {
@@ -1386,7 +1850,6 @@
           .select("id, codigo_plan, nombre_carrera, tipo_intervencion")
           .single();
 
-        // Fallback if codigo_plan is not a column in planes_estudio
         if (errPlan && /codigo_plan/i.test(errPlan.message)) {
           const retryPlan = await supabase
             .from("planes_estudio")
@@ -1402,7 +1865,7 @@
 
         if (errPlan) {
           msgAsignarPlan.className = "msg-error";
-          msgAsignarPlan.textContent = `Error al crear carrera: ${errPlan.message}. Si dice "permission denied", tu rol en Supabase requiere política RLS de INSERT en planes_estudio.`;
+          msgAsignarPlan.textContent = `Error al crear carrera: ${errPlan.message}`;
           return;
         }
         planId = planCreado.id;
@@ -1414,7 +1877,7 @@
           .eq("id", planId);
 
         if (errUpdPlan) {
-          advertenciaPermisoPlan = " (Nota: tu rol no tiene permiso de escritura directa en planes_estudio; se asignó el plan al ciclo).";
+          advertenciaPermisoPlan = " (Sin permiso de UPDATE en planes_estudio; se asignó el plan al ciclo).";
         } else {
           const idx = catalogoPlanesEstudio.findIndex(p => p.id === planId);
           if (idx >= 0) catalogoPlanesEstudio[idx].tipo_intervencion = modalidadElegida;
@@ -1430,14 +1893,10 @@
           .update({ estado_ciclo: segEstadoCiclo.value })
           .eq("id", existenteEnCiclo.id);
 
-        if (errUpdSeg) {
-          if (/permission denied/i.test(errUpdSeg.message)) {
-            advertenciaPermisoPlan += " (Sin permiso de UPDATE en seguimiento_plan_ciclo; se mantuvo el registro del ciclo).";
-          } else {
-            msgAsignarPlan.className = "msg-error";
-            msgAsignarPlan.textContent = `Error al actualizar estado en ciclo: ${errUpdSeg.message}`;
-            return;
-          }
+        if (errUpdSeg && !/permission denied/i.test(errUpdSeg.message)) {
+          msgAsignarPlan.className = "msg-error";
+          msgAsignarPlan.textContent = `Error al actualizar estado en ciclo: ${errUpdSeg.message}`;
+          return;
         }
       } else {
         let { data: segCreado, error: errSeg } = await supabase
@@ -1477,6 +1936,9 @@
         selectPlan.value = segIdObjetivo;
         renderIndicadores();
         await renderEvidencias();
+      }
+      if (advertenciaPermisoPlan) {
+        infoPlan.textContent = `${infoPlan.textContent}${advertenciaPermisoPlan}`;
       }
     });
 
