@@ -170,11 +170,17 @@
       gap: 1rem;
     }
 
-    /* 4 tarjetas informativas laterales con íconos y colores semánticos */
+    /* 4 tarjetas informativas superiores en fila propia */
     .kpi-stack-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 1024px) {
+      .kpi-stack-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     @media (max-width: 540px) {
       .kpi-stack-grid {
@@ -409,113 +415,111 @@
 
       <!-- PESTAÑA 1: CONFIGURACIÓN Y PLANES -->
       <section id="tab-configuracion" class="tab-pane">
-        <div class="config-workspace">
-          <!-- Columna izquierda: controles y alcance -->
-          <div class="card" style="margin-bottom:0;">
-            <div class="section-head">
-              <h2>Configuración del ciclo, carrera y alcance</h2>
-              <div id="controles-gestion-ciclo" style="display:none; gap:0.5rem; flex-wrap:wrap;">
-                <button id="btn-abrir-ciclo" type="button" class="secondary small">+ Nuevo año / ciclo</button>
-                <button id="btn-abrir-asignar-plan" type="button" class="small">+ Registro de planes de estudio</button>
-              </div>
+        <!-- 1. Espacio superior: 4 tarjetas informativas -->
+        <div class="kpi-stack-grid">
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
             </div>
-
-            <div class="grid-filtros">
-              <div>
-                <label for="select-ciclo">Año de gestión</label>
-                <select id="select-ciclo"></select>
-              </div>
-              <div>
-                <label for="select-plan">Plan de estudios</label>
-                <select id="select-plan"></select>
-                <div id="plan-modalidad-badge" style="margin-top:0.32rem; font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.35rem; min-height:1.2rem;"></div>
-              </div>
-              <div>
-                <label for="select-modalidad-filtro">Modalidad (alcance)</label>
-                <select id="select-modalidad-filtro">
-                  <option value="AUTO">Según plan seleccionado</option>
-                  <option value="nueva">Carrera nueva</option>
-                  <option value="actualizada">Actualización y rediseño de carrera</option>
-                </select>
-              </div>
-              <div>
-                <label for="select-categoria">Categoría de seguimiento</label>
-                <select id="select-categoria">
-                  <option value="TODAS">Todas las categorías</option>
-                  <option value="CD">Categoría 1: Docencia</option>
-                  <option value="VE">Categoría 2: Vinculación con el entorno</option>
-                  <option value="SG">Categoría 3: Seguimiento a graduados</option>
-                  <option value="PI">Categoría 4: Seguimiento al plan de implementación</option>
-                </select>
-              </div>
-            </div>
-
-            <div id="resumen-alcance-box" class="guia-box" style="display:none;"></div>
-            <p id="info-plan" style="color:var(--muted); font-size:0.84rem; margin-bottom:0; margin-top:0.7rem;"></p>
-
-            <div id="resumen-planes-ciclo-box" style="margin-top:0.95rem; padding-top:0.8rem; border-top:1px solid var(--border);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.45rem;">
-                <strong style="font-size:0.85rem; color:var(--primary);">Planes de estudio en el año de gestión seleccionado</strong>
-                <span id="ultima-actualizacion-planes" style="font-size:0.76rem; color:var(--muted);">Última actualización: —</span>
-              </div>
-              <div id="lista-planes-ciclo" style="font-size:0.82rem; color:var(--text);"></div>
+            <div>
+              <div id="kpi-indicadores" class="kpi-num">0</div>
+              <div class="kpi-label">Indicadores aplicables</div>
+              <div class="kpi-sub">Según modalidad y categoría</div>
             </div>
           </div>
 
-          <!-- Columna derecha: 4 tarjetas informativas con íconos y colores -->
-          <div class="kpi-stack-grid">
-            <div class="kpi-card kpi-blue">
-              <div class="kpi-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-                </svg>
-              </div>
-              <div>
-                <div id="kpi-indicadores" class="kpi-num">0</div>
-                <div class="kpi-label">Indicadores aplicables</div>
-                <div class="kpi-sub">Según modalidad y categoría</div>
-              </div>
+          <div class="kpi-card kpi-green">
+            <div class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
             </div>
-
-            <div class="kpi-card kpi-green">
-              <div class="kpi-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-                </svg>
-              </div>
-              <div>
-                <div id="kpi-validadas" class="kpi-num">0</div>
-                <div class="kpi-label">Evidencias validadas o listas</div>
-                <div class="kpi-sub">Estado validado_listo</div>
-              </div>
-            </div>
-
-            <div class="kpi-card kpi-amber">
-              <div class="kpi-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                </svg>
-              </div>
-              <div>
-                <div id="kpi-pendientes" class="kpi-num">0</div>
-                <div class="kpi-label">Evidencias pendientes o en proceso</div>
-                <div class="kpi-sub">Por completar o avanzar</div>
-              </div>
-            </div>
-
-            <div class="kpi-card kpi-slate">
-              <div class="kpi-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-                </svg>
-              </div>
-              <div>
-                <div id="kpi-evidencias" class="kpi-num">0</div>
-                <div class="kpi-label">Total evidencias registradas</div>
-                <div class="kpi-sub">En el plan y ciclo activos</div>
-              </div>
+            <div>
+              <div id="kpi-validadas" class="kpi-num">0</div>
+              <div class="kpi-label">Evidencias validadas o listas</div>
+              <div class="kpi-sub">Estado validado_listo</div>
             </div>
           </div>
+
+          <div class="kpi-card kpi-amber">
+            <div class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div>
+              <div id="kpi-pendientes" class="kpi-num">0</div>
+              <div class="kpi-label">Evidencias pendientes o en proceso</div>
+              <div class="kpi-sub">Por completar o avanzar</div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-slate">
+            <div class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <div>
+              <div id="kpi-evidencias" class="kpi-num">0</div>
+              <div class="kpi-label">Total evidencias registradas</div>
+              <div class="kpi-sub">En el plan y ciclo activos</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Espacio intermedio: Controles e información del plan seleccionado -->
+        <div class="card">
+          <div class="section-head">
+            <h2>Configuración del ciclo, carrera y alcance</h2>
+            <div id="controles-gestion-ciclo" style="display:none; gap:0.5rem; flex-wrap:wrap;">
+              <button id="btn-abrir-ciclo" type="button" class="secondary small">+ Nuevo año / ciclo</button>
+              <button id="btn-abrir-asignar-plan" type="button" class="small">+ Registro de planes de estudio</button>
+            </div>
+          </div>
+
+          <div class="grid-filtros">
+            <div>
+              <label for="select-ciclo">Año de gestión</label>
+              <select id="select-ciclo"></select>
+            </div>
+            <div>
+              <label for="select-plan">Plan de estudios</label>
+              <select id="select-plan"></select>
+              <div id="plan-modalidad-badge" style="margin-top:0.32rem; font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.35rem; min-height:1.2rem;"></div>
+            </div>
+            <div>
+              <label for="select-modalidad-filtro">Modalidad (alcance)</label>
+              <select id="select-modalidad-filtro">
+                <option value="AUTO">Según plan seleccionado</option>
+                <option value="nueva">Carrera nueva</option>
+                <option value="actualizada">Actualización y rediseño de carrera</option>
+              </select>
+            </div>
+            <div>
+              <label for="select-categoria">Categoría de seguimiento</label>
+              <select id="select-categoria">
+                <option value="TODAS">Todas las categorías</option>
+                <option value="CD">Categoría 1: Docencia</option>
+                <option value="VE">Categoría 2: Vinculación con el entorno</option>
+                <option value="SG">Categoría 3: Seguimiento a graduados</option>
+                <option value="PI">Categoría 4: Seguimiento al plan de implementación</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="resumen-alcance-box" class="guia-box" style="display:none;"></div>
+          <p id="info-plan" style="color:var(--muted); font-size:0.84rem; margin-bottom:0; margin-top:0.7rem;"></p>
+        </div>
+
+        <!-- 3. Espacio inferior: Planes de estudio existentes -->
+        <div class="card" id="resumen-planes-ciclo-box" style="margin-bottom:0;">
+          <div class="section-head">
+            <h2>Planes de estudio existentes en el año de gestión seleccionado</h2>
+          </div>
+          <div id="lista-planes-ciclo" style="font-size:0.84rem; color:var(--text);"></div>
         </div>
       </section>
 
@@ -953,7 +957,6 @@
     const msgAsignarPlan = document.getElementById("msg-asignar-plan");
     const planModalidadBadge = document.getElementById("plan-modalidad-badge");
     const listaPlanesCiclo = document.getElementById("lista-planes-ciclo");
-    const ultimaActualizacionPlanes = document.getElementById("ultima-actualizacion-planes");
     const planExistente = document.getElementById("plan-existente");
     const bloqueDatosPlan = document.getElementById("bloque-datos-plan");
     const nuevoPlanNombre = document.getElementById("nuevo-plan-nombre");
@@ -1450,25 +1453,8 @@
       const cicloTexto = selectCiclo.options[selectCiclo.selectedIndex]?.textContent || "—";
       if (!planesCicloActual.length) {
         listaPlanesCiclo.innerHTML = `<span style="color:var(--muted);">No hay planes de estudio vinculados a ${cicloTexto}.</span>`;
-        ultimaActualizacionPlanes.textContent = "Última actualización: sin registros";
         return;
       }
-
-      let maxFecha = null;
-      planesCicloActual.forEach(reg => {
-        const fStr = reg.actualizado_en || reg.creado_en || reg.planes_estudio?.actualizado_en || reg.planes_estudio?.creado_en;
-        if (fStr) {
-          const d = new Date(fStr);
-          if (!Number.isNaN(d.getTime()) && (!maxFecha || d > maxFecha)) {
-            maxFecha = d;
-          }
-        }
-      });
-
-      const fechaMostrar = maxFecha
-        ? maxFecha.toLocaleString("es-SV", { dateStyle: "medium", timeStyle: "short" })
-        : new Date().toLocaleString("es-SV", { dateStyle: "medium", timeStyle: "short" });
-      ultimaActualizacionPlanes.textContent = `Última actualización: ${fechaMostrar}`;
 
       const filasHtml = planesCicloActual.map(reg => {
         const p = reg.planes_estudio;
