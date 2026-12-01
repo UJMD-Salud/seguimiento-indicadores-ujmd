@@ -175,22 +175,21 @@
             <select id="select-plan"></select>
           </div>
           <div>
-            <label for="select-modalidad-filtro">Modalidad (alcance de la guía)</label>
+            <label for="select-modalidad-filtro">Modalidad (alcance)</label>
             <select id="select-modalidad-filtro">
               <option value="AUTO">Según plan seleccionado</option>
-              <option value="nueva">Carrera nueva (Ind. 1, 2, 3, 4, 8 y 9)</option>
-              <option value="actualizada">Actualización y rediseño (Ind. 1–9)</option>
-              <option value="redisenada">Rediseño / Actualización (Ind. 1–9)</option>
+              <option value="nueva">Carrera nueva</option>
+              <option value="actualizada">Actualización y rediseño de carrera</option>
             </select>
           </div>
           <div>
-            <label for="select-categoria">Categoría de seguimiento e indicadores</label>
+            <label for="select-categoria">Categoría de seguimiento</label>
             <select id="select-categoria">
-              <option value="TODAS">Todas las categorías (Ind. 1–9)</option>
-              <option value="CD">Categoría 1: Docencia (CD) — Ind. 1, 2 y 3</option>
-              <option value="VE">Categoría 2: Vinculación con el entorno (VE) — Ind. 4</option>
-              <option value="SG">Categoría 3: Seguimiento a graduados (SG) — Ind. 5, 6 y 7</option>
-              <option value="PI">Categoría 4: Seguimiento al plan de implementación (PI) — Ind. 8 y 9</option>
+              <option value="TODAS">Todas las categorías</option>
+              <option value="CD">Categoría 1: Docencia</option>
+              <option value="VE">Categoría 2: Vinculación con el entorno</option>
+              <option value="SG">Categoría 3: Seguimiento a graduados</option>
+              <option value="PI">Categoría 4: Seguimiento al plan de implementación</option>
             </select>
           </div>
         </div>
@@ -386,9 +385,8 @@
         <div style="margin-bottom:0.85rem;">
           <label for="plan-modalidad">Modalidad / Tipo de intervención (Alcance de la guía)</label>
           <select id="plan-modalidad" required>
-            <option value="nueva">Carrera nueva (Aplica Ind. 1, 2, 3, 4, 8 y 9 — Plan de Implementación)</option>
-            <option value="actualizada">Actualización y rediseño de carrera (Aplica Ind. 1 al 9 — Programación de actividades)</option>
-            <option value="redisenada">Rediseño de carrera (Aplica Ind. 1 al 9 — Programación de actividades)</option>
+            <option value="nueva">Carrera nueva</option>
+            <option value="actualizada">Actualización y rediseño de carrera</option>
           </select>
         </div>
 
@@ -1294,8 +1292,7 @@
         .from("ciclos_seguimiento")
         .insert({
           anio: anioNum,
-          etiqueta_ciclo: etiquetaStr,
-          estado: cicloEstado.value
+          etiqueta_ciclo: etiquetaStr
         })
         .select("id, anio, etiqueta_ciclo")
         .single();
@@ -1368,6 +1365,8 @@
       let planId = planExistente.value;
       const modalidadElegida = planModalidad.value;
 
+      let advertenciaPermisoPlan = "";
+
       if (planId === "__NUEVA__") {
         const nombreStr = nuevoPlanNombre.value.trim();
         if (!nombreStr) {
@@ -1400,12 +1399,11 @@
           .eq("id", planId);
 
         if (errUpdPlan) {
-          msgAsignarPlan.className = "msg-error";
-          msgAsignarPlan.textContent = `Error al actualizar modalidad: ${errUpdPlan.message}`;
-          return;
+          advertenciaPermisoPlan = " (Nota: tu rol no tiene permiso de escritura directa en planes_estudio; se asignó el plan al ciclo).";
+        } else {
+          const idx = catalogoPlanesEstudio.findIndex(p => p.id === planId);
+          if (idx >= 0) catalogoPlanesEstudio[idx].tipo_intervencion = modalidadElegida;
         }
-        const idx = catalogoPlanesEstudio.findIndex(p => p.id === planId);
-        if (idx >= 0) catalogoPlanesEstudio[idx].tipo_intervencion = modalidadElegida;
       }
 
       const existenteEnCiclo = planesCicloActual.find(p => p.planes_estudio?.id === planId);
@@ -1423,7 +1421,7 @@
           return;
         }
       } else {
-        const { data: segCreado, error: errSeg } = await supabase
+        let { data: segCreado, error: errSeg } = await supabase
           .from("seguimiento_plan_ciclo")
           .insert({
             ciclo_id: cicloId,
@@ -1432,6 +1430,19 @@
           })
           .select("id")
           .single();
+
+        if (errSeg && /estado_ciclo/i.test(errSeg.message)) {
+          const retry = await supabase
+            .from("seguimiento_plan_ciclo")
+            .insert({
+              ciclo_id: cicloId,
+              plan_estudio_id: planId
+            })
+            .select("id")
+            .single();
+          segCreado = retry.data;
+          errSeg = retry.error;
+        }
 
         if (errSeg) {
           msgAsignarPlan.className = "msg-error";
