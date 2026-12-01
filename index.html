@@ -50,14 +50,15 @@
       margin-top: 0.75rem;
     }
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
-    input, select, button { font: inherit; }
-    input, select {
+    input, select, button, textarea { font: inherit; }
+    input, select, textarea {
       width: 100%;
       padding: 0.55rem 0.7rem;
       border: 1px solid #cbd5e1;
       border-radius: 7px;
       background: #fff;
     }
+    textarea { min-height: 70px; resize: vertical; }
     button {
       background: var(--accent);
       color: #fff;
@@ -87,6 +88,34 @@
     }
     .msg-error { color: #b91c1c; font-size: 0.9rem; }
     .msg-ok { color: #15803d; font-size: 0.85rem; font-weight: 600; }
+    .guia-box {
+      margin-top: 0.65rem;
+      padding: 0.8rem 0.95rem;
+      background: #f1f5f9;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+    .guia-box ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+    .modal-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 560px;
+      padding: 1.25rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
   </style>
 </head>
 <body>
@@ -181,8 +210,12 @@
               <select id="ev-indicador" required></select>
             </div>
             <div>
+              <label for="ev-sugerida">Evidencia / Actividad sugerida (Guía)</label>
+              <select id="ev-sugerida"></select>
+            </div>
+            <div>
               <label for="ev-codigo">Código de evidencia</label>
-              <input type="text" id="ev-codigo" placeholder="Ej. EV-PI-08-01" required />
+              <input type="text" id="ev-codigo" placeholder="Ej. CD-I1-01" required />
             </div>
             <div>
               <label for="ev-estado">Estado</label>
@@ -196,9 +229,11 @@
             </div>
           </div>
 
+          <div id="guia-indicador-box" class="guia-box" style="display:none;"></div>
+
           <div style="margin-top:0.85rem;">
-            <label for="ev-actividad">Actividad / Evidencia</label>
-            <input type="text" id="ev-actividad" placeholder="Describe la actividad o evidencia del indicador" required />
+            <label for="ev-actividad">Actividad / Evidencia (editable o prellenada desde la guía)</label>
+            <input type="text" id="ev-actividad" placeholder="Selecciona una sugerencia o describe la actividad / evidencia" required />
           </div>
 
           <div style="margin-top:0.85rem;">
@@ -233,12 +268,113 @@
     </section>
   </main>
 
+  <!-- Modal unificado para actualizar Estado y Enlace Drive en un solo formulario -->
+  <div id="modal-actualizar" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-act-titulo">
+    <div class="modal-panel">
+      <h3 id="modal-act-titulo" style="margin-top:0;">Actualizar actividad / evidencia</h3>
+      <p id="modal-act-subtitulo" style="color:var(--muted); font-size:0.86rem; margin-top:-0.35rem;"></p>
+
+      <form id="form-actualizar-evidencia">
+        <div style="margin-bottom:0.85rem;">
+          <label for="act-estado">Estado</label>
+          <select id="act-estado" required>
+            <option value="pendiente">pendiente</option>
+            <option value="en_proceso">en_proceso</option>
+            <option value="en_revision">en_revision</option>
+            <option value="observado">observado</option>
+            <option value="validado_listo">validado_listo</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:0.85rem;">
+          <label for="act-drive">Enlace de Google Drive</label>
+          <input type="url" id="act-drive" placeholder="https://drive.google.com/..." />
+        </div>
+
+        <div style="margin-bottom:0.95rem;">
+          <label for="act-notas">Notas técnicas / criterio (opcional)</label>
+          <textarea id="act-notas" placeholder="Observación o referencia breve..."></textarea>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <button type="submit" id="btn-confirmar-actualizar">Guardar cambios</button>
+          <button type="button" id="btn-cerrar-actualizar" class="secondary">Cancelar</button>
+          <span id="msg-actualizar-evidencia" style="font-size:0.85rem;"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
     const SUPABASE_URL = "https://xpprfdklskqtcetcujik.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_obiRy69VUT4xPlKLmMpKbA_DRa5Ffht";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Orientaciones de la guía por número de indicador para apoyo rápido en el formulario
+    const GUIA_POR_INDICADOR = {
+      1: {
+        acciones: [
+          "Revisar y explicar los aspectos principales del Plan de Estudio en reuniones de planificación al inicio del ciclo.",
+          "Realizar jornadas de inducción, talleres, foros u otros espacios de socialización.",
+          "Proporcionar al personal docente el programa de asignaturas que imparte.",
+          "Aplicar al implementar un nuevo Plan de Estudio o incorporar nuevo personal docente."
+        ],
+        evidencias: [
+          { codigo: "CD-I1-01", titulo: "Agenda, convocatoria y acta/lista de asistencia de socialización del Plan de Estudio", criterio: "Evidencia la realización de la actividad de socialización del Plan de Estudio con el personal docente y el abordaje de sus contenidos." },
+          { codigo: "CD-I1-02", titulo: "Constancia de entrega o disponibilidad de programas de asignatura a docentes", criterio: "Evidencia que el profesorado dispone del programa de las asignaturas impartidas para la ejecución curricular." }
+        ]
+      },
+      2: {
+        acciones: [
+          "Presentar al personal docente las problemáticas sociales y económicas identificadas en el análisis de contexto o valoración curricular.",
+          "Realizar el espacio en reuniones de inicio de ciclo, clínicas curriculares, foros o presentaciones.",
+          "Mantener el mecanismo al implementar un nuevo Plan de Estudio o integrar nuevo profesorado."
+        ],
+        evidencias: [
+          { codigo: "CD-I2-01", titulo: "Registro/acta de presentación de problemáticas sociales y económicas al profesorado", criterio: "Evidencia un mecanismo sistemático para dar a conocer al profesorado las problemáticas sociales y económicas que la carrera busca resolver." }
+        ]
+      },
+      3: {
+        acciones: [
+          "Promover actividades que vinculen al estudiantado con el entorno profesional, comunitario o productivo según el plan.",
+          "Registrar el seguimiento de las actividades ejecutadas por el profesorado con el estudiantado."
+        ],
+        evidencias: [
+          { codigo: "CD-I3-01", titulo: "Informe o registro de actividades de vinculación del estudiantado con el entorno", criterio: "Evidencia que el profesorado facilita el contacto del estudiantado con el entorno de la carrera durante su desarrollo." }
+        ]
+      },
+      4: {
+        acciones: [
+          "Coordinar actividades periódicas de vinculación con actores sociales, institucionales o económicos pertinentes a la carrera.",
+          "Documentar acuerdos, convocatorias y resultados de la vinculación."
+        ],
+        evidencias: [
+          { codigo: "VE-I4-01", titulo: "Registro/acta de actividades de vinculación con actores sociales y económicos", criterio: "Evidencia procesos sostenidos e institucionalizados de vinculación con actores clave del ámbito de la carrera." }
+        ]
+      },
+      8: {
+        acciones: [
+          "Verificar la designación formal de persona o unidad responsable del Plan de Implementación (carrera nueva) o programación de actividades.",
+          "Dar seguimiento a la coordinación y aseguramiento de la ejecución."
+        ],
+        evidencias: [
+          { codigo: "PI-I8-01", titulo: "Designación o responsable asignado para el seguimiento del Plan de Implementación", criterio: "Evidencia una persona o unidad delegada para el seguimiento y aseguramiento de la ejecución del Plan de Implementación." }
+        ]
+      },
+      9: {
+        acciones: [
+          "Revisar actividades, responsables y plazos establecidos en el Plan de Implementación (carrera nueva) o programación de actividades.",
+          "Dar seguimiento al cumplimiento conforme al cronograma y verificar disponibilidad de recursos (bibliografía, licencias, equipamiento, laboratorios).",
+          "Registrar modificaciones o retrasos y las acciones adoptadas."
+        ],
+        evidencias: [
+          { codigo: "PI-I9-01", titulo: "Matriz de seguimiento de actividades del Plan de Implementación", criterio: "Permite identificar actividades programadas, períodos de ejecución, estado de cumplimiento y observaciones." },
+          { codigo: "PI-I9-02", titulo: "Plan de compra gradual de bibliografía, licencias y recursos educacionales", criterio: "Permite identificar recursos previstos, períodos de adquisición y documentos que evidencian su adquisición." }
+        ]
+      }
+    };
 
     const loginCard = document.getElementById("login-card");
     const appCard = document.getElementById("app-card");
@@ -262,10 +398,21 @@
     const btnCancelarEvidencia = document.getElementById("btn-cancelar-evidencia");
     const msgNuevaEvidencia = document.getElementById("msg-nueva-evidencia");
     const evIndicador = document.getElementById("ev-indicador");
+    const evSugerida = document.getElementById("ev-sugerida");
     const evCodigo = document.getElementById("ev-codigo");
     const evEstado = document.getElementById("ev-estado");
     const evActividad = document.getElementById("ev-actividad");
     const evDrive = document.getElementById("ev-drive");
+    const guiaIndicadorBox = document.getElementById("guia-indicador-box");
+
+    const modalActualizar = document.getElementById("modal-actualizar");
+    const modalActSubtitulo = document.getElementById("modal-act-subtitulo");
+    const formActualizarEvidencia = document.getElementById("form-actualizar-evidencia");
+    const actEstado = document.getElementById("act-estado");
+    const actDrive = document.getElementById("act-drive");
+    const actNotas = document.getElementById("act-notas");
+    const btnCerrarActualizar = document.getElementById("btn-cerrar-actualizar");
+    const msgActualizarEvidencia = document.getElementById("msg-actualizar-evidencia");
 
     let usuarioActual = null;
     let permisos = {
@@ -278,6 +425,7 @@
     let catalogoIndicadores = [];
     let planesCicloActual = [];
     let evidenciasActuales = [];
+    let evidenciaEnEdicion = null;
 
     function aplicaAPlan(indicador, tipoIntervencion) {
       if (!indicador || !tipoIntervencion) return true;
@@ -285,6 +433,42 @@
       if (tipoIntervencion === "actualizada") return Boolean(indicador.aplica_actualizada);
       if (tipoIntervencion === "redisenada") return Boolean(indicador.aplica_redisenada);
       return true;
+    }
+
+    function actualizarGuiaFormulario() {
+      const indSeleccionado = catalogoIndicadores.find(i => i.id === evIndicador.value);
+      const num = indSeleccionado?.numero_indicador;
+      const guia = GUIA_POR_INDICADOR[num];
+
+      evSugerida.innerHTML = "";
+      const optLibre = document.createElement("option");
+      optLibre.value = "";
+      optLibre.textContent = "— Redacción libre o personalizada —";
+      evSugerida.appendChild(optLibre);
+
+      if (guia?.evidencias?.length) {
+        guia.evidencias.forEach((ev, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${ev.codigo}: ${ev.titulo}`;
+          evSugerida.appendChild(opt);
+        });
+      }
+
+      if (guia) {
+        const accionesHtml = guia.acciones.map(a => `<li>${a}</li>`).join("");
+        const criteriosHtml = guia.evidencias
+          .map(e => `<li><strong>${e.codigo}:</strong> ${e.criterio}</li>`)
+          .join("");
+        guiaIndicadorBox.style.display = "block";
+        guiaIndicadorBox.innerHTML = `
+          <div><strong>Acciones recomendadas (Indicador ${num}):</strong><ul>${accionesHtml}</ul></div>
+          <div style="margin-top:0.55rem;"><strong>Evidencia y criterio de referencia:</strong><ul>${criteriosHtml}</ul></div>
+        `;
+      } else {
+        guiaIndicadorBox.style.display = "none";
+        guiaIndicadorBox.innerHTML = "";
+      }
     }
 
     async function cargarRoles(userId) {
@@ -355,6 +539,24 @@
         opt.textContent = `Ind. ${ind.numero_indicador} (${ind.codigo_categoria}) — ${ind.titulo_indicador}`;
         evIndicador.appendChild(opt);
       });
+
+      actualizarGuiaFormulario();
+    }
+
+    function abrirModalActualizar(item) {
+      evidenciaEnEdicion = item;
+      msgActualizarEvidencia.textContent = "";
+      msgActualizarEvidencia.className = "";
+      modalActSubtitulo.textContent = `${item.codigo_evidencia || "Sin código"} — ${item.actividad_evidencia}`;
+      actEstado.value = item.estado || "pendiente";
+      actDrive.value = item.url_evidencia_drive || "";
+      actNotas.value = item.criterio_tecnico_notas || "";
+      modalActualizar.style.display = "flex";
+    }
+
+    function cerrarModalActualizar() {
+      evidenciaEnEdicion = null;
+      modalActualizar.style.display = "none";
     }
 
     async function renderEvidencias() {
@@ -422,27 +624,7 @@
         `;
 
         if (puedeEditarFila) {
-          tr.querySelector(".btn-editar")?.addEventListener("click", async () => {
-            const nuevoEstado = prompt(
-              "Nuevo estado (pendiente, en_proceso, en_revision, observado, validado_listo):",
-              item.estado
-            );
-            if (!nuevoEstado) return;
-            const nuevaUrl = prompt("Enlace de Google Drive:", item.url_evidencia_drive || "");
-            const { error: errUpdate } = await supabase
-              .from("actividades_evidencias")
-              .update({
-                estado: nuevoEstado.trim(),
-                url_evidencia_drive: nuevaUrl ? nuevaUrl.trim() : null,
-                actualizado_en: new Date().toISOString()
-              })
-              .eq("id", item.id);
-            if (errUpdate) {
-              alert(`Error al actualizar: ${errUpdate.message}`);
-              return;
-            }
-            await renderEvidencias();
-          });
+          tr.querySelector(".btn-editar")?.addEventListener("click", () => abrirModalActualizar(item));
 
           tr.querySelector(".btn-obs")?.addEventListener("click", async () => {
             const comentario = prompt("Escribe la observación o nota:");
@@ -526,10 +708,24 @@
       await cargarPlanesDelCiclo();
     }
 
+    evIndicador.addEventListener("change", actualizarGuiaFormulario);
+
+    evSugerida.addEventListener("change", () => {
+      const indSeleccionado = catalogoIndicadores.find(i => i.id === evIndicador.value);
+      const guia = GUIA_POR_INDICADOR[indSeleccionado?.numero_indicador];
+      if (!guia || evSugerida.value === "") return;
+      const ev = guia.evidencias[Number(evSugerida.value)];
+      if (!ev) return;
+      evCodigo.value = ev.codigo;
+      evActividad.value = ev.titulo;
+    });
+
     btnToggleNuevaEvidencia.addEventListener("click", () => {
       msgNuevaEvidencia.textContent = "";
       msgNuevaEvidencia.className = "";
-      formNuevaEvidencia.style.display = formNuevaEvidencia.style.display === "none" ? "block" : "none";
+      const abrir = formNuevaEvidencia.style.display === "none";
+      formNuevaEvidencia.style.display = abrir ? "block" : "none";
+      if (abrir) actualizarGuiaFormulario();
     });
 
     btnCancelarEvidencia.addEventListener("click", () => {
@@ -537,6 +733,7 @@
       msgNuevaEvidencia.textContent = "";
       msgNuevaEvidencia.className = "";
       formNuevaEvidencia.style.display = "none";
+      actualizarGuiaFormulario();
     });
 
     formNuevaEvidencia.addEventListener("submit", async (e) => {
@@ -574,6 +771,38 @@
       await renderEvidencias();
     });
 
+    btnCerrarActualizar.addEventListener("click", cerrarModalActualizar);
+    modalActualizar.addEventListener("click", (e) => {
+      if (e.target === modalActualizar) cerrarModalActualizar();
+    });
+
+    formActualizarEvidencia.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!evidenciaEnEdicion) return;
+
+      msgActualizarEvidencia.className = "";
+      msgActualizarEvidencia.textContent = "Guardando...";
+
+      const { error: errUpdate } = await supabase
+        .from("actividades_evidencias")
+        .update({
+          estado: actEstado.value,
+          url_evidencia_drive: actDrive.value.trim() ? actDrive.value.trim() : null,
+          criterio_tecnico_notas: actNotas.value.trim() ? actNotas.value.trim() : null,
+          actualizado_en: new Date().toISOString()
+        })
+        .eq("id", evidenciaEnEdicion.id);
+
+      if (errUpdate) {
+        msgActualizarEvidencia.className = "msg-error";
+        msgActualizarEvidencia.textContent = `Error al actualizar: ${errUpdate.message}`;
+        return;
+      }
+
+      cerrarModalActualizar();
+      await renderEvidencias();
+    });
+
     btnExportar.addEventListener("click", () => {
       const filas = evidenciasActuales.map(f => [
         f.indicadores_catalogo?.nombre_categoria || "",
@@ -585,7 +814,8 @@
       ]);
       const encabezados = ["Categoria", "Indicador", "Codigo_Evidencia", "Actividad_Evidencia", "Estado", "URL_Drive"];
       const escapar = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csv = "\uFEFF" + [encabezados, ...filas].map(r => r.map(escapar).join(",")).join("\n");
+      const csv = "﻿" + [encabezados, ...filas].map(r => r.map(escapar).join(",")).join("
+");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
