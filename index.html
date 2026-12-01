@@ -1326,9 +1326,9 @@
       msgAsignarPlan.className = "";
       nuevoPlanNombre.value = "";
       nuevoPlanCodigo.value = "";
-      const segActual = planesCicloActual.find(p => p.id === selectPlan.value);
-      poblarSelectorPlanesModal(segActual?.planes_estudio?.id || null);
+      poblarSelectorPlanesModal(null);
       modalAsignarPlan.style.display = "flex";
+      setTimeout(() => nuevoPlanNombre.focus(), 50);
     });
 
     planExistente.addEventListener("change", () => {
@@ -1375,7 +1375,8 @@
           return;
         }
         const codigoStr = nuevoPlanCodigo.value.trim() || `PLAN-${Date.now().toString().slice(-5)}`;
-        const { data: planCreado, error: errPlan } = await supabase
+
+        let { data: planCreado, error: errPlan } = await supabase
           .from("planes_estudio")
           .insert({
             codigo_plan: codigoStr,
@@ -1385,9 +1386,23 @@
           .select("id, codigo_plan, nombre_carrera, tipo_intervencion")
           .single();
 
+        // Fallback if codigo_plan is not a column in planes_estudio
+        if (errPlan && /codigo_plan/i.test(errPlan.message)) {
+          const retryPlan = await supabase
+            .from("planes_estudio")
+            .insert({
+              nombre_carrera: nombreStr,
+              tipo_intervencion: modalidadElegida
+            })
+            .select("id, nombre_carrera, tipo_intervencion")
+            .single();
+          planCreado = retryPlan.data;
+          errPlan = retryPlan.error;
+        }
+
         if (errPlan) {
           msgAsignarPlan.className = "msg-error";
-          msgAsignarPlan.textContent = `Error al crear carrera: ${errPlan.message}`;
+          msgAsignarPlan.textContent = `Error al crear carrera: ${errPlan.message}. Si dice "permission denied", tu rol en Supabase requiere política RLS de INSERT en planes_estudio.`;
           return;
         }
         planId = planCreado.id;
@@ -1416,9 +1431,13 @@
           .eq("id", existenteEnCiclo.id);
 
         if (errUpdSeg) {
-          msgAsignarPlan.className = "msg-error";
-          msgAsignarPlan.textContent = `Error al actualizar estado en ciclo: ${errUpdSeg.message}`;
-          return;
+          if (/permission denied/i.test(errUpdSeg.message)) {
+            advertenciaPermisoPlan += " (Sin permiso de UPDATE en seguimiento_plan_ciclo; se mantuvo el registro del ciclo).";
+          } else {
+            msgAsignarPlan.className = "msg-error";
+            msgAsignarPlan.textContent = `Error al actualizar estado en ciclo: ${errUpdSeg.message}`;
+            return;
+          }
         }
       } else {
         let { data: segCreado, error: errSeg } = await supabase
