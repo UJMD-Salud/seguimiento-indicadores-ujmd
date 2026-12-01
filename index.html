@@ -422,7 +422,7 @@
 
             <div class="grid-filtros">
               <div>
-                <label for="select-ciclo">Año / Ciclo de seguimiento</label>
+                <label for="select-ciclo">Año de gestión</label>
                 <select id="select-ciclo"></select>
               </div>
               <div>
@@ -740,10 +740,10 @@
         Crea un nuevo período anual para registrar y dar seguimiento a evidencias.
       </p>
       <form id="form-nuevo-ciclo">
-        <div class="grid-filtros" style="margin-top:0; margin-bottom:0.85rem;">
+        <div class="grid-filtros" style="margin-top:0; margin-bottom:0.95rem;">
           <div>
             <label for="ciclo-anio">Año</label>
-            <input type="number" id="ciclo-anio" min="2020" max="2040" placeholder="Ej. 2027" required />
+            <input type="number" id="ciclo-anio" min="2020" max="2040" placeholder="Ej. 2026" required />
           </div>
           <div>
             <label for="ciclo-estado">Estado inicial</label>
@@ -753,10 +753,6 @@
               <option value="cerrado">cerrado</option>
             </select>
           </div>
-        </div>
-        <div style="margin-bottom:0.95rem;">
-          <label for="ciclo-etiqueta">Etiqueta del ciclo</label>
-          <input type="text" id="ciclo-etiqueta" placeholder="Ej. Seguimiento anual 2027" required />
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
           <button type="submit">Crear ciclo</button>
@@ -935,8 +931,7 @@
     const btnCerrarCiclo = document.getElementById("btn-cerrar-ciclo");
     const msgNuevoCiclo = document.getElementById("msg-nuevo-ciclo");
     const cicloAnio = document.getElementById("ciclo-anio");
-    const cicloEtiqueta = document.getElementById("ciclo-etiqueta");
-    const cicloEstado = document.getElementById("ciclo-estado");
+        const cicloEstado = document.getElementById("ciclo-estado");
 
     const modalAsignarPlan = document.getElementById("modal-asignar-plan");
     const formAsignarPlan = document.getElementById("form-asignar-plan");
@@ -1488,7 +1483,7 @@
       (ciclosData || []).forEach(c => {
         const opt = document.createElement("option");
         opt.value = c.id;
-        opt.textContent = `${c.anio} — ${c.etiqueta_ciclo}`;
+        opt.textContent = `Año de gestión: ${c.anio}`;
         selectCiclo.appendChild(opt);
       });
 
@@ -1877,9 +1872,8 @@
     btnAbrirCiclo.addEventListener("click", () => {
       msgNuevoCiclo.textContent = "";
       msgNuevoCiclo.className = "";
-      const anioSugerido = new Date().getFullYear() + 1;
+      const anioSugerido = new Date().getFullYear();
       cicloAnio.value = String(anioSugerido);
-      cicloEtiqueta.value = `Seguimiento anual ${anioSugerido}`;
       cicloEstado.value = "activo";
       modalCiclo.style.display = "flex";
     });
@@ -1896,7 +1890,7 @@
       msgNuevoCiclo.className = "";
       msgNuevoCiclo.textContent = "Guardando ciclo...";
       const anioNum = Number(cicloAnio.value);
-      const etiquetaStr = cicloEtiqueta.value.trim();
+      const etiquetaStr = `Año de gestión: ${anioNum}`;
 
       const { data: creado, error } = await supabase
         .from("ciclos_seguimiento")
@@ -1922,7 +1916,7 @@
       (ciclosActualizados || []).forEach(c => {
         const opt = document.createElement("option");
         opt.value = c.id;
-        opt.textContent = `${c.anio} — ${c.etiqueta_ciclo}`;
+        opt.textContent = `Año de gestión: ${c.anio}`;
         selectCiclo.appendChild(opt);
       });
       if (creado?.id) selectCiclo.value = creado.id;
