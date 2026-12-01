@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seguimiento de Indicadores — Sistema Innovado (UJMD)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f294a;
+      --accent: #1d4ed8;
+      --border: #d9e1ec;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .grid-filtros {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.75rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    input, select, textarea, button {
+      font: inherit;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 0.55rem 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.secondary {
+      background: #475569;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 0.5rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .msg-error { color: #b91c1c; font-size: 0.9rem; }
+    .msg-ok { color: #15803d; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Seguimiento de Indicadores — Sistema Innovado (UJMD)</h1>
+      <small id="subtitulo-usuario">Acceso institucional</small>
+    </div>
+    <button id="btn-logout" class="secondary" style="display:none;" type="button">Cerrar sesión</button>
+  </header>
+
+  <main class="container">
+    <!-- Pantalla de acceso -->
+    <section id="login-card" class="card" style="max-width:440px; margin: 2rem auto;">
+      <h2 style="margin-top:0;">Iniciar sesión</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">
+        Ingresa con tu cuenta institucional registrada en Supabase.
+      </p>
+      <div style="margin-bottom:0.85rem;">
+        <label for="email">Correo institucional</label>
+        <input type="email" id="email" placeholder="nombre@ujmd.edu.sv" required />
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" placeholder="Tu contraseña" required />
+      </div>
+      <button id="btn-login" type="button" style="width:100%;">Entrar</button>
+      <p id="auth-msg" class="msg-error"></p>
+    </section>
+
+    <!-- Panel principal -->
+    <section id="app-card" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <strong>Rol(es) activo(s):</strong> <span id="roles-texto">Cargando...</span>
+          </div>
+          <span id="aviso-lectura" class="badge" style="display:none;">Modo Consulta / Solo lectura</span>
+        </div>
+
+        <div class="grid-filtros">
+          <div>
+            <label for="select-ciclo">Año / Ciclo de seguimiento</label>
+            <select id="select-ciclo"></select>
+          </div>
+          <div>
+            <label for="select-plan">Plan de estudio / Carrera</label>
+            <select id="select-plan"></select>
+          </div>
+          <div>
+            <label for="select-categoria">Categoría</label>
+            <select id="select-categoria">
+              <option value="TODAS">Todas las categorías (4)</option>
+              <option value="CD">CD — Docencia</option>
+              <option value="VE">VE — Vinculación con el entorno</option>
+              <option value="SG">SG — Seguimiento a graduados</option>
+              <option value="PI">PI — Seguimiento al Plan de Implementación / Programación</option>
+            </select>
+          </div>
+        </div>
+        <p id="info-plan" style="color:var(--muted); font-size:0.85rem; margin-bottom:0; margin-top:0.75rem;"></p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Catálogo de indicadores aplicables (9 indicadores)</h2>
+        <p style="color:var(--muted); font-size:0.85rem;">
+          Recuerda que las evidencias definitivas para remisión a DDSC y registro en DNES-MINEDUCYT deben organizarse por año, carrera, categoría e indicador, en formato PDF y con su código al inicio del nombre del archivo[cite: 6].
+        </p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>N.º</th>
+                <th>Categoría</th>
+                <th>Indicador</th>
+                <th>Instrumento / Notas</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-indicadores"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Actividades y evidencias del ciclo seleccionado</h2>
+        <p id="estado-evidencias" style="color:var(--muted); font-size:0.9rem;">Selecciona un ciclo y un plan de estudio.</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Indicador</th>
+                <th>Actividad / Evidencia</th>
+                <th>Estado</th>
+                <th>Enlace Drive</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-evidencias"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { supabase } from "./js/supabaseClient.js";
+    import { obtenerPerfilYRoles } from "./js/authRoles.js";
+    import { listarCiclos, listarPlanesPorCiclo } from "./js/ciclosPlanes.js";
+    import {
+      listarIndicadoresCatalogo,
+      indicadorAplicaAPlan,
+      listarEvidenciasSeguimiento,
+      actualizarEvidencia,
+      agregarObservacion
+    } from "./js/indicadoresEvidencias.js";
+
+    const loginCard = document.getElementById("login-card");
+    const appCard = document.getElementById("app-card");
+    const btnLogin = document.getElementById("btn-login");
+    const btnLogout = document.getElementById("btn-logout");
+    const authMsg = document.getElementById("auth-msg");
+    const subtituloUsuario = document.getElementById("subtitulo-usuario");
+    const rolesTexto = document.getElementById("roles-texto");
+    const avisoLectura = document.getElementById("aviso-lectura");
+    const selectCiclo = document.getElementById("select-ciclo");
+    const selectPlan = document.getElementById("select-plan");
+    const selectCategoria = document.getElementById("select-categoria");
+    const infoPlan = document.getElementById("info-plan");
+    const tablaIndicadores = document.getElementById("tabla-indicadores");
+    const tablaEvidencias = document.getElementById("tabla-evidencias");
+    const estadoEvidencias = document.getElementById("estado-evidencias");
+
+    let usuarioActual = null;
+    let permisosActuales = null;
+    let catalogoIndicadores = [];
+    let planesCicloActual = [];
+
+    function renderIndicadores() {
+      const seguimientoSeleccionado = planesCicloActual.find(p => p.id === selectPlan.value);
+      const plan = seguimientoSeleccionado?.planes_estudio;
+      const tipoIntervencion = plan?.tipo_intervencion || null;
+      const categoriaFiltro = selectCategoria.value;
+
+      if (plan) {
+        infoPlan.textContent = `Carrera: ${plan.nombre_carrera} | Tipo de intervención: ${tipoIntervencion} | Estado del ciclo: ${seguimientoSeleccionado.estado_ciclo}`;
+      } else {
+        infoPlan.textContent = "";
+      }
+
+      const filtrados = catalogoIndicadores.filter(ind => {
+        const coincideCat = categoriaFiltro === "TODAS" || ind.codigo_categoria === categoriaFiltro;
+        const aplica = indicadorAplicaAPlan(ind, tipoIntervencion);
+        return coincideCat && aplica;
+      });
+
+      tablaIndicadores.innerHTML = "";
+      filtrados.forEach(ind => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${ind.numero_indicador}</strong></td>
+          <td>${ind.codigo_categoria} — ${ind.nombre_categoria}</td>
+          <td>${ind.titulo_indicador}</td>
+          <td>${ind.instrumento_referencia || "—"}</td>
+        `;
+        tablaIndicadores.appendChild(tr);
+      });
+    }
+
+    async function renderEvidencias() {
+      const seguimientoId = selectPlan.value;
+      if (!seguimientoId) {
+        tablaEvidencias.innerHTML = "";
+        estadoEvidencias.textContent = "No hay plan de estudio asignado a este ciclo todavía.";
+        return;
+      }
+
+      estadoEvidencias.textContent = "Cargando actividades y evidencias...";
+      const filas = await listarEvidenciasSeguimiento(seguimientoId);
+      tablaEvidencias.innerHTML = "";
+
+      if (!filas.length) {
+        estadoEvidencias.textContent = "Aún no hay actividades registradas para este plan en el ciclo seleccionado.";
+        return;
+      }
+
+      estadoEvidencias.textContent = `Total de registros: ${filas.length}`;
+
+      filas.forEach(item => {
+        const tr = document.createElement("tr");
+        const puedeEditarFila = permisosActuales?.puedeEditar && !permisosActuales?.esSoloLectura;
+
+        const enlaceHtml = item.url_evidencia_drive
+          ? `<a href="${item.url_evidencia_drive}" target="_blank" rel="noopener noreferrer">Abrir en Drive</a>`
+          : "Sin enlace";
+
+        const accionesHtml = puedeEditarFila
+          ? `
+            <button type="button" class="btn-editar" data-id="${item.id}" style="padding:0.35rem 0.6rem; font-size:0.8rem;">Actualizar</button>
+            <button type="button" class="btn-obs secondary" data-id="${item.id}" style="padding:0.35rem 0.6rem; font-size:0.8rem; margin-top:0.25rem;">Observación</button>
+          `
+          : `<span style="color:var(--muted); font-size:0.8rem;">Solo lectura</span>`;
+
+        tr.innerHTML = `
+          <td><strong>${item.codigo_evidencia || "—"}</strong></td>
+          <td>Ind. ${item.indicadores_catalogo?.numero_indicador || ""} (${item.indicadores_catalogo?.codigo_categoria || ""})</td>
+          <td>${item.actividad_evidencia}</td>
+          <td><span class="badge">${item.estado}</span></td>
+          <td>${enlaceHtml}</td>
+          <td>${accionesHtml}</td>
+        `;
+
+        if (puedeEditarFila) {
+          tr.querySelector(".btn-editar")?.addEventListener("click", async () => {
+            const nuevoEstado = prompt(
+              "Nuevo estado (pendiente, en_proceso, en_revision, observado, validado_listo):",
+              item.estado
+            );
+            if (!nuevoEstado) return;
+            const nuevaUrl = prompt(
+              "Enlace de evidencia en Google Drive (dejar igual o actualizar):",
+              item.url_evidencia_drive || ""
+            );
+            await actualizarEvidencia(item.id, {
+              estado: nuevoEstado.trim(),
+              url_evidencia_drive: nuevaUrl ? nuevaUrl.trim() : null
