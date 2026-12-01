@@ -32,16 +32,8 @@
       align-items: center;
       gap: 0.75rem;
     }
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 600;
-    }
-    .container {
-      max-width: 1100px;
-      margin: 1.5rem auto;
-      padding: 0 1rem;
-    }
+    header h1 { margin: 0; font-size: 1.15rem; font-weight: 600; }
+    .container { max-width: 1120px; margin: 1.5rem auto; padding: 0 1rem; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -56,16 +48,9 @@
       gap: 0.9rem;
       margin-top: 0.75rem;
     }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 0.3rem;
-    }
-    input, select, textarea, button {
-      font: inherit;
-    }
-    input, select, textarea {
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+    input, select, button { font: inherit; }
+    input, select {
       width: 100%;
       padding: 0.55rem 0.7rem;
       border: 1px solid #cbd5e1;
@@ -81,32 +66,18 @@
       cursor: pointer;
       font-weight: 600;
     }
-    button.secondary {
-      background: #475569;
-    }
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 0.75rem;
-      font-size: 0.9rem;
-    }
+    button.secondary { background: #475569; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.9rem; }
     th, td {
       border-bottom: 1px solid var(--border);
       padding: 0.65rem 0.5rem;
       text-align: left;
       vertical-align: top;
     }
-    th {
-      background: #f8fafc;
-      font-weight: 600;
-    }
+    th { background: #f8fafc; font-weight: 600; }
     .badge {
       display: inline-block;
-      padding: 0.2rem 0.5rem;
+      padding: 0.2rem 0.55rem;
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 600;
@@ -114,7 +85,6 @@
       color: #0f172a;
     }
     .msg-error { color: #b91c1c; font-size: 0.9rem; }
-    .msg-ok { color: #15803d; font-size: 0.9rem; }
   </style>
 </head>
 <body>
@@ -127,7 +97,6 @@
   </header>
 
   <main class="container">
-    <!-- Pantalla de acceso -->
     <section id="login-card" class="card" style="max-width:440px; margin: 2rem auto;">
       <h2 style="margin-top:0;">Iniciar sesión</h2>
       <p style="color:var(--muted); font-size:0.9rem;">
@@ -145,14 +114,16 @@
       <p id="auth-msg" class="msg-error"></p>
     </section>
 
-    <!-- Panel principal -->
     <section id="app-card" style="display:none;">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
           <div>
             <strong>Rol(es) activo(s):</strong> <span id="roles-texto">Cargando...</span>
           </div>
-          <span id="aviso-lectura" class="badge" style="display:none;">Modo Consulta / Solo lectura</span>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <span id="aviso-lectura" class="badge" style="display:none;">Modo Consulta / Solo lectura</span>
+            <button id="btn-exportar" type="button" class="secondary" style="display:none;">Exportar CSV</button>
+          </div>
         </div>
 
         <div class="grid-filtros">
@@ -167,11 +138,11 @@
           <div>
             <label for="select-categoria">Categoría</label>
             <select id="select-categoria">
-              <option value="TODAS">Todas las categorías (4)</option>
+              <option value="TODAS">Todas las categorías</option>
               <option value="CD">CD — Docencia</option>
               <option value="VE">VE — Vinculación con el entorno</option>
               <option value="SG">SG — Seguimiento a graduados</option>
-              <option value="PI">PI — Seguimiento al Plan de Implementación / Programación</option>
+              <option value="PI">PI — Seguimiento al plan de implementación</option>
             </select>
           </div>
         </div>
@@ -179,10 +150,7 @@
       </div>
 
       <div class="card">
-        <h2 style="margin-top:0;">Catálogo de indicadores aplicables (9 indicadores)</h2>
-        <p style="color:var(--muted); font-size:0.85rem;">
-          Recuerda que las evidencias definitivas para remisión a DDSC y registro en DNES-MINEDUCYT deben organizarse por año, carrera, categoría e indicador, en formato PDF y con su código al inicio del nombre del archivo[cite: 6].
-        </p>
+        <h2 style="margin-top:0;">Indicadores aplicables</h2>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -190,7 +158,7 @@
                 <th>N.º</th>
                 <th>Categoría</th>
                 <th>Indicador</th>
-                <th>Instrumento / Notas</th>
+                <th>Referencia</th>
               </tr>
             </thead>
             <tbody id="tabla-indicadores"></tbody>
@@ -199,7 +167,7 @@
       </div>
 
       <div class="card">
-        <h2 style="margin-top:0;">Actividades y evidencias del ciclo seleccionado</h2>
+        <h2 style="margin-top:0;">Actividades y evidencias del ciclo</h2>
         <p id="estado-evidencias" style="color:var(--muted); font-size:0.9rem;">Selecciona un ciclo y un plan de estudio.</p>
         <div style="overflow-x:auto;">
           <table>
@@ -221,21 +189,17 @@
   </main>
 
   <script type="module">
-    import { supabase } from "./js/supabaseClient.js";
-    import { obtenerPerfilYRoles } from "./js/authRoles.js";
-    import { listarCiclos, listarPlanesPorCiclo } from "./js/ciclosPlanes.js";
-    import {
-      listarIndicadoresCatalogo,
-      indicadorAplicaAPlan,
-      listarEvidenciasSeguimiento,
-      actualizarEvidencia,
-      agregarObservacion
-    } from "./js/indicadoresEvidencias.js";
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL = "https://xpprfdklskqtcetcujik.supabase.co";
+    const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const loginCard = document.getElementById("login-card");
     const appCard = document.getElementById("app-card");
     const btnLogin = document.getElementById("btn-login");
     const btnLogout = document.getElementById("btn-logout");
+    const btnExportar = document.getElementById("btn-exportar");
     const authMsg = document.getElementById("auth-msg");
     const subtituloUsuario = document.getElementById("subtitulo-usuario");
     const rolesTexto = document.getElementById("roles-texto");
@@ -249,27 +213,73 @@
     const estadoEvidencias = document.getElementById("estado-evidencias");
 
     let usuarioActual = null;
-    let permisosActuales = null;
+    let permisos = {
+      perfil: null,
+      roles: [],
+      esSoloLectura: false,
+      puedeEditar: false,
+      puedeConsolidar: false
+    };
     let catalogoIndicadores = [];
     let planesCicloActual = [];
+    let evidenciasActuales = [];
+
+    function aplicaAPlan(indicador, tipoIntervencion) {
+      if (!indicador || !tipoIntervencion) return true;
+      if (tipoIntervencion === "nueva") return Boolean(indicador.aplica_nueva);
+      if (tipoIntervencion === "actualizada") return Boolean(indicador.aplica_actualizada);
+      if (tipoIntervencion === "redisenada") return Boolean(indicador.aplica_redisenada);
+      return true;
+    }
+
+    async function cargarRoles(userId) {
+      const { data, error } = await supabase
+        .from("perfiles_roles")
+        .select("id, correo_institucional, nombre_completo, activo, roles(codigo, nombre, activo)")
+        .eq("user_id", userId)
+        .eq("activo", true);
+
+      if (error) throw new Error(error.message);
+
+      const rolesActivos = (data || [])
+        .filter(r => r.roles && r.roles.activo)
+        .map(r => ({ codigo: r.roles.codigo, nombre: r.roles.nombre }));
+
+      const codigos = new Set(rolesActivos.map(r => r.codigo));
+      const esSoloLectura = codigos.has("consulta_lectura") &&
+        !codigos.has("disenador_sistema") &&
+        !codigos.has("admin_informacion") &&
+        !codigos.has("usuario_estandar");
+
+      permisos = {
+        perfil: data?.[0] || null,
+        roles: rolesActivos,
+        esSoloLectura,
+        puedeEditar: codigos.has("disenador_sistema") || codigos.has("admin_informacion") || codigos.has("usuario_estandar"),
+        puedeConsolidar: codigos.has("disenador_sistema") || codigos.has("admin_informacion")
+      };
+
+      rolesTexto.textContent = rolesActivos.length
+        ? rolesActivos.map(r => r.nombre).join(" · ")
+        : "Sin rol asignado en perfiles_roles";
+
+      avisoLectura.style.display = permisos.esSoloLectura ? "inline-block" : "none";
+      btnExportar.style.display = permisos.puedeConsolidar ? "inline-block" : "none";
+    }
 
     function renderIndicadores() {
-      const seguimientoSeleccionado = planesCicloActual.find(p => p.id === selectPlan.value);
-      const plan = seguimientoSeleccionado?.planes_estudio;
-      const tipoIntervencion = plan?.tipo_intervencion || null;
-      const categoriaFiltro = selectCategoria.value;
+      const seg = planesCicloActual.find(p => p.id === selectPlan.value);
+      const plan = seg?.planes_estudio;
+      const tipo = plan?.tipo_intervencion || null;
+      const cat = selectCategoria.value;
 
-      if (plan) {
-        infoPlan.textContent = `Carrera: ${plan.nombre_carrera} | Tipo de intervención: ${tipoIntervencion} | Estado del ciclo: ${seguimientoSeleccionado.estado_ciclo}`;
-      } else {
-        infoPlan.textContent = "";
-      }
+      infoPlan.textContent = plan
+        ? `Carrera: ${plan.nombre_carrera} | Intervención: ${tipo} | Estado del ciclo: ${seg.estado_ciclo}`
+        : "";
 
-      const filtrados = catalogoIndicadores.filter(ind => {
-        const coincideCat = categoriaFiltro === "TODAS" || ind.codigo_categoria === categoriaFiltro;
-        const aplica = indicadorAplicaAPlan(ind, tipoIntervencion);
-        return coincideCat && aplica;
-      });
+      const filtrados = catalogoIndicadores.filter(ind =>
+        (cat === "TODAS" || ind.codigo_categoria === cat) && aplicaAPlan(ind, tipo)
+      );
 
       tablaIndicadores.innerHTML = "";
       filtrados.forEach(ind => {
@@ -285,36 +295,51 @@
     }
 
     async function renderEvidencias() {
-      const seguimientoId = selectPlan.value;
-      if (!seguimientoId) {
+      const segId = selectPlan.value;
+      if (!segId) {
+        evidenciasActuales = [];
         tablaEvidencias.innerHTML = "";
-        estadoEvidencias.textContent = "No hay plan de estudio asignado a este ciclo todavía.";
+        estadoEvidencias.textContent = "No hay planes asignados en este ciclo.";
         return;
       }
 
-      estadoEvidencias.textContent = "Cargando actividades y evidencias...";
-      const filas = await listarEvidenciasSeguimiento(seguimientoId);
+      estadoEvidencias.textContent = "Cargando evidencias...";
+      const { data, error } = await supabase
+        .from("actividades_evidencias")
+        .select(`
+          id, codigo_evidencia, actividad_evidencia, estado,
+          url_evidencia_drive, criterio_tecnico_notas,
+          indicadores_catalogo(codigo_categoria, nombre_categoria, numero_indicador)
+        `)
+        .eq("seguimiento_plan_ciclo_id", segId)
+        .order("codigo_evidencia", { ascending: true });
+
+      if (error) {
+        estadoEvidencias.textContent = `Error: ${error.message}`;
+        return;
+      }
+
+      evidenciasActuales = data || [];
       tablaEvidencias.innerHTML = "";
 
-      if (!filas.length) {
+      if (!evidenciasActuales.length) {
         estadoEvidencias.textContent = "Aún no hay actividades registradas para este plan en el ciclo seleccionado.";
         return;
       }
 
-      estadoEvidencias.textContent = `Total de registros: ${filas.length}`;
+      estadoEvidencias.textContent = `Registros encontrados: ${evidenciasActuales.length}`;
 
-      filas.forEach(item => {
+      evidenciasActuales.forEach(item => {
         const tr = document.createElement("tr");
-        const puedeEditarFila = permisosActuales?.puedeEditar && !permisosActuales?.esSoloLectura;
-
+        const puedeEditarFila = permisos.puedeEditar && !permisos.esSoloLectura;
         const enlaceHtml = item.url_evidencia_drive
           ? `<a href="${item.url_evidencia_drive}" target="_blank" rel="noopener noreferrer">Abrir en Drive</a>`
           : "Sin enlace";
 
         const accionesHtml = puedeEditarFila
           ? `
-            <button type="button" class="btn-editar" data-id="${item.id}" style="padding:0.35rem 0.6rem; font-size:0.8rem;">Actualizar</button>
-            <button type="button" class="btn-obs secondary" data-id="${item.id}" style="padding:0.35rem 0.6rem; font-size:0.8rem; margin-top:0.25rem;">Observación</button>
+            <button type="button" class="btn-editar" style="padding:0.35rem 0.6rem; font-size:0.8rem;">Actualizar</button>
+            <button type="button" class="btn-obs secondary" style="padding:0.35rem 0.6rem; font-size:0.8rem; margin-top:0.25rem;">Observación</button>
           `
           : `<span style="color:var(--muted); font-size:0.8rem;">Solo lectura</span>`;
 
@@ -334,10 +359,149 @@
               item.estado
             );
             if (!nuevoEstado) return;
-            const nuevaUrl = prompt(
-              "Enlace de evidencia en Google Drive (dejar igual o actualizar):",
-              item.url_evidencia_drive || ""
-            );
-            await actualizarEvidencia(item.id, {
-              estado: nuevoEstado.trim(),
-              url_evidencia_drive: nuevaUrl ? nuevaUrl.trim() : null
+            const nuevaUrl = prompt("Enlace de Google Drive:", item.url_evidencia_drive || "");
+            await supabase
+              .from("actividades_evidencias")
+              .update({
+                estado: nuevoEstado.trim(),
+                url_evidencia_drive: nuevaUrl ? nuevaUrl.trim() : null,
+                actualizado_en: new Date().toISOString()
+              })
+              .eq("id", item.id);
+            await renderEvidencias();
+          });
+
+          tr.querySelector(".btn-obs")?.addEventListener("click", async () => {
+            const comentario = prompt("Escribe la observación o nota:");
+            if (!comentario || !comentario.trim()) return;
+            await supabase.from("observaciones_revision").insert({
+              actividad_evidencia_id: item.id,
+              autor_nombre: permisos.perfil?.nombre_completo || usuarioActual.email,
+              rol_autor: permisos.roles?.[0]?.nombre || "Usuario",
+              comentario: comentario.trim(),
+              resuelta: false
+            });
+            alert("Observación guardada.");
+          });
+        }
+
+        tablaEvidencias.appendChild(tr);
+      });
+    }
+
+    async function cargarPlanesDelCiclo() {
+      const cicloId = selectCiclo.value;
+      const { data } = await supabase
+        .from("seguimiento_plan_ciclo")
+        .select("id, estado_ciclo, planes_estudio(id, codigo_plan, nombre_carrera, tipo_intervencion)")
+        .eq("ciclo_id", cicloId);
+
+      planesCicloActual = data || [];
+      selectPlan.innerHTML = "";
+
+      if (!planesCicloActual.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Sin planes registrados en este ciclo";
+        selectPlan.appendChild(opt);
+      } else {
+        planesCicloActual.forEach(reg => {
+          const opt = document.createElement("option");
+          opt.value = reg.id;
+          opt.textContent = `${reg.planes_estudio?.nombre_carrera || "Plan"} (${reg.planes_estudio?.tipo_intervencion || ""})`;
+          selectPlan.appendChild(opt);
+        });
+      }
+
+      renderIndicadores();
+      await renderEvidencias();
+    }
+
+    async function iniciarApp(user) {
+      usuarioActual = user;
+      loginCard.style.display = "none";
+      appCard.style.display = "block";
+      btnLogout.style.display = "inline-block";
+      subtituloUsuario.textContent = `Sesión: ${user.email}`;
+
+      await cargarRoles(user.id);
+
+      const { data: indData } = await supabase
+        .from("indicadores_catalogo")
+        .select("id, codigo_categoria, nombre_categoria, numero_indicador, titulo_indicador, aplica_nueva, aplica_actualizada, aplica_redisenada, instrumento_referencia")
+        .eq("vigente", true)
+        .order("numero_indicador", { ascending: true });
+      catalogoIndicadores = indData || [];
+
+      const { data: ciclosData } = await supabase
+        .from("ciclos_seguimiento")
+        .select("id, anio, etiqueta_ciclo")
+        .order("anio", { ascending: false });
+
+      selectCiclo.innerHTML = "";
+      (ciclosData || []).forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.anio} — ${c.etiqueta_ciclo}`;
+        selectCiclo.appendChild(opt);
+      });
+
+      await cargarPlanesDelCiclo();
+    }
+
+    btnExportar.addEventListener("click", () => {
+      const filas = evidenciasActuales.map(f => [
+        f.indicadores_catalogo?.nombre_categoria || "",
+        f.indicadores_catalogo?.numero_indicador ? `Indicador ${f.indicadores_catalogo.numero_indicador}` : "",
+        f.codigo_evidencia || "",
+        f.actividad_evidencia || "",
+        f.estado || "",
+        f.url_evidencia_drive || ""
+      ]);
+      const encabezados = ["Categoria", "Indicador", "Codigo_Evidencia", "Actividad_Evidencia", "Estado", "URL_Drive"];
+      const escapar = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = "\uFEFF" + [encabezados, ...filas].map(r => r.map(escapar).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "seguimiento-indicadores.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    btnLogin.addEventListener("click", async () => {
+      authMsg.textContent = "Ingresando...";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        authMsg.textContent = `Error: ${error.message}`;
+        return;
+      }
+      authMsg.textContent = "";
+      await iniciarApp(data.user);
+    });
+
+    btnLogout.addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      appCard.style.display = "none";
+      btnLogout.style.display = "none";
+      loginCard.style.display = "block";
+      subtituloUsuario.textContent = "Acceso institucional";
+    });
+
+    selectCiclo.addEventListener("change", cargarPlanesDelCiclo);
+    selectPlan.addEventListener("change", () => {
+      renderIndicadores();
+      renderEvidencias();
+    });
+    selectCategoria.addEventListener("change", renderIndicadores);
+
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      await iniciarApp(session.user);
+    }
+  </script>
+</body>
+</html>
