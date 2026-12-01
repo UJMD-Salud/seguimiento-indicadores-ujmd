@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Seguimiento de Indicadores — Sistema Innovado (UJMD)</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230f294a'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230f294a'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f4f6f9;
@@ -86,6 +86,7 @@
       color: #0f172a;
     }
     .msg-error { color: #b91c1c; font-size: 0.9rem; }
+    .msg-ok { color: #15803d; font-size: 0.85rem; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -168,7 +169,50 @@
       </div>
 
       <div class="card">
-        <h2 style="margin-top:0;">Actividades y evidencias del ciclo</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <h2 style="margin:0;">Actividades y evidencias del ciclo</h2>
+          <button id="btn-toggle-nueva-evidencia" type="button" style="display:none;">+ Nueva actividad / evidencia</button>
+        </div>
+
+        <form id="form-nueva-evidencia" style="display:none; margin-top:1rem; padding:1rem; background:#f8fafc; border:1px solid var(--border); border-radius:8px;">
+          <div class="grid-filtros" style="margin-top:0;">
+            <div>
+              <label for="ev-indicador">Indicador aplicable</label>
+              <select id="ev-indicador" required></select>
+            </div>
+            <div>
+              <label for="ev-codigo">Código de evidencia</label>
+              <input type="text" id="ev-codigo" placeholder="Ej. EV-PI-08-01" required />
+            </div>
+            <div>
+              <label for="ev-estado">Estado</label>
+              <select id="ev-estado">
+                <option value="pendiente">pendiente</option>
+                <option value="en_proceso">en_proceso</option>
+                <option value="en_revision">en_revision</option>
+                <option value="observado">observado</option>
+                <option value="validado_listo">validado_listo</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:0.85rem;">
+            <label for="ev-actividad">Actividad / Evidencia</label>
+            <input type="text" id="ev-actividad" placeholder="Describe la actividad o evidencia del indicador" required />
+          </div>
+
+          <div style="margin-top:0.85rem;">
+            <label for="ev-drive">Enlace de Google Drive (PDF con código al inicio del nombre)</label>
+            <input type="url" id="ev-drive" placeholder="https://drive.google.com/..." />
+          </div>
+
+          <div style="margin-top:0.9rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <button type="submit" id="btn-guardar-evidencia">Guardar evidencia</button>
+            <button type="button" id="btn-cancelar-evidencia" class="secondary">Cancelar</button>
+            <span id="msg-nueva-evidencia" style="font-size:0.85rem;"></span>
+          </div>
+        </form>
+
         <p id="estado-evidencias" style="color:var(--muted); font-size:0.9rem;">Selecciona un ciclo y un plan de estudio.</p>
         <div style="overflow-x:auto;">
           <table>
@@ -195,7 +239,7 @@
     const SUPABASE_URL = "https://xpprfdklskqtcetcujik.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_obiRy69VUT4xPlKLmMpKbA_DRa5Ffht";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
- 
+
     const loginCard = document.getElementById("login-card");
     const appCard = document.getElementById("app-card");
     const btnLogin = document.getElementById("btn-login");
@@ -212,6 +256,16 @@
     const tablaIndicadores = document.getElementById("tabla-indicadores");
     const tablaEvidencias = document.getElementById("tabla-evidencias");
     const estadoEvidencias = document.getElementById("estado-evidencias");
+
+    const btnToggleNuevaEvidencia = document.getElementById("btn-toggle-nueva-evidencia");
+    const formNuevaEvidencia = document.getElementById("form-nueva-evidencia");
+    const btnCancelarEvidencia = document.getElementById("btn-cancelar-evidencia");
+    const msgNuevaEvidencia = document.getElementById("msg-nueva-evidencia");
+    const evIndicador = document.getElementById("ev-indicador");
+    const evCodigo = document.getElementById("ev-codigo");
+    const evEstado = document.getElementById("ev-estado");
+    const evActividad = document.getElementById("ev-actividad");
+    const evDrive = document.getElementById("ev-drive");
 
     let usuarioActual = null;
     let permisos = {
@@ -293,10 +347,24 @@
         `;
         tablaIndicadores.appendChild(tr);
       });
+
+      evIndicador.innerHTML = "";
+      filtrados.forEach(ind => {
+        const opt = document.createElement("option");
+        opt.value = ind.id;
+        opt.textContent = `Ind. ${ind.numero_indicador} (${ind.codigo_categoria}) — ${ind.titulo_indicador}`;
+        evIndicador.appendChild(opt);
+      });
     }
 
     async function renderEvidencias() {
       const segId = selectPlan.value;
+      const puedeCrear = Boolean(segId) && permisos.puedeEditar && !permisos.esSoloLectura;
+      btnToggleNuevaEvidencia.style.display = puedeCrear ? "inline-block" : "none";
+      if (!puedeCrear) {
+        formNuevaEvidencia.style.display = "none";
+      }
+
       if (!segId) {
         evidenciasActuales = [];
         tablaEvidencias.innerHTML = "";
@@ -361,7 +429,7 @@
             );
             if (!nuevoEstado) return;
             const nuevaUrl = prompt("Enlace de Google Drive:", item.url_evidencia_drive || "");
-            await supabase
+            const { error: errUpdate } = await supabase
               .from("actividades_evidencias")
               .update({
                 estado: nuevoEstado.trim(),
@@ -369,19 +437,27 @@
                 actualizado_en: new Date().toISOString()
               })
               .eq("id", item.id);
+            if (errUpdate) {
+              alert(`Error al actualizar: ${errUpdate.message}`);
+              return;
+            }
             await renderEvidencias();
           });
 
           tr.querySelector(".btn-obs")?.addEventListener("click", async () => {
             const comentario = prompt("Escribe la observación o nota:");
             if (!comentario || !comentario.trim()) return;
-            await supabase.from("observaciones_revision").insert({
+            const { error: errObs } = await supabase.from("observaciones_revision").insert({
               actividad_evidencia_id: item.id,
               autor_nombre: permisos.perfil?.nombre_completo || usuarioActual.email,
               rol_autor: permisos.roles?.[0]?.nombre || "Usuario",
               comentario: comentario.trim(),
               resuelta: false
             });
+            if (errObs) {
+              alert(`Error al guardar observación: ${errObs.message}`);
+              return;
+            }
             alert("Observación guardada.");
           });
         }
@@ -450,6 +526,54 @@
       await cargarPlanesDelCiclo();
     }
 
+    btnToggleNuevaEvidencia.addEventListener("click", () => {
+      msgNuevaEvidencia.textContent = "";
+      msgNuevaEvidencia.className = "";
+      formNuevaEvidencia.style.display = formNuevaEvidencia.style.display === "none" ? "block" : "none";
+    });
+
+    btnCancelarEvidencia.addEventListener("click", () => {
+      formNuevaEvidencia.reset();
+      msgNuevaEvidencia.textContent = "";
+      msgNuevaEvidencia.className = "";
+      formNuevaEvidencia.style.display = "none";
+    });
+
+    formNuevaEvidencia.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const segId = selectPlan.value;
+      if (!segId) {
+        msgNuevaEvidencia.className = "msg-error";
+        msgNuevaEvidencia.textContent = "Selecciona un plan de estudio válido.";
+        return;
+      }
+
+      msgNuevaEvidencia.className = "";
+      msgNuevaEvidencia.textContent = "Guardando...";
+
+      const payload = {
+        seguimiento_plan_ciclo_id: segId,
+        indicador_id: evIndicador.value,
+        codigo_evidencia: evCodigo.value.trim(),
+        actividad_evidencia: evActividad.value.trim(),
+        estado: evEstado.value,
+        url_evidencia_drive: evDrive.value.trim() ? evDrive.value.trim() : null
+      };
+
+      const { error } = await supabase.from("actividades_evidencias").insert(payload);
+      if (error) {
+        msgNuevaEvidencia.className = "msg-error";
+        msgNuevaEvidencia.textContent = `Error al guardar: ${error.message}`;
+        return;
+      }
+
+      formNuevaEvidencia.reset();
+      formNuevaEvidencia.style.display = "none";
+      msgNuevaEvidencia.textContent = "";
+      msgNuevaEvidencia.className = "";
+      await renderEvidencias();
+    });
+
     btnExportar.addEventListener("click", () => {
       const filas = evidenciasActuales.map(f => [
         f.indicadores_catalogo?.nombre_categoria || "",
@@ -461,7 +585,8 @@
       ]);
       const encabezados = ["Categoria", "Indicador", "Codigo_Evidencia", "Actividad_Evidencia", "Estado", "URL_Drive"];
       const escapar = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csv = "\uFEFF" + [encabezados, ...filas].map(r => r.map(escapar).join(",")).join("\n");
+      const csv = "﻿" + [encabezados, ...filas].map(r => r.map(escapar).join(",")).join("
+");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
