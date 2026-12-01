@@ -153,7 +153,7 @@
           </div>
           <div style="display:flex; gap:0.5rem; align-items:center;">
             <span id="aviso-lectura" class="badge" style="display:none;">Modo Consulta / Solo lectura</span>
-            <button id="btn-exportar" type="button" class="secondary" style="display:none;">Exportar CSV</button>
+            <button id="btn-exportar" type="button" class="secondary" style="display:none;">Exportar Excel</button>
           </div>
         </div>
 
@@ -802,6 +802,219 @@
       await renderEvidencias();
     });
 
+  function escaparXml(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function generarExcelXml(encabezados, filas, metaInfo = {}) {
+      const xmlFilasEncabezado = encabezados
+        .map(h => `<Cell ss:StyleID="HeaderCell"><Data ss:Type="String">${escaparXml(h)}</Data></Cell>`)
+        .join("");
+
+      const xmlFilasDatos = filas
+        .map((fila, rowIdx) => {
+          const baseStyle = rowIdx % 2 === 1 ? "AltRow" : "DataRow";
+          const celdas = fila.map((val, colIdx) => {
+            const texto = String(val ?? "");
+            const esUrl = colIdx === fila.length - 1 && /^https?:\/\//i.test(texto.trim());
+            const esEstado = colIdx === fila.length - 2;
+            const esCodigo = colIdx === 2;
+
+            let styleId = baseStyle;
+            if (esCodigo) styleId = "CodeCell";
+            else if (esEstado) {
+              const st = texto.trim().toLowerCase();
+              if (st === "validado_listo") styleId = "EstadoListo";
+              else if (st === "observado") styleId = "EstadoObservado";
+              else if (st === "en_revision") styleId = "EstadoRevision";
+              else if (st === "en_proceso") styleId = "EstadoProceso";
+              else styleId = "EstadoPendiente";
+            } else if (esUrl) {
+              styleId = "LinkCell";
+            }
+
+            if (esUrl) {
+              return `<Cell ss:StyleID="${styleId}" ss:HRef="${escaparXml(texto.trim())}"><Data ss:Type="String">${escaparXml(texto.trim())}</Data></Cell>`;
+            }
+            return `<Cell ss:StyleID="${styleId}"><Data ss:Type="String">${escaparXml(texto)}</Data></Cell>`;
+          }).join("");
+
+          return `<Row ss:AutoFitHeight="1">${celdas}</Row>`;
+        })
+        .join("");
+
+      const subtitulo = metaInfo.subtitulo || "Seguimiento de Indicadores — Sistema Innovado (UJMD)";
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+  xmlns:o="urn:schemas-microsoft-com:office:office"
+  xmlns:x="urn:schemas-microsoft-com:office:excel"
+  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+  xmlns:html="http://www.w3.org/TR/REC-html40">
+  <DocumentProperties xmlns="urn:schemas-microsoft-com:office:office">
+    <Title>Seguimiento de Indicadores — Sistema Innovado (UJMD)</Title>
+    <Author>UJMD</Author>
+  </DocumentProperties>
+  <ExcelWorkbook xmlns="urn:schemas-microsoft-com:excel">
+    <ProtectStructure>False</ProtectStructure>
+    <ProtectWindows>False</ProtectWindows>
+  </ExcelWorkbook>
+  <Styles>
+    <Style ss:ID="Default" ss:Name="Normal">
+      <Alignment ss:Vertical="Top" ss:WrapText="1"/>
+      <Font ss:FontName="Calibri" ss:Size="11" ss:Color="#1E293B"/>
+    </Style>
+    <Style ss:ID="TitleCell">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="14" ss:Bold="1" ss:Color="#FFFFFF"/>
+      <Interior ss:Color="#0F294A" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="MetaCell">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Italic="1" ss:Color="#334155"/>
+      <Interior ss:Color="#EFF6FF" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="HeaderCell">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/>
+      <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/>
+      <Interior ss:Color="#1D4ED8" ss:Pattern="Solid"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#0F294A"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#1E3A8A"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#1E3A8A"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#1E3A8A"/>
+      </Borders>
+    </Style>
+    <Style ss:ID="DataRow">
+      <Alignment ss:Vertical="Top" ss:WrapText="1"/>
+      <Font ss:FontName="Calibri" ss:Size="11" ss:Color="#1E293B"/>
+      <Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+      </Borders>
+    </Style>
+    <Style ss:ID="AltRow">
+      <Alignment ss:Vertical="Top" ss:WrapText="1"/>
+      <Font ss:FontName="Calibri" ss:Size="11" ss:Color="#1E293B"/>
+      <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+      </Borders>
+    </Style>
+    <Style ss:ID="CodeCell">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Top" ss:WrapText="1"/>
+      <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#0F294A"/>
+      <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+      </Borders>
+    </Style>
+    <Style ss:ID="LinkCell">
+      <Alignment ss:Vertical="Top" ss:WrapText="1"/>
+      <Font ss:FontName="Calibri" ss:Size="11" ss:Underline="Single" ss:Color="#1D4ED8"/>
+      <Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+      </Borders>
+    </Style>
+    <Style ss:ID="EstadoListo">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Top"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#166534"/>
+      <Interior ss:Color="#DCFCE7" ss:Pattern="Solid"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+      </Borders>
+    </Style>
+    <Style ss:ID="EstadoObservado">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Top"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#991B1B"/>
+      <Interior ss:Color="#FEE2E2" ss:Pattern="Solid"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+      </Borders>
+    </Style>
+    <Style ss:ID="EstadoRevision">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Top"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#1E40AF"/>
+      <Interior ss:Color="#DBEAFE" ss:Pattern="Solid"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+      </Borders>
+    </Style>
+    <Style ss:ID="EstadoProceso">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Top"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#92400E"/>
+      <Interior ss:Color="#FEF3C7" ss:Pattern="Solid"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+      </Borders>
+    </Style>
+    <Style ss:ID="EstadoPendiente">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Top"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#334155"/>
+      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+      </Borders>
+    </Style>
+  </Styles>
+  <Worksheet ss:Name="Evidencias_Seguimiento">
+    <Table ss:ExpandedColumnCount="6" x:FullColumns="1" x:FullRows="1">
+      <Column ss:Width="150"/>
+      <Column ss:Width="135"/>
+      <Column ss:Width="125"/>
+      <Column ss:Width="340"/>
+      <Column ss:Width="135"/>
+      <Column ss:Width="260"/>
+      <Row ss:Height="28">
+        <Cell ss:MergeAcross="5" ss:StyleID="TitleCell"><Data ss:Type="String">Seguimiento de Indicadores — Sistema Innovado (UJMD)</Data></Cell>
+      </Row>
+      <Row ss:Height="22">
+        <Cell ss:MergeAcross="5" ss:StyleID="MetaCell"><Data ss:Type="String">${escaparXml(subtitulo)}</Data></Cell>
+      </Row>
+      <Row ss:Height="24">
+        ${xmlFilasEncabezado}
+      </Row>
+      ${xmlFilasDatos}
+    </Table>
+    <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+      <PageSetup>
+        <Layout x:Orientation="Landscape"/>
+      </PageSetup>
+      <FreezePanes/>
+      <FrozenNoSplit/>
+      <SplitHorizontal>3</SplitHorizontal>
+      <TopRowBottomPane>3</TopRowBottomPane>
+      <ActivePane>2</ActivePane>
+    </WorksheetOptions>
+  </Worksheet>
+</Workbook>`;
+    }
+
     btnExportar.addEventListener("click", () => {
       const filas = evidenciasActuales.map(f => [
         f.indicadores_catalogo?.nombre_categoria || "",
@@ -812,18 +1025,22 @@
         f.url_evidencia_drive || ""
       ]);
       const encabezados = ["Categoria", "Indicador", "Codigo_Evidencia", "Actividad_Evidencia", "Estado", "URL_Drive"];
-      const escapar = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csv = "﻿" + [encabezados, ...filas].map(r => r.map(escapar).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const seg = planesCicloActual.find(p => p.id === selectPlan.value);
+      const cicloTexto = selectCiclo.options[selectCiclo.selectedIndex]?.textContent || "";
+      const planTexto = seg?.planes_estudio?.nombre_carrera || "";
+      const subtitulo = `Ciclo: ${cicloTexto || "—"} | Plan: ${planTexto || "—"} | Generado: ${new Date().toLocaleDateString("es-SV")}`;
+
+      const xmlContent = generarExcelXml(encabezados, filas, { subtitulo });
+      const blob = new Blob([xmlContent], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "seguimiento-indicadores.csv";
+      a.download = "seguimiento-indicadores.xls";
       a.click();
       URL.revokeObjectURL(url);
     });
 
-    btnLogin.addEventListener("click", async () => {
+      btnLogin.addEventListener("click", async () => {
       authMsg.textContent = "Ingresando...";
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
