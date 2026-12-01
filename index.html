@@ -7,15 +7,28 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230f294a'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --primary: #0f294a;
+      --primary-soft: #eff6ff;
       --accent: #1d4ed8;
       --accent-hover: #1e40af;
-      --border: #d9e1ec;
+      --border: #dbe3ee;
       --text: #1e293b;
       --muted: #64748b;
       --soft: #f8fafc;
+      --success-bg: #ecfdf5;
+      --success-fg: #047857;
+      --success-bd: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-fg: #b45309;
+      --warn-bd: #fde68a;
+      --info-bg: #eff6ff;
+      --info-fg: #1d4ed8;
+      --info-bd: #bfdbfe;
+      --slate-bg: #f1f5f9;
+      --slate-fg: #334155;
+      --slate-bd: #cbd5e1;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,7 +39,7 @@
       line-height: 1.45;
     }
     header {
-      background: var(--primary);
+      background: linear-gradient(135deg, #0f294a 0%, #173a66 100%);
       color: #fff;
       padding: 0.9rem 1.75rem;
       display: flex;
@@ -34,14 +47,15 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
+      box-shadow: 0 2px 6px rgba(15, 41, 74, 0.14);
     }
-    header h1 { margin: 0; font-size: 1.15rem; font-weight: 600; }
+    header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
     header small { color: #cbd5e1; }
 
     .container {
       width: 100%;
-      max-width: 1440px;
-      margin: 1.15rem auto;
+      max-width: 1460px;
+      margin: 1.1rem auto;
       padding: 0 1.5rem;
     }
     @media (max-width: 640px) {
@@ -52,10 +66,10 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.15rem 1.3rem;
+      border-radius: 12px;
+      padding: 1.15rem 1.35rem;
       margin-bottom: 1rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
     .tabs-bar {
@@ -64,39 +78,40 @@
       gap: 0.45rem;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.5rem;
+      border-radius: 12px;
+      padding: 0.45rem;
       margin-bottom: 1rem;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .tab-btn {
       background: transparent;
       color: var(--text);
       border: 1px solid transparent;
-      border-radius: 7px;
+      border-radius: 8px;
       padding: 0.5rem 0.9rem;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      transition: background 0.15s ease, color 0.15s ease;
+      gap: 0.45rem;
+      transition: all 0.15s ease;
     }
     .tab-btn:hover { background: #eef2f7; }
     .tab-btn.active {
       background: var(--primary);
       color: #fff;
+      box-shadow: 0 2px 5px rgba(15, 41, 74, 0.18);
     }
     .tab-count {
       background: rgba(15, 41, 74, 0.1);
       color: inherit;
       border-radius: 999px;
-      padding: 0.08rem 0.5rem;
+      padding: 0.08rem 0.52rem;
       font-size: 0.75rem;
     }
     .tab-btn.active .tab-count {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.22);
       color: #fff;
     }
 
@@ -106,23 +121,46 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.65rem 1.2rem;
-      padding: 0.7rem 1rem;
-      background: #f8fafc;
+      padding: 0.72rem 1.05rem;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       margin-bottom: 1rem;
       font-size: 0.86rem;
     }
     .context-items {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem 1.25rem;
+      gap: 0.5rem 1.2rem;
       align-items: center;
+    }
+    .ctx-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    /* Distribución principal del módulo Configuración y Planes: controles a la izquierda, 4 tarjetas a la derecha */
+    .config-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+      gap: 1.1rem;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .config-workspace {
+        grid-template-columns: 1fr;
+      }
     }
 
     .grid-filtros {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
       gap: 0.85rem;
       margin-top: 0.65rem;
     }
@@ -131,6 +169,74 @@
       grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 1rem;
     }
+
+    /* 4 tarjetas informativas laterales con íconos y colores semánticos */
+    .kpi-stack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (max-width: 540px) {
+      .kpi-stack-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+    .kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    .kpi-blue .kpi-icon { background: var(--info-bg); color: var(--info-fg); border: 1px solid var(--info-bd); }
+    .kpi-green .kpi-icon { background: var(--success-bg); color: var(--success-fg); border: 1px solid var(--success-bd); }
+    .kpi-amber .kpi-icon { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-bd); }
+    .kpi-slate .kpi-icon { background: var(--slate-bg); color: var(--slate-fg); border: 1px solid var(--slate-bd); }
+
+    .kpi-blue { border-top: 3px solid #2563eb; }
+    .kpi-green { border-top: 3px solid #059669; }
+    .kpi-amber { border-top: 3px solid #d97706; }
+    .kpi-slate { border-top: 3px solid #475569; }
+
+    .kpi-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 0.22rem;
+    }
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 0.12rem;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
@@ -138,47 +244,46 @@
       margin-bottom: 1rem;
     }
     .kpi-box {
-      background: #f8fafc;
+      background: var(--soft);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 0.75rem 0.9rem;
     }
     .kpi-box .kpi-num {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--primary);
-      line-height: 1.15;
-    }
-    .kpi-box .kpi-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 0.2rem;
+      font-size: 1.3rem;
     }
 
-    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 0.28rem; }
+    label { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 0.3rem; color: #334155; }
     input, select, button, textarea { font: inherit; }
     input, select, textarea {
       width: 100%;
-      padding: 0.52rem 0.7rem;
+      padding: 0.52rem 0.72rem;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      border-radius: 8px;
       background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
     textarea { min-height: 68px; resize: vertical; }
     button {
       background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 7px;
-      padding: 0.52rem 0.9rem;
+      border-radius: 8px;
+      padding: 0.52rem 0.92rem;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
+      transition: background 0.15s ease;
     }
     button:hover { background: var(--accent-hover); }
     button.secondary { background: #475569; }
     button.secondary:hover { background: #334155; }
-    button.small { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+    button.small { padding: 0.36rem 0.68rem; font-size: 0.8rem; }
 
     table { width: 100%; border-collapse: collapse; margin-top: 0.65rem; font-size: 0.89rem; }
     th, td {
@@ -187,27 +292,28 @@
       text-align: left;
       vertical-align: top;
     }
-    th { background: #f8fafc; font-weight: 600; }
+    th { background: var(--soft); font-weight: 600; }
 
     .badge {
       display: inline-block;
-      padding: 0.2rem 0.55rem;
+      padding: 0.2rem 0.58rem;
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 600;
       background: #e2e8f0;
       color: #0f172a;
     }
-    .msg-error { color: #b91c1c; font-size: 0.88rem; margin-top: 0.45rem; }
+    .msg-error { color: #b91c1c; font-size: 0.86rem; font-weight: 600; margin-top: 0.45rem; }
     .msg-ok { color: #15803d; font-size: 0.85rem; font-weight: 600; margin-top: 0.45rem; }
 
     .guia-box {
-      margin-top: 0.65rem;
-      padding: 0.75rem 0.95rem;
-      background: #f1f5f9;
+      margin-top: 0.75rem;
+      padding: 0.8rem 1rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
-      border-radius: 6px;
-      font-size: 0.86rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
     }
     .guia-box ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
 
@@ -224,13 +330,13 @@
     .modal-panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       width: 100%;
       max-width: 720px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 1.35rem;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
     }
     .section-head {
       display: flex;
@@ -240,7 +346,7 @@
       gap: 0.5rem;
       margin-bottom: 0.5rem;
     }
-    .section-head h2 { margin: 0; font-size: 1.05rem; }
+    .section-head h2 { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--primary); }
   </style>
 </head>
 <body>
@@ -274,9 +380,9 @@
       <!-- Barra de contexto activa siempre visible entre pestañas -->
       <div class="context-strip">
         <div class="context-items">
-          <div><strong>Ciclo:</strong> <span id="ctx-ciclo">—</span></div>
-          <div><strong>Carrera / Plan:</strong> <span id="ctx-plan">—</span></div>
-          <div><strong>Alcance:</strong> <span id="ctx-modalidad">—</span></div>
+          <span class="ctx-pill"><strong>Ciclo:</strong> <span id="ctx-ciclo">—</span></span>
+          <span class="ctx-pill"><strong>Carrera / Plan:</strong> <span id="ctx-plan">—</span></span>
+          <span class="ctx-pill"><strong>Alcance:</strong> <span id="ctx-modalidad">—</span></span>
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
           <span><strong>Rol(es):</strong> <span id="roles-texto">Cargando...</span></span>
@@ -303,64 +409,103 @@
 
       <!-- PESTAÑA 1: CONFIGURACIÓN Y PLANES -->
       <section id="tab-configuracion" class="tab-pane">
-        <div class="card">
-          <div class="section-head">
-            <h2>Configuración del ciclo, carrera y alcance</h2>
-            <div id="controles-gestion-ciclo" style="display:none; gap:0.5rem; flex-wrap:wrap;">
-              <button id="btn-abrir-ciclo" type="button" class="secondary small">+ Nuevo año / ciclo</button>
-              <button id="btn-abrir-asignar-plan" type="button" class="small">+ Registrar / asignar carrera</button>
+        <div class="config-workspace">
+          <!-- Columna izquierda: controles y alcance -->
+          <div class="card" style="margin-bottom:0;">
+            <div class="section-head">
+              <h2>Configuración del ciclo, carrera y alcance</h2>
+              <div id="controles-gestion-ciclo" style="display:none; gap:0.5rem; flex-wrap:wrap;">
+                <button id="btn-abrir-ciclo" type="button" class="secondary small">+ Nuevo año / ciclo</button>
+                <button id="btn-abrir-asignar-plan" type="button" class="small">+ Registrar / asignar carrera</button>
+              </div>
             </div>
+
+            <div class="grid-filtros">
+              <div>
+                <label for="select-ciclo">Año / Ciclo de seguimiento</label>
+                <select id="select-ciclo"></select>
+              </div>
+              <div>
+                <label for="select-plan">Plan de estudio / Carrera (y modalidad)</label>
+                <select id="select-plan"></select>
+              </div>
+              <div>
+                <label for="select-modalidad-filtro">Modalidad (alcance)</label>
+                <select id="select-modalidad-filtro">
+                  <option value="AUTO">Según plan seleccionado</option>
+                  <option value="nueva">Carrera nueva</option>
+                  <option value="actualizada">Actualización y rediseño de carrera</option>
+                </select>
+              </div>
+              <div>
+                <label for="select-categoria">Categoría de seguimiento</label>
+                <select id="select-categoria">
+                  <option value="TODAS">Todas las categorías</option>
+                  <option value="CD">Categoría 1: Docencia</option>
+                  <option value="VE">Categoría 2: Vinculación con el entorno</option>
+                  <option value="SG">Categoría 3: Seguimiento a graduados</option>
+                  <option value="PI">Categoría 4: Seguimiento al plan de implementación</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="resumen-alcance-box" class="guia-box" style="display:none;"></div>
+            <p id="info-plan" style="color:var(--muted); font-size:0.84rem; margin-bottom:0; margin-top:0.7rem;"></p>
           </div>
 
-          <div class="grid-filtros">
-            <div>
-              <label for="select-ciclo">Año / Ciclo de seguimiento</label>
-              <select id="select-ciclo"></select>
+          <!-- Columna derecha: 4 tarjetas informativas con íconos y colores -->
+          <div class="kpi-stack-grid">
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+              </div>
+              <div>
+                <div id="kpi-indicadores" class="kpi-num">0</div>
+                <div class="kpi-label">Indicadores aplicables</div>
+                <div class="kpi-sub">Según modalidad y categoría</div>
+              </div>
             </div>
-            <div>
-              <label for="select-plan">Plan de estudio / Carrera (y modalidad)</label>
-              <select id="select-plan"></select>
-            </div>
-            <div>
-              <label for="select-modalidad-filtro">Modalidad (alcance)</label>
-              <select id="select-modalidad-filtro">
-                <option value="AUTO">Según plan seleccionado</option>
-                <option value="nueva">Carrera nueva</option>
-                <option value="actualizada">Actualización y rediseño de carrera</option>
-              </select>
-            </div>
-            <div>
-              <label for="select-categoria">Categoría de seguimiento</label>
-              <select id="select-categoria">
-                <option value="TODAS">Todas las categorías</option>
-                <option value="CD">Categoría 1: Docencia</option>
-                <option value="VE">Categoría 2: Vinculación con el entorno</option>
-                <option value="SG">Categoría 3: Seguimiento a graduados</option>
-                <option value="PI">Categoría 4: Seguimiento al plan de implementación</option>
-              </select>
-            </div>
-          </div>
 
-          <div id="resumen-alcance-box" class="guia-box" style="display:none; margin-top:0.85rem;"></div>
-          <p id="info-plan" style="color:var(--muted); font-size:0.86rem; margin-bottom:0; margin-top:0.7rem;"></p>
-        </div>
+            <div class="kpi-card kpi-green">
+              <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+              <div>
+                <div id="kpi-validadas" class="kpi-num">0</div>
+                <div class="kpi-label">Evidencias validadas o listas</div>
+                <div class="kpi-sub">Estado validado_listo</div>
+              </div>
+            </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-box">
-            <div id="kpi-indicadores" class="kpi-num">0</div>
-            <div class="kpi-label">Indicadores aplicables</div>
-          </div>
-          <div class="kpi-box">
-            <div id="kpi-evidencias" class="kpi-num">0</div>
-            <div class="kpi-label">Evidencias registradas</div>
-          </div>
-          <div class="kpi-box">
-            <div id="kpi-validadas" class="kpi-num">0</div>
-            <div class="kpi-label">Validadas / Listas</div>
-          </div>
-          <div class="kpi-box">
-            <div id="kpi-pendientes" class="kpi-num">0</div>
-            <div class="kpi-label">Pendientes / En proceso</div>
+            <div class="kpi-card kpi-amber">
+              <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+              <div>
+                <div id="kpi-pendientes" class="kpi-num">0</div>
+                <div class="kpi-label">Evidencias pendientes o en proceso</div>
+                <div class="kpi-sub">Por completar o avanzar</div>
+              </div>
+            </div>
+
+            <div class="kpi-card kpi-slate">
+              <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+              </div>
+              <div>
+                <div id="kpi-evidencias" class="kpi-num">0</div>
+                <div class="kpi-label">Total evidencias registradas</div>
+                <div class="kpi-sub">En el plan y ciclo activos</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -396,7 +541,7 @@
             <button id="btn-toggle-nueva-evidencia" type="button" style="display:none;">+ Nueva actividad / evidencia</button>
           </div>
 
-          <form id="form-nueva-evidencia" style="display:none; margin-top:0.85rem; padding:1rem; background:var(--soft); border:1px solid var(--border); border-radius:8px;">
+          <form id="form-nueva-evidencia" style="display:none; margin-top:0.85rem; padding:1rem; background:var(--soft); border:1px solid var(--border); border-radius:10px;">
             <div class="grid-filtros" style="margin-top:0;">
               <div>
                 <label for="ev-indicador">Indicador aplicable</label>
@@ -425,11 +570,11 @@
             <div id="guia-indicador-box" class="guia-box" style="display:none;"></div>
 
             <div class="grid-filtros">
-              <div style="grid-column: span 2;">
+              <div>
                 <label for="ev-actividad">Actividad / Evidencia (editable o prellenada desde la guía)</label>
                 <input type="text" id="ev-actividad" placeholder="Selecciona una sugerencia o describe la actividad / evidencia" required />
               </div>
-              <div style="grid-column: span 2;">
+              <div>
                 <label for="ev-drive">Enlace de Google Drive (PDF con código al inicio del nombre)</label>
                 <input type="url" id="ev-drive" placeholder="https://drive.google.com/..." />
               </div>
@@ -475,7 +620,7 @@
         </div>
       </section>
 
-      <!-- PESTAÑA 5: GESTIÓN Y PARÁMETROS (DOCENTE GESTOR DE INFORMACIÓN / ADMIN) -->
+      <!-- PESTAÑA 5: GESTIÓN Y PARÁMETROS -->
       <section id="tab-admin" class="tab-pane" style="display:none;">
         <div class="grid-2">
           <div class="card">
@@ -486,7 +631,7 @@
             <p style="color:var(--muted); font-size:0.85rem; margin-top:0;">
               Espacio operativo para el docente asignado a la gestión de información (asignar rol o activar/desactivar acceso).
             </p>
-            <form id="form-asignar-rol" style="padding:0.8rem; background:var(--soft); border:1px solid var(--border); border-radius:8px; margin-bottom:0.85rem;">
+            <form id="form-asignar-rol" style="padding:0.8rem; background:var(--soft); border:1px solid var(--border); border-radius:10px; margin-bottom:0.85rem;">
               <div class="grid-filtros" style="margin-top:0;">
                 <div>
                   <label for="admin-perfil-select">Usuario / Perfil</label>
@@ -1109,7 +1254,7 @@
       if (!segId) {
         evidenciasActuales = [];
         tablaEvidencias.innerHTML = "";
-        estadoEvidencias.textContent = "No hay planes asignados en este ciclo.";
+        estadoEvidencias.textContent = "No hay planes registrados en este ciclo.";
         actualizarKpis(tablaIndicadores.querySelectorAll("tr").length);
         renderConsolidado();
         return;
