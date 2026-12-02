@@ -1983,7 +1983,7 @@
         const pend = items.filter(i => i.estado === "pendiente").length;
         const proc = items.filter(i => i.estado === "en_proceso").length;
         const listo = items.filter(i => i.estado === "listo").length;
-        const inst = ind.numero >= 8 ? getInstrumentoReferencia(plan.intervencion) : "Criterio normativo de categoría";
+        const inst = getInstrumentoReferencia(plan.intervencion);
 
         return `
           <tr>
@@ -2027,7 +2027,7 @@
       if (!ind) return;
 
       const plan = getPlanSeleccionado();
-      const inst = ind.numero >= 8 ? getInstrumentoReferencia(plan.intervencion) : "Criterio de la guía DNES-MINEDUCYT";
+      const inst = getInstrumentoReferencia(plan.intervencion);
 
       document.getElementById("ficha-indicador").innerHTML = `
         <h4>${ind.titulo} · <span class="cat-pill">${ind.codigoCat}</span> ${ind.categoria}</h4>
