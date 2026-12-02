@@ -1335,7 +1335,7 @@
     function cargarEstadoLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(ESTADO_INICIAL);
+        if (!raw) return JSON.parse(JSON.stringify(ESTADO_INICIAL));
         const parsed = JSON.parse(raw);
         return {
           ...structuredClone(ESTADO_INICIAL),
@@ -1343,7 +1343,7 @@
           pdfBinaries: {}
         };
       } catch {
-        return structuredClone(ESTADO_INICIAL);
+        return JSON.parse(JSON.stringify(ESTADO_INICIAL));
       }
     }
 
@@ -1391,7 +1391,7 @@
               activo
             )
           `)
-          .or(`user_id.eq.${user.id},correo_institucional.ilike.${emailLower}`)
+          .eq("user_id", user.id)
           .eq("activo", true);
 
         if (error) {
@@ -1770,9 +1770,16 @@
       const esAdmin = u.rol === "admin_informacion" || u.rol === "disenador_sistema";
       document.getElementById("tab-btn-admin").classList.toggle("hidden", !esAdmin);
 
-      await sincronizarTodoDesdeSupabase();
       poblarSelectoresBase();
       renderTodo();
+
+      try {
+        await sincronizarTodoDesdeSupabase();
+        poblarSelectoresBase();
+        renderTodo();
+      } catch (err) {
+        console.warn("Sincronización remota con advertencia:", err);
+      }
     }
 
     function etiquetaRol(rol) {
@@ -3005,27 +3012,34 @@ Notas: ${act.notas || ""}`
     // INICIALIZACIÓN DE SESIÓN AL CARGAR
     // =========================================================================
     (async function boot() {
-      if (supabaseClient) {
-        const { data } = await supabaseClient.auth.getSession();
-        if (data?.session?.user) {
-          const email = data.session.user.email.toLowerCase();
-          const perfil = state.usuarios.find(u => u.correo.toLowerCase() === email);
-          if (!perfil?.bloqueado) {
-            const perfilRemoto = await sincronizarPerfilDesdeSupabase(data.session.user);
-            const nombreResuelto = perfilRemoto?.nombre || perfil?.nombre || email;
-            const rolResuelto = perfilRemoto?.rol || perfil?.rol || "usuario_estandar";
-            state.sessionUser = {
-              email,
-              nombre: nombreResuelto,
-              rol: rolResuelto
-            };
-            activarVistaApp();
-            return;
+      try {
+        if (supabaseClient) {
+          const { data } = await supabaseClient.auth.getSession();
+          if (data?.session?.user) {
+            const email = (data.session.user.email || "").toLowerCase();
+            const perfil = state.usuarios.find(u => u.correo.toLowerCase() === email);
+            if (!perfil?.bloqueado) {
+              const perfilRemoto = await sincronizarPerfilDesdeSupabase(data.session.user);
+              const nombreResuelto = perfilRemoto?.nombre || perfil?.nombre || email;
+              const rolResuelto = perfilRemoto?.rol || perfil?.rol || "usuario_estandar";
+              state.sessionUser = {
+                email,
+                nombre: nombreResuelto,
+                rol: rolResuelto
+              };
+              await activarVistaApp();
+              return;
+            }
           }
         }
-      }
-      if (state.sessionUser && !state.usuarios.find(u => u.correo === state.sessionUser.email)?.bloqueado) {
-        activarVistaApp();
+        if (state.sessionUser && !state.usuarios.find(u => u.correo === state.sessionUser.email)?.bloqueado) {
+          await activarVistaApp();
+        }
+      } catch (err) {
+        console.warn("Error durante el arranque inicial:", err);
+        if (state.sessionUser) {
+          await activarVistaApp();
+        }
       }
     })();
   </script>
