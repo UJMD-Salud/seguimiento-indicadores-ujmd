@@ -2764,38 +2764,90 @@ Notas: ${act.notas || ""}`
       }
     }
 
+    async function vincularPlanConCicloSupa(planIdSupa, anioObj) {
+      if (!supabaseClient || !planIdSupa || !anioObj) return;
+      const remAnio = remotosAnioMap[anioObj.id];
+      const cicloIdSupa = remAnio?.id_supa;
+      if (!cicloIdSupa || !/^[0-9a-fA-F-]{36}$/.test(String(cicloIdSupa))) return;
+
+      const payloads = [
+        { ciclo_id: cicloIdSupa, plan_estudio_id: planIdSupa, estado_ciclo: "activo" },
+        { ciclo_id: cicloIdSupa, plan_estudio_id: planIdSupa }
+      ];
+      for (const payload of payloads) {
+        const { error } = await supabaseClient
+          .from("seguimiento_plan_ciclo")
+          .insert(payload);
+        if (!error) return;
+      }
+    }
+
     async function insertarIntervencionSupa(anioObj, nombreCarrera, tipoIntervencion) {
       if (!supabaseClient) return null;
       const esNueva = String(tipoIntervencion).toLowerCase().includes("nueva");
+      const tipoNorm = esNueva ? "nueva" : "actualizada";
+      const anioNum = Number(anioObj?.anio) || new Date().getFullYear();
+      const codigoSugerido = `PLAN-${anioNum}-${Date.now().toString().slice(-5)}`;
+
       const payloads = [
         {
+          codigo_plan: codigoSugerido,
           nombre_carrera: nombreCarrera,
-          tipo_intervencion: tipoIntervencion,
-          anio_gestion: Number(anioObj?.anio),
-          anio: Number(anioObj?.anio)
+          tipo_intervencion: tipoNorm,
+          anio_seguimiento: anioNum,
+          anio_gestion: anioNum,
+          anio: anioNum
+        },
+        {
+          codigo_plan: codigoSugerido,
+          nombre_carrera: nombreCarrera,
+          tipo_intervencion: tipoNorm,
+          anio_seguimiento: anioNum
+        },
+        {
+          codigo_plan: codigoSugerido,
+          nombre_carrera: nombreCarrera,
+          tipo_intervencion: tipoNorm
         },
         {
           nombre_carrera: nombreCarrera,
-          tipo_intervencion: esNueva ? "nueva" : "actualizada"
+          tipo_intervencion: tipoNorm
         }
       ];
+
+      let ultimoError = null;
       for (const payload of payloads) {
         const { data, error } = await supabaseClient
           .from("planes_estudio")
           .insert(payload)
           .select()
           .maybeSingle();
+
         if (!error && data) {
+          const idSupa = String(data.id);
+          remotosPlanMap[idSupa] = { id_supa: data.id, intervencion: tipoNorm };
+          await vincularPlanConCicloSupa(data.id, anioObj);
           return {
-            id: String(data.id),
+            id: idSupa,
             anioId: anioObj?.id || state.selectedAnioId,
-            codigo: data.codigo_plan || `INT-${anioObj?.anio || new Date().getFullYear()}`,
+            codigo: data.codigo_plan || codigoSugerido,
             nombre: data.nombre_carrera || nombreCarrera,
-            intervencion: esNueva ? "nueva" : "actualizada",
+            intervencion: normalizarTipoIntervencion(data.tipo_intervencion || tipoNorm),
             tipoEtiqueta: tipoIntervencion,
             facultad: data.unidad_academica || "Unidad Académica"
           };
         }
+        if (error) {
+          ultimoError = error;
+          if (!/column|violates not-null|schema cache/i.test(error.message || "")) {
+            break;
+          }
+        }
+      }
+
+      if (ultimoError) {
+        console.error("Error insertando en planes_estudio:", ultimoError);
+        showToast(`No se guardó en Supabase (planes_estudio): ${ultimoError.message}`, "err");
       }
       return null;
     }
@@ -2830,7 +2882,10 @@ Notas: ${act.notas || ""}`
       nuevoPlan.anioId = anioId;
       nuevoPlan.tipoEtiqueta = tipoOpcion;
 
-      state.planes.push(nuevoPlan);
+      const idxExist = state.planes.findIndex(p => p.id === nuevoPlan.id);
+      if (idxExist !== -1) state.planes[idxExist] = nuevoPlan;
+      else state.planes.push(nuevoPlan);
+
       state.selectedAnioId = anioId;
       state.selectedPlanId = nuevoPlan.id;
 
@@ -2839,7 +2894,12 @@ Notas: ${act.notas || ""}`
       poblarSelectoresBase();
       renderTodo();
       renderAdmin();
-      showToast(`Intervención "${nombreCarrera}" (${tipoOpcion}) registrada para ${anioObj?.anio || "el año"}.`, "ok");
+
+      if (remoto) {
+        showToast(`Intervención "${nombreCarrera}" guardada en Supabase (planes_estudio).`, "ok");
+      } else {
+        showToast(`Intervención "${nombreCarrera}" guardada localmente (revise aviso de Supabase).`, "info");
+      }
     }
 
     function renderIntervencionesAdmin() {
