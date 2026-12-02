@@ -3,151 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistema de Seguimiento de Indicadores de Planes de Estudio — UJMD</title>
+  <title>Sistema de Seguimiento de Indicadores — Sistema Innovado (UJMD)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
-      --border: #dde3ec;
-      --border-strong: #c5d0df;
-      --text: #162232;
-      --muted: #55657a;
-      --primary: #0f3d6e;
-      --primary-hover: #0a2b4f;
-      --primary-soft: #e8f0f8;
-      --accent: #0d7a69;
-      --accent-soft: #e6f5f2;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f4c81;
+      --primary-hover: #0b3961;
+      --primary-soft: #e0f2fe;
       --ok: #15803d;
-      --ok-soft: #dcfce7;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
       --radius: 10px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
     }
 
-    /* Header & Top Bar */
     .topbar {
       background: var(--primary);
       color: #fff;
-      padding: 14px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.8rem;
-      color: #cfe0f5;
-    }
-    .session-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.84rem;
-    }
-    .badge-role {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    /* Buttons */
-    button, .btn {
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      border-radius: 7px;
-      border: 1px solid transparent;
-      padding: 8px 14px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover:not(:disabled) { background: #095d50; }
-    .btn-outline {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-    .btn-outline:hover:not(:disabled) { background: var(--surface-alt); }
-    .btn-light {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.32);
-    }
-    .btn-light:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
-    .btn-warn {
-      background: var(--warn-soft);
-      color: var(--warn);
-      border-color: #f59e0b;
-    }
-    .btn-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: #fca5a5;
-    }
-    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
-
-    /* Container */
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 18px 22px 48px;
-    }
-
-    /* Login Card */
-    .login-wrap {
-      max-width: 440px;
-      margin: 48px auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      box-shadow: var(--shadow);
-    }
-    .login-wrap h2 { margin: 0 0 6px; font-size: 1.25rem; color: var(--primary); }
-    .login-wrap p { margin: 0 0 18px; color: var(--muted); font-size: 0.88rem; }
-
-    /* Context Strip */
-    .context-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 14px;
+      padding: 14px 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -155,35 +46,89 @@
       gap: 12px;
       box-shadow: var(--shadow);
     }
-    .context-items {
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .topbar .sub {
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+    .user-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
+      align-items: center;
+      gap: 10px;
       font-size: 0.85rem;
     }
-    .context-pill {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
+    .badge-rol {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       padding: 4px 10px;
-      border-radius: 6px;
+      border-radius: 999px;
+      font-weight: 600;
     }
-    .context-pill strong { color: var(--primary); }
 
-    /* Tabs */
+    .container {
+      max-width: 1240px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h2, .card h3 {
+      margin-top: 0;
+      color: var(--primary);
+    }
+
+    .context-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .ctx-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .ctx-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .ctx-val {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
     .tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 16px;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 18px;
     }
     .tab-btn {
       background: var(--surface);
-      color: var(--muted);
       border: 1px solid var(--border);
+      color: var(--text);
       padding: 9px 14px;
       border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
     }
     .tab-btn.active {
       background: var(--primary);
@@ -191,657 +136,309 @@
       border-color: var(--primary);
     }
 
-    /* Cards & Grids */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-    }
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .card-header h2, .card-header h3 {
-      margin: 0;
-      font-size: 1.02rem;
-      color: var(--primary);
-    }
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 16px;
     }
-
-    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
     .kpi {
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 14px 16px;
+      border-radius: 8px;
+      padding: 12px 14px;
     }
-    .kpi .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-    .kpi .value { font-size: 1.55rem; font-weight: 700; margin: 4px 0 2px; color: var(--primary); }
-    .kpi .sub { font-size: 0.78rem; color: var(--muted); }
-
-    /* Forms */
-    .field { margin-bottom: 12px; }
-    .field label {
-      display: block;
+    .kpi .num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .kpi .lbl {
       font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
       font-weight: 600;
       margin-bottom: 5px;
       color: var(--text);
     }
-    .field input, .field select, .field textarea {
+    input, select, textarea {
       width: 100%;
       padding: 8px 10px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-radius: 7px;
-      font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       background: #fff;
       color: var(--text);
+      margin-bottom: 12px;
     }
-    .field textarea { min-height: 70px; resize: vertical; }
-    .hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
-
-    /* Dropzone */
-    .dropzone {
-      border: 2px dashed var(--border-strong);
-      background: var(--surface-alt);
-      border-radius: 9px;
-      padding: 16px;
-      text-align: center;
-      transition: all 0.15s ease;
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.88rem;
       cursor: pointer;
     }
-    .dropzone.dragover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+    button:hover { background: var(--primary-hover); }
+    button.secondary {
+      background: #e2e8f0;
+      color: #0f172a;
     }
-    .dropzone strong { color: var(--primary); display: block; margin-bottom: 4px; }
+    button.secondary:hover { background: #cbd5e1; }
+    button.danger {
+      background: var(--err);
+      color: #fff;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
-    /* Tables */
-    .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
     }
     th, td {
-      padding: 9px 10px;
       border-bottom: 1px solid var(--border);
+      padding: 9px 8px;
       text-align: left;
       vertical-align: top;
     }
     th {
       background: var(--surface-alt);
-      color: var(--primary);
       font-weight: 700;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
+      color: var(--text);
     }
-    tr:hover td { background: #fafbfd; }
 
-    /* Status Badges */
-    .status {
+    .pill {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 700;
-      white-space: nowrap;
     }
-    .st-pendiente { background: var(--warn-soft); color: var(--warn); }
-    .st-en_proceso { background: var(--primary-soft); color: var(--primary); }
-    .st-listo { background: var(--ok-soft); color: var(--ok); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-err { background: var(--err-bg); color: var(--err); }
+    .pill-info { background: var(--primary-soft); color: var(--primary); }
 
-    .cat-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 5px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: var(--accent-soft);
-      color: var(--accent);
+    .login-wrap {
+      max-width: 430px;
+      margin: 48px auto;
     }
 
-    /* Guide box */
-    .guide-box {
-      background: var(--primary-soft);
-      border: 1px solid #bfd4ec;
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.85rem;
-    }
-    .guide-box h4 { margin: 0 0 6px; color: var(--primary); font-size: 0.92rem; }
-    .guide-box ul { margin: 4px 0 8px 18px; padding: 0; }
-
-    /* Alerts & Toast */
-    .alert {
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      margin-bottom: 12px;
-      border: 1px solid transparent;
-    }
-    .alert-info { background: var(--primary-soft); border-color: #b8d0eb; color: var(--primary); }
-    .alert-warn { background: var(--warn-soft); border-color: #f6c453; color: #7c3aed; color: var(--warn); }
-    .alert-err { background: var(--danger-soft); border-color: #f87171; color: var(--danger); }
-    .alert-ok { background: var(--ok-soft); border-color: #86efac; color: var(--ok); }
-
-    .toast {
+    #toast {
       position: fixed;
-      right: 20px;
-      bottom: 20px;
-      max-width: 420px;
-      z-index: 9999;
-      background: #162232;
-      color: #fff;
+      right: 18px;
+      bottom: 18px;
+      max-width: 440px;
       padding: 12px 16px;
       border-radius: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-      font-size: 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
       display: none;
+      z-index: 9999;
     }
-    .toast.show { display: block; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 2000;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface);
-      border-radius: var(--radius);
-      max-width: 720px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 20px 24px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-    }
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-    }
-    .modal-header h3 { margin: 0; font-size: 1.05rem; color: var(--primary); }
-
-    .hidden { display: none !important; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }
-    .text-muted { color: var(--muted); }
-    .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 12px; }
-    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    #toast.ok { background: var(--ok); color: #fff; display: block; }
+    #toast.warn { background: var(--warn); color: #fff; display: block; }
+    #toast.err { background: var(--err); color: #fff; display: block; }
+    #toast.info { background: var(--primary); color: #fff; display: block; }
   </style>
 </head>
 <body>
-
-  <!-- ENCABEZADO -->
   <header class="topbar">
-    <div class="brand">
+    <div>
       <h1>Sistema de Seguimiento de Indicadores — Sistema Innovado (UJMD)</h1>
-      <p>Gestión de actividades, responsables, evidencias PDF y exportación anual por carrera (DNES-MINEDUCYT)</p>
+      <div class="sub">Gestión de ciclos anuales, planes de estudio, indicadores y evidencias</div>
     </div>
-    <div class="session-box" id="session-box">
-      <span id="session-user" class="text-muted" style="color:#dbeafe;">No autenticado</span>
-      <span id="session-role" class="badge-role hidden">Rol: —</span>
-      <button id="btn-logout" class="btn-light btn-sm hidden" onclick="cerrarSesion()">Cerrar sesión</button>
+    <div id="user-bar" class="user-bar" style="display:none;">
+      <span id="usuario-correo"></span>
+      <span id="usuario-rol" class="badge-rol"></span>
+      <button type="button" class="secondary" onclick="cerrarSesion()">Cerrar sesión</button>
     </div>
   </header>
 
-  <!-- PANTALLA DE INICIO DE SESIÓN -->
-  <section id="login-view" class="login-wrap">
-    <h2>Acceso al Sistema</h2>
-    <p>Inicie sesión con su cuenta institucional registrada para gestionar el seguimiento de indicadores y evidencias.</p>
-    <div id="login-alert" class="alert alert-err hidden"></div>
-    <form id="login-form" onsubmit="iniciarSesion(event)">
-      <div class="field">
+  <main class="container">
+    <!-- LOGIN -->
+    <section id="vista-login" class="card login-wrap">
+      <h2>Iniciar sesión</h2>
+      <p style="color:var(--muted); font-size:0.88rem;">
+        Ingresa con tu cuenta institucional registrada en Supabase.
+      </p>
+      <form id="form-login" onsubmit="iniciarSesion(event)">
         <label for="login-email">Correo institucional</label>
-        <input id="login-email" type="email" required placeholder="usuario@ujmd.edu.sv" autocomplete="username" />
-      </div>
-      <div class="field">
+        <input type="email" id="login-email" required placeholder="usuario@ujmd.edu.sv" />
+
         <label for="login-password">Contraseña</label>
-        <input id="login-password" type="password" required placeholder="••••••••" autocomplete="current-password" />
-      </div>
-      <button type="submit" class="btn-primary" style="width:100%; justify-content:center;" id="btn-login">
-        Ingresar al sistema
-      </button>
-    </form>
-  </section>
+        <input type="password" id="login-password" required placeholder="••••••••" />
 
-  <!-- APLICACIÓN PRINCIPAL -->
-  <main id="app-view" class="container hidden">
-
-    <!-- BARRA DE CONTEXTO PERSISTENTE -->
-    <div class="context-bar">
-      <div class="context-items">
-        <div class="context-pill"><strong>Año de gestión:</strong> <span id="ctx-anio">—</span> <span id="ctx-estado-anio" class="mono"></span></div>
-        <div class="context-pill"><strong>Carrera / Plan:</strong> <span id="ctx-plan">—</span></div>
-        <div class="context-pill"><strong>Intervención:</strong> <span id="ctx-intervencion">—</span></div>
-        <div class="context-pill"><strong>Instrumento base:</strong> <span id="ctx-instrumento">—</span></div>
-      </div>
-      <div>
-        <button class="btn-accent btn-sm" id="btn-export-zip-top" onclick="exportarEstructuraZip()" title="Descargar estructura de carpetas y archivos PDF del año y carrera seleccionados">
-          Exportar estructura (.ZIP)
-        </button>
-      </div>
-    </div>
-
-    <!-- PESTAÑAS DE NAVEGACIÓN -->
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="tab-dashboard" onclick="cambiarTab('tab-dashboard')">1. Dashboard y Contexto</button>
-      <button class="tab-btn" data-tab="tab-indicadores" onclick="cambiarTab('tab-indicadores')">2. Indicadores y Acciones</button>
-      <button class="tab-btn" data-tab="tab-actividades" onclick="cambiarTab('tab-actividades')">3. Actividades y Evidencias (PDF)</button>
-      <button class="tab-btn" data-tab="tab-exportacion" onclick="cambiarTab('tab-exportacion')">4. Exportación y Remisión</button>
-      <button class="tab-btn hidden" id="tab-btn-admin" data-tab="tab-admin" onclick="cambiarTab('tab-admin')">5. Administración y Usuarios</button>
-    </nav>
-
-    <!-- ========================================================== -->
-    <!-- PESTAÑA 1: DASHBOARD Y CONTEXTO PRINCIPAL (AÑO > CARRERA)  -->
-    <!-- ========================================================== -->
-    <section id="tab-dashboard" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <h2>Selección de Año de Gestión y Carrera / Plan de Estudio</h2>
-          <span class="hint">Jerarquía: <strong>Año de gestión → Carrera → Categorías (1–4) → Indicadores (1–9)</strong></span>
-        </div>
-
-        <div class="grid-3">
-          <div class="field">
-            <label for="sel-anio">1. Año de gestión (Eje principal)</label>
-            <select id="sel-anio" onchange="onChangeAnio()"></select>
-            <div class="hint" id="anio-info">Seleccione el año de seguimiento a consultar o gestionar.</div>
-          </div>
-
-          <div class="field">
-            <label for="sel-plan">2. Carrera / Plan de estudio</label>
-            <select id="sel-plan" onchange="onChangePlan()"></select>
-            <div class="hint" id="plan-info">Define el tipo de intervención curricular y los indicadores aplicables.</div>
-          </div>
-
-          <div class="field">
-            <label for="sel-categoria">3. Filtro por categoría (opcional)</label>
-            <select id="sel-categoria" onchange="renderTodo()">
-              <option value="ALL">Todas las categorías aplicables</option>
-              <option value="CD">Categoría 1: Docencia (CD)</option>
-              <option value="VE">Categoría 2: Vinculación con el Entorno (VE)</option>
-              <option value="SG">Categoría 3: Seguimiento a Graduados (SG)</option>
-              <option value="PI">Categoría 4: Seguimiento al Plan / Programación (PI)</option>
-            </select>
-            <div class="hint">Filtra indicadores, acciones y evidencias en las vistas.</div>
-          </div>
-        </div>
-
-        <div id="norma-banner" class="alert alert-info mt-2"></div>
-      </div>
-
-      <!-- KPIs DE AVANCE -->
-      <div class="grid-4" style="margin-bottom:16px;">
-        <div class="kpi">
-          <div class="label">Indicadores aplicables</div>
-          <div class="value" id="kpi-indicadores">0</div>
-          <div class="sub" id="kpi-indicadores-sub">Según tipo de intervención</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Pendiente</div>
-          <div class="value" id="kpi-pendiente" style="color:var(--warn);">0</div>
-          <div class="sub">Sin evidencia cargada aún</div>
-        </div>
-        <div class="kpi">
-          <div class="label">En proceso</div>
-          <div class="value" id="kpi-proceso" style="color:var(--primary);">0</div>
-          <div class="sub">Evidencia parcial o por actualizar</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Listo</div>
-          <div class="value" id="kpi-listo" style="color:var(--ok);">0</div>
-          <div class="sub">Evidencia definitiva cargada</div>
-        </div>
-      </div>
-
-      <!-- RESUMEN POR INDICADOR -->
-      <div class="card">
-        <div class="card-header">
-          <h3>Resumen de Cumplimiento por Indicador (Año y Carrera Seleccionados)</h3>
-          <button class="btn-outline btn-sm" onclick="cambiarTab('tab-indicadores')">Ver detalle de acciones por indicador →</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Categoría</th>
-                <th>Indicador</th>
-                <th>Instrumento de referencia</th>
-                <th>Actividades / Acciones</th>
-                <th>Responsables</th>
-                <th>Pendiente</th>
-                <th>En proceso</th>
-                <th>Listo</th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-resumen-indicadores"></tbody>
-          </table>
-        </div>
-      </div>
+        <button type="submit" style="width:100%;">Ingresar</button>
+      </form>
+      <p id="login-msg" style="color:var(--err); font-size:0.86rem; margin-top:10px;"></p>
     </section>
 
-    <!-- ========================================================== -->
-    <!-- PESTAÑA 2: INDICADORES, ACCIONES RECOMENDADAS Y ASIGNACIÓN -->
-    <!-- ========================================================== -->
-    <section id="tab-indicadores" class="tab-panel hidden">
-      <div class="grid-2">
-        <!-- Selector y Ficha del Indicador -->
-        <div class="card">
-          <div class="card-header">
-            <h2>Selector de Indicador</h2>
-            <span class="hint">Seleccione un indicador para inspeccionar acciones y responsables</span>
-          </div>
-          <div class="field">
-            <label for="sel-indicador-detalle">Indicador aplicable</label>
-            <select id="sel-indicador-detalle" onchange="renderDetalleIndicador()"></select>
-          </div>
-          <div id="ficha-indicador" class="guide-box"></div>
-          <div class="flex-between">
-            <button class="btn-primary" id="btn-nueva-desde-ind" onclick="abrirModalActividad()">
-              + Nueva actividad / evidencia para este indicador
-            </button>
-            <button class="btn-outline btn-sm" onclick="cambiarTab('tab-actividades')">Ir a tabla completa de evidencias →</button>
-          </div>
+    <!-- APP PRINCIPAL -->
+    <section id="vista-app" style="display:none;">
+      <div class="context-strip">
+        <div class="ctx-box">
+          <div class="ctx-label">Año de gestión</div>
+          <select id="ctx-anio" style="margin-bottom:0;" onchange="cambiarAnioSeleccionado(this.value)"></select>
         </div>
-
-        <!-- Acciones Recomendadas de la Guía para el Indicador -->
-        <div class="card">
-          <div class="card-header">
-            <h3>Acciones Recomendadas y Evidencias Sugeridas (Guía)</h3>
-          </div>
-          <div id="lista-guia-indicador"></div>
+        <div class="ctx-box">
+          <div class="ctx-label">Estado del ciclo</div>
+          <div id="ctx-estado-anio" class="ctx-val">—</div>
+        </div>
+        <div class="ctx-box">
+          <div class="ctx-label">Plan de estudio / Carrera</div>
+          <select id="ctx-plan" style="margin-bottom:0;" onchange="cambiarPlanSeleccionado(this.value)"></select>
+        </div>
+        <div class="ctx-box">
+          <div class="ctx-label">Modalidad de intervención</div>
+          <div id="ctx-intervencion" class="ctx-val">—</div>
         </div>
       </div>
 
-      <!-- Lista de Acciones / Actividades Asignadas al Indicador Seleccionado -->
-      <div class="card">
-        <div class="card-header">
-          <h3>Acciones Registradas, Responsables Asignados y Estado de Evidencias</h3>
-          <span class="hint">Estados operativos: <strong>Pendiente</strong> · <strong>En proceso</strong> · <strong>Listo</strong></span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Acción / Actividad</th>
-                <th>Responsable asignado</th>
-                <th>Fecha / Período entrega</th>
-                <th>Evidencia PDF</th>
-                <th>Estado</th>
-                <th>Actualizado</th>
-                <th>Operaciones</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-acciones-indicador"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" data-tab="dashboard" onclick="cambiarTab('dashboard')">1. Dashboard y Contexto</button>
+        <button type="button" class="tab-btn" data-tab="indicadores" onclick="cambiarTab('indicadores')">2. Indicadores y Acciones</button>
+        <button type="button" class="tab-btn" data-tab="evidencias" onclick="cambiarTab('evidencias')">3. Actividades y Evidencias</button>
+        <button type="button" class="tab-btn" data-tab="exportacion" onclick="cambiarTab('exportacion')">4. Exportación y Remisión</button>
+        <button type="button" class="tab-btn" data-tab="admin" onclick="cambiarTab('admin')">5. Administración y Usuarios</button>
+      </nav>
 
-    <!-- ========================================================== -->
-    <!-- PESTAÑA 3: ACTIVIDADES Y EVIDENCIAS (CARGA PDF + NOMENCLATURA) -->
-    <!-- ========================================================== -->
-    <section id="tab-actividades" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2>Actividades y Evidencias del Año y Carrera</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <select id="filtro-estado-evidencia" onchange="renderTablaActividades()" style="padding:6px 10px; border-radius:7px; border:1px solid var(--border-strong);">
-              <option value="ALL">Todos los estados</option>
+      <!-- TAB 1: DASHBOARD -->
+      <div id="tab-dashboard" class="tab-panel card">
+        <h2>Resumen del ciclo y plan seleccionado</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="num" id="kpi-indicadores">0</div>
+            <div class="lbl">Indicadores aplicables</div>
+          </div>
+          <div class="kpi">
+            <div class="num" id="kpi-evidencias">0</div>
+            <div class="lbl">Actividades / evidencias</div>
+          </div>
+          <div class="kpi">
+            <div class="num" id="kpi-validadas">0</div>
+            <div class="lbl">Validadas / listas</div>
+          </div>
+          <div class="kpi">
+            <div class="num" id="kpi-pendientes">0</div>
+            <div class="lbl">Pendientes / en proceso</div>
+          </div>
+        </div>
+        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:0;">
+          Los años de gestión se sincronizan con la tabla <code>ciclos_seguimiento</code> de Supabase y se conservan localmente como respaldo.
+        </p>
+      </div>
+
+      <!-- TAB 2: INDICADORES -->
+      <div id="tab-indicadores" class="tab-panel card" style="display:none;">
+        <h2>Indicadores aplicables al plan</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>N.º</th>
+              <th>Categoría</th>
+              <th>Indicador</th>
+              <th>Instrumento / criterio</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-indicadores"></tbody>
+        </table>
+      </div>
+
+      <!-- TAB 3: ACTIVIDADES Y EVIDENCIAS -->
+      <div id="tab-evidencias" class="tab-panel card" style="display:none;">
+        <h2>Actividades y evidencias</h2>
+        <div class="grid-2">
+          <div>
+            <label for="ev-codigo">Código</label>
+            <input type="text" id="ev-codigo" placeholder="Ej. CD-I1-01" />
+
+            <label for="ev-titulo">Actividad / evidencia</label>
+            <input type="text" id="ev-titulo" placeholder="Descripción de la actividad o evidencia" />
+          </div>
+          <div>
+            <label for="ev-responsable">Responsable</label>
+            <input type="text" id="ev-responsable" placeholder="Nombre del responsable" />
+
+            <label for="ev-estado">Estado</label>
+            <select id="ev-estado">
               <option value="pendiente">Pendiente</option>
               <option value="en_proceso">En proceso</option>
-              <option value="listo">Listo</option>
+              <option value="validado_listo">Validado / listo</option>
             </select>
-            <button class="btn-primary" id="btn-nueva-actividad" onclick="abrirModalActividad()">
-              + Nueva actividad / evidencia
-            </button>
           </div>
         </div>
+        <button type="button" onclick="agregarEvidenciaLocal()">Agregar evidencia</button>
 
-        <div id="estado-ciclo-aviso" class="alert alert-info"></div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Categoría / Ind.</th>
-                <th>Código</th>
-                <th>Actividad y Evidencia Sugerida</th>
-                <th>Responsable</th>
-                <th>Entrega / Período</th>
-                <th>Archivo PDF</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-actividades"></tbody>
-          </table>
-        </div>
+        <table style="margin-top:16px;">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Actividad / evidencia</th>
+              <th>Responsable</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-evidencias"></tbody>
+        </table>
       </div>
-    </section>
 
-    <!-- ========================================================== -->
-    <!-- PESTAÑA 4: EXPORTACIÓN Y REMISIÓN (ESTRUCTURA + GOOGLE DRIVE) -->
-    <!-- ========================================================== -->
-    <section id="tab-exportacion" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2>Preparación de Remisión y Exportación para Google Drive</h2>
-          <span class="hint">Flujo de remisión (ej. enero sobre el año anterior)</span>
-        </div>
-
-        <div class="alert alert-info">
-          <strong>Flujo de remisión acordado:</strong> Los usuarios cargan los archivos en formato <strong>PDF</strong> con nomenclatura estandarizada durante el año activo. Cuando corresponda remitir a revisión/contraloría, el administrador descarga la estructura de carpetas organizada (<code>Año / Carrera / Categoría / Indicador</code>) con los PDFs listos para subir en bloque a su cuenta de <strong>Google Drive</strong> y compartir la carpeta o archivos (apoyándose, si lo desea, en un script propio en Drive para compilar el documento de enlaces).
-        </div>
-
-        <div class="grid-3 mt-3">
-          <div class="kpi">
-            <div class="label">Estructura de carpetas</div>
-            <div class="value" style="font-size:1rem;" id="preview-ruta-raiz">Año / Carrera / Categoría / Indicador</div>
-            <div class="sub">Jerarquía automática por carrera y año</div>
-          </div>
-          <div class="kpi">
-            <div class="label">Archivos PDF adjuntos</div>
-            <div class="value" id="kpi-pdfs-listos">0</div>
-            <div class="sub">Disponibles para empaquetar en .ZIP</div>
-          </div>
-          <div class="kpi">
-            <div class="label">Evidencias marcadas "Listo"</div>
-            <div class="value" id="kpi-evidencias-validadas">0</div>
-            <div class="sub">Definitivas para remisión</div>
-          </div>
-        </div>
-
-        <div class="mt-3" style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn-accent" id="btn-export-zip" onclick="exportarEstructuraZip()">
-            Descargar estructura de carpetas y PDFs (.ZIP)
-          </button>
-          <button class="btn-outline" onclick="exportarIndiceCsv()">
-            Descargar índice de control (.CSV)
-          </button>
-        </div>
-
-        <div class="card mt-3" style="background:var(--surface-alt);">
-          <h3 style="margin:0 0 8px; font-size:0.95rem; color:var(--primary);">Vista previa de rutas y archivos de exportación</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Ruta de carpeta en estructura</th>
-                  <th>Nombre estandarizado del archivo</th>
-                  <th>Responsable</th>
-                  <th>Estado</th>
-                  <th>Archivo PDF en sesión/registro</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-preview-export"></tbody>
-            </table>
-          </div>
-        </div>
+      <!-- TAB 4: EXPORTACIÓN -->
+      <div id="tab-exportacion" class="tab-panel card" style="display:none;">
+        <h2>Exportación de seguimiento (CSV)</h2>
+        <p style="color:var(--muted); font-size:0.88rem;">
+          Descarga un reporte CSV con los ciclos de gestión y evidencias registradas en la sesión actual.
+        </p>
+        <button type="button" onclick="exportarCsv()">Descargar CSV</button>
       </div>
-    </section>
 
-    <!-- ========================================================== -->
-    <!-- PESTAÑA 5: ADMINISTRACIÓN, AÑOS, USUARIOS Y ESCALAMIENTO     -->
-    <!-- ========================================================== -->
-    <section id="tab-admin" class="tab-panel hidden">
-      <div class="grid-2">
-        <!-- Gestión de Años de Gestión y Planes -->
-        <div class="card">
-          <div class="card-header">
+      <!-- TAB 5: ADMINISTRACIÓN -->
+      <div id="tab-admin" class="tab-panel card" style="display:none;">
+        <div class="grid-2">
+          <div>
             <h3>Gestión de Años de Gestión (Abrir / Cerrar)</h3>
-          </div>
-          <p class="hint">
-            Mientras un año está <strong>Abierto</strong>, permite carga/descarga de evidencias y ajustes. Al <strong>Cerrarlo</strong> (por ejemplo, al concluir el ciclo anual), se bloquean nuevas cargas o modificaciones operativas.
-          </p>
-          <form id="form-nuevo-anio" onsubmit="crearAnioGestion(event)" class="mt-2">
-            <div class="grid-2">
-              <div class="field">
-                <label for="nuevo-anio-num">Año de gestión</label>
-                <input id="nuevo-anio-num" type="number" min="2020" max="2040" value="2027" required />
-              </div>
-              <div class="field">
-                <label for="nuevo-anio-etiqueta">Etiqueta del ciclo</label>
-                <input id="nuevo-anio-etiqueta" type="text" placeholder="Ej. Seguimiento Anual 2027" required />
-              </div>
-            </div>
-            <button type="submit" class="btn-primary btn-sm">Crear año de gestión</button>
-          </form>
+            <p style="color:var(--muted); font-size:0.85rem;">
+              Crea o cierra ciclos anuales directamente en <code>ciclos_seguimiento</code>.
+            </p>
+            <form id="form-crear-anio" onsubmit="crearAnioGestion(event)">
+              <label for="nuevo-anio-num">Año de gestión</label>
+              <input type="number" id="nuevo-anio-num" min="2020" max="2100" required placeholder="2027" />
 
-          <div class="table-wrap mt-3">
+              <label for="nuevo-anio-etiqueta">Etiqueta del ciclo</label>
+              <input type="text" id="nuevo-anio-etiqueta" required placeholder="Seguimiento Anual 2027" />
+
+              <button type="submit">Crear año de gestión</button>
+            </form>
+          </div>
+
+          <div>
+            <h3>Ciclos registrados</h3>
             <table>
               <thead>
                 <tr>
                   <th>Año</th>
                   <th>Etiqueta</th>
-                  <th>Estado del año</th>
+                  <th>Estado</th>
                   <th>Acción</th>
                 </tr>
               </thead>
-              <tbody id="tbody-anios-admin"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Políticas de Ciclo de Vida y Escalamiento Supabase -->
-        <div class="card">
-          <div class="card-header">
-            <h3>Políticas Operativas y Escalamiento a Supabase</h3>
-          </div>
-          <div class="alert alert-info">
-            <strong>Seguridad de credenciales y cuentas:</strong> Desde esta interfaz, el administrador puede crear/editar perfiles de equipo, asignar roles y <strong>bloquear o desbloquear</strong> usuarios. Para <strong>eliminar definitivamente una cuenta de autenticación</strong> o <strong>restablecer contraseñas</strong> en Supabase Auth, se registra el escalamiento para ejecutarlo en Supabase sin exponer llaves privilegiadas en el navegador.
-          </div>
-          <div class="field">
-            <label for="cfg-ventana-eliminacion">Ventana de eliminación de actividades/evidencias</label>
-            <select id="cfg-ventana-eliminacion" onchange="guardarConfiguracionLocal()">
-              <option value="abierta_anio_activo">Abierta mientras el año de gestión esté activo</option>
-              <option value="restringida_solo_admin">Restringida: solo Administrador antes del cierre</option>
-              <option value="cerrada_fija">Cerrada (actividades fijadas para validación)</option>
-            </select>
-            <div class="hint">Controla si los usuarios estándar pueden eliminar registros en fase de ajuste.</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Gestión de Usuarios (Asignar Rol, Bloquear/Desbloquear y Solicitar Baja/Clave) -->
-      <div class="card">
-        <div class="card-header">
-          <h3>Equipo y Usuarios del Sistema (Bloqueo / Habilitación / Escalamiento)</h3>
-        </div>
-
-        <form id="form-perfil-usuario" onsubmit="guardarPerfilUsuario(event)" class="grid-4" style="align-items:end;">
-          <div class="field">
-            <label for="usr-correo">Correo institucional</label>
-            <input id="usr-correo" type="email" required placeholder="docente@ujmd.edu.sv" />
-          </div>
-          <div class="field">
-            <label for="usr-nombre">Nombre completo</label>
-            <input id="usr-nombre" type="text" required placeholder="Nombre y apellido" />
-          </div>
-          <div class="field">
-            <label for="usr-rol">Rol en el sistema</label>
-            <select id="usr-rol">
-              <option value="usuario_estandar">Usuario Estándar</option>
-              <option value="admin_informacion">Administrador de la Información</option>
-              <option value="consulta_lectura">Consulta / Solo lectura</option>
-              <option value="disenador_sistema">Diseñador / Mantenedor</option>
-            </select>
-          </div>
-          <div class="field">
-            <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Guardar / Asignar usuario</button>
-          </div>
-        </form>
-
-        <div class="table-wrap mt-3">
-          <table>
-            <thead>
-              <tr>
-                <th>Nombre</th>
-                <th>Correo</th>
-                <th>Rol</th>
-                <th>Estado en sistema</th>
-                <th>Acciones de administración</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-usuarios-admin"></tbody>
-          </table>
-        </div>
-
-        <!-- Bitácora de solicitudes de eliminación definitiva o cambio de contraseña en Supabase -->
-        <div class="mt-3">
-          <h4 style="margin:0 0 8px; color:var(--primary);">Solicitudes registradas para mantenimiento en Supabase (Eliminación / Contraseña)</h4>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Fecha</th>
-                  <th>Correo afectado</th>
-                  <th>Tipo de solicitud</th>
-                  <th>Motivo / Detalle para escalar</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-escalamientos"></tbody>
+              <tbody id="tbody-anios"></tbody>
             </table>
           </div>
         </div>
@@ -849,448 +446,61 @@
     </section>
   </main>
 
-  <!-- ========================================================== -->
-  <!-- MODAL: CREAR / EDITAR ACTIVIDAD Y EVIDENCIA PDF            -->
-  <!-- ========================================================== -->
-  <div id="modal-actividad" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="modal-actividad-titulo">Nueva Actividad / Evidencia</h3>
-        <button class="btn-outline btn-sm" onclick="cerrarModalActividad()">✕</button>
-      </div>
-
-      <form id="form-actividad" onsubmit="guardarActividad(event)">
-        <input type="hidden" id="act-id" />
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="act-indicador">Indicador asociado</label>
-            <select id="act-indicador" onchange="onChangeIndicadorModal()" required></select>
-          </div>
-          <div class="field">
-            <label for="act-accion-guia">Acción recomendada de la guía (o libre)</label>
-            <select id="act-accion-guia" onchange="onChangeAccionGuia()">
-              <option value="__LIBRE__">-- Redacción libre o personalizada --</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="act-titulo">Descripción de la actividad / acción</label>
-          <input id="act-titulo" type="text" required placeholder="Ej. Socialización del Plan de Estudio con docentes de la carrera" />
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="act-evidencia-sugerida">Evidencia / Criterio sugerido (Guía)</label>
-            <select id="act-evidencia-sugerida" onchange="onChangeEvidenciaSugerida()">
-              <option value="__LIBRE__">-- Evidencia personalizada --</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="act-estado">Estado de la evidencia</label>
-            <select id="act-estado">
-              <option value="pendiente">Pendiente (sin evidencia cargada aún)</option>
-              <option value="en_proceso">En proceso (evidencia parcial o por actualizar)</option>
-              <option value="listo">Listo (evidencia definitiva cargada)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="act-responsable">Responsable asignado</label>
-            <select id="act-responsable" onchange="onChangeResponsableSelect()">
-              <option value="">-- Seleccionar o escribir responsable --</option>
-            </select>
-            <input id="act-responsable-texto" type="text" class="mt-2" placeholder="Nombre del responsable asignado" required />
-          </div>
-          <div class="field">
-            <label for="act-fecha-entrega">Fecha o período de presentación / entrega</label>
-            <input id="act-fecha-entrega" type="text" placeholder="Ej. 2026-05-15 o Ciclo I / Mayo 2026" />
-          </div>
-        </div>
-
-        <!-- Carga de Archivo PDF + Nomenclatura Sugerida Editable -->
-        <div class="card" style="background:var(--surface-alt); padding:14px; margin-bottom:14px;">
-          <label style="font-weight:700; color:var(--primary); display:block; margin-bottom:8px;">
-            Archivo de Evidencia (Formato PDF obligatorio) y Nomenclatura Sugerida
-          </label>
-
-          <div id="pdf-dropzone" class="dropzone" onclick="document.getElementById('act-pdf-file').click()">
-            <strong>Arrastre aquí su archivo PDF o haga clic para seleccionarlo</strong>
-            <span class="hint">Solo se admiten archivos .PDF (según Guía del Sistema Innovado — UJMD)</span>
-            <input id="act-pdf-file" type="file" accept="application/pdf,.pdf" class="hidden" onchange="procesarArchivoPdf(this.files[0])" />
-          </div>
-          <div id="pdf-error-msg" class="alert alert-err mt-2 hidden"></div>
-
-          <div class="grid-2 mt-3">
-            <div class="field">
-              <label for="act-codigo-sugerido">Código correlativo sugerido por jerarquía</label>
-              <input id="act-codigo-sugerido" type="text" class="mono" readonly />
-              <div class="hint">Basado en Año, Carrera, Categoría e Indicador (correlativo 01..99).</div>
-            </div>
-            <div class="field">
-              <label for="act-desc-corta">Descripción breve (editable antes de validar)</label>
-              <input id="act-desc-corta" type="text" placeholder="Ej. Acta_Socializacion_Plan" oninput="actualizarNombreSugeridoPdf()" />
-            </div>
-          </div>
-
-          <div class="field" style="margin-bottom:0;">
-            <label for="act-nombre-archivo-final">Nombre completo sugerido del archivo PDF (editable para validación)</label>
-            <input id="act-nombre-archivo-final" type="text" class="mono" required placeholder="CD-I1-01_Descripcion_2026.pdf" />
-            <div class="hint">Revise y valide el nombre final sugerido antes de guardar.</div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="act-notas">Notas / Observaciones de seguimiento</label>
-          <textarea id="act-notas" placeholder="Detalles adicionales, acuerdos o alcance del soporte..."></textarea>
-        </div>
-
-        <div class="flex-between">
-          <span class="hint" id="modal-act-context-hint"></span>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn-outline" onclick="cerrarModalActividad()">Cancelar</button>
-            <button type="submit" class="btn-primary" id="btn-guardar-actividad">Guardar actividad / evidencia</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL DE ESCALAMIENTO A SUPABASE -->
-  <div id="modal-escalamiento" class="modal-backdrop">
-    <div class="modal" style="max-width:520px;">
-      <div class="modal-header">
-        <h3 id="modal-esc-titulo">Registrar solicitud para Supabase</h3>
-        <button class="btn-outline btn-sm" onclick="cerrarModalEscalamiento()">✕</button>
-      </div>
-      <form id="form-escalamiento" onsubmit="confirmarEscalamiento(event)">
-        <input type="hidden" id="esc-correo" />
-        <input type="hidden" id="esc-tipo" />
-        <p id="esc-descripcion" class="hint" style="font-size:0.86rem;"></p>
-        <div class="field">
-          <label for="esc-motivo">Motivo o indicación para el mantenedor del sistema</label>
-          <textarea id="esc-motivo" required placeholder="Ej. Colaborador retirado de la facultad; proceder con baja de cuenta en Auth."></textarea>
-        </div>
-        <div class="flex-between">
-          <button type="button" class="btn-outline" onclick="cerrarModalEscalamiento()">Cancelar</button>
-          <button type="submit" class="btn-warn">Registrar solicitud</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN SUPABASE (REEMPLAZAR CON TU URL Y ANON KEY SI ES NECESARIO)
+    // CONFIGURACIÓN DE SUPABASE (CONSERVADA)
     // =========================================================================
-    const SUPABASE_URL = window.SUPABASE_URL || "https://TU-PROYECTO.supabase.co";
-    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "TU-ANON-KEY";
+    const SUPABASE_URL = window.SUPABASE_URL || "https://xpprfdklskqtcetcujik.supabase.co";
+    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_obiRy69VUT4xPlKLmMpKbA_DRa5Ffht";
 
-    let supabaseClient = null;
-    if (
-      typeof window.supabase !== "undefined" &&
-      SUPABASE_URL &&
-      !SUPABASE_URL.includes("TU-PROYECTO") &&
-      SUPABASE_ANON_KEY &&
-      !SUPABASE_ANON_KEY.includes("TU-ANON-KEY")
-    ) {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
-
-    // =========================================================================
-    // CATÁLOGO NORMATIVO (SISTEMA INNOVADO DNES-MINEDUCYT / UJMD)
-    // =========================================================================
-    const INDICADORES_GUIA = [
-      {
-        numero: 1,
-        codigoCat: "CD",
-        categoria: "Categoría 1: Docencia",
-        titulo: "Indicador 1",
-        enunciado: "Mecanismos sistemáticos para que el profesorado conozca los detalles del contenido del Plan de Estudio.",
-        proposito: "Comprobar que la Unidad Académica informa y analiza con el personal docente los detalles del Plan de Estudio y su relación con el perfil de egreso.",
-        aplicaNueva: true,
-        aplicaActualizada: true,
-        aplicaRedisenada: true,
-        acciones: [
-          "Revisar y explicar los aspectos principales del Plan de Estudio en reuniones de planificación al inicio del ciclo.",
-          "Realizar jornadas de inducción, talleres, foros u otros espacios de socialización del Plan de Estudio.",
-          "Proporcionar al personal docente el programa de las asignaturas que imparte (impreso o digital)."
-        ],
-        evidencias: [
-          { codigo: "CD-I1-01", texto: "Acta de reunión o jornada de socialización del Plan de Estudio con firma/asistencia" },
-          { codigo: "CD-I1-02", texto: "Registro o constancia de entrega de programas de asignatura al personal docente" }
-        ]
-      },
-      {
-        numero: 2,
-        codigoCat: "CD",
-        categoria: "Categoría 1: Docencia",
-        titulo: "Indicador 2",
-        enunciado: "Procedimiento para presentar al profesorado las problemáticas sociales y económicas que la carrera busca resolver.",
-        proposito: "Evidenciar que existen espacios o procedimientos donde se presentan las problemáticas sociales y económicas vinculadas a la carrera.",
-        aplicaNueva: true,
-        aplicaActualizada: true,
-        aplicaRedisenada: true,
-        acciones: [
-          "Presentar al profesorado las problemáticas sociales y económicas identificadas en el análisis de contexto o valoración curricular.",
-          "Mantener el procedimiento como práctica periódica al inicio de ciclo o al incorporar nuevo personal docente."
-        ],
-        evidencias: [
-          { codigo: "CD-I2-01", texto: "Agenda, presentación o memoria de sesión sobre problemáticas socioeconómicas de la carrera" }
-        ]
-      },
-      {
-        numero: 3,
-        codigoCat: "CD",
-        categoria: "Categoría 1: Docencia",
-        titulo: "Indicador 3",
-        enunciado: "Mecanismos sistemáticos que permiten el contacto del estudiantado con el entorno durante el desarrollo de la carrera.",
-        proposito: "Verificar que el profesorado promueve experiencias de aprendizaje que vinculan al estudiantado con el entorno laboral o profesional.",
-        aplicaNueva: true,
-        aplicaActualizada: true,
-        aplicaRedisenada: true,
-        acciones: [
-          "Planificar visitas de campo, prácticas, casos reales o proyectos vinculados al entorno profesional.",
-          "Registrar el desarrollo de actividades prácticas y su vinculación con las asignaturas."
-        ],
-        evidencias: [
-          { codigo: "CD-I3-01", texto: "Informe o registro de actividades de contacto del estudiantado con el entorno" }
-        ]
-      },
-      {
-        numero: 4,
-        codigoCat: "VE",
-        categoria: "Categoría 2: Vinculación con el Entorno",
-        titulo: "Indicador 4",
-        enunciado: "Procesos de vinculación institucionalizados y sostenidos con actores sociales y económicos de los ámbitos de la carrera.",
-        proposito: "Demostrar procesos periódicos de proyección social, investigación o alianzas con actores externos relevantes.",
-        aplicaNueva: true,
-        aplicaActualizada: true,
-        aplicaRedisenada: true,
-        acciones: [
-          "Gestionar y dar seguimiento a convenios, alianzas o iniciativas conjuntas con actores sociales y productivos.",
-          "Documentar los resultados y actividades periódicas de vinculación con el entorno."
-        ],
-        evidencias: [
-          { codigo: "VE-I4-01", texto: "Registro de convenios, alianzas o actividades de vinculación con actores externos" }
-        ]
-      },
-      {
-        numero: 5,
-        codigoCat: "SG",
-        categoria: "Categoría 3: Seguimiento a Graduados",
-        titulo: "Indicador 5",
-        enunciado: "Mecanismos institucionales para el seguimiento a graduados y su integración económica y productiva.",
-        proposito: "Evidenciar mecanismos de seguimiento a graduados (aplica a carreras actualizadas o rediseñadas).",
-        aplicaNueva: false,
-        aplicaActualizada: true,
-        aplicaRedisenada: true,
-        acciones: [
-          "Aplicar o actualizar instrumentos de seguimiento laboral y desempeño profesional de graduados.",
-          "Consolidar datos de inserción y trayectoria de graduados de la carrera."
-        ],
-        evidencias: [
-          { codigo: "SG-I5-01", texto: "Reporte o instrumento de seguimiento a graduados e inserción laboral" }
-        ]
-      },
-      {
-        numero: 6,
-        codigoCat: "SG",
-        categoria: "Categoría 3: Seguimiento a Graduados",
-        titulo: "Indicador 6",
-        enunciado: "Mecanismos para conocer los niveles de satisfacción de los graduados con los aprendizajes recibidos.",
-        proposito: "Demostrar mecanismos para medir la satisfacción de graduados (aplica a carreras actualizadas o rediseñadas).",
-        aplicaNueva: false,
-        aplicaActualizada: true,
-        aplicaRedisenada: true,
-        acciones: [
-          "Aplicar encuestas, entrevistas o grupos focales de satisfacción a graduados.",
-          "Sistematizar fortalezas y oportunidades de mejora identificadas por los graduados."
-        ],
-        evidencias: [
-          { codigo: "SG-I6-01", texto: "Informe de resultados de satisfacción de graduados con la formación recibida" }
-        ]
-      },
-      {
-        numero: 7,
-        codigoCat: "SG",
-        categoria: "Categoría 3: Seguimiento a Graduados",
-        titulo: "Indicador 7",
-        enunciado: "Mecanismos para que estudiantes y graduados retroalimenten los procesos de actualización de la carrera.",
-        proposito: "Evidenciar cómo las opiniones de estudiantes y graduados nutren la mejora y actualización curricular.",
-        aplicaNueva: false,
-        aplicaActualizada: true,
-        aplicaRedisenada: true,
-        acciones: [
-          "Consultar a estudiantes activos y graduados sobre aspectos formativos de la carrera.",
-          "Documentar decisiones o ajustes curriculares derivados de la retroalimentación."
-        ],
-        evidencias: [
-          { codigo: "SG-I7-01", texto: "Sistematización de retroalimentación de estudiantes y graduados para mejora curricular" }
-        ]
-      },
-      {
-        numero: 8,
-        codigoCat: "PI",
-        categoria: "Categoría 4: Seguimiento al Plan / Programación",
-        titulo: "Indicador 8",
-        enunciado: "Designación formal de persona o unidad responsable del seguimiento al Plan de Implementación o Programación de actividades.",
-        proposito: "Verificar que existe designación formal para dar seguimiento al Plan de Implementación (carrera nueva) o Programación de actividades (actualizada/rediseñada).",
-        aplicaNueva: true,
-        aplicaActualizada: true,
-        aplicaRedisenada: true,
-        acciones: [
-          "Designar formalmente a la persona o unidad responsable del seguimiento del plan o programación de actividades.",
-          "Comunicar y registrar las responsabilidades de seguimiento en la Unidad Académica."
-        ],
-        evidencias: [
-          { codigo: "PI-I8-01", texto: "Acuerdo, memorándum o acta de designación del responsable de seguimiento" }
-        ]
-      },
-      {
-        numero: 9,
-        codigoCat: "PI",
-        categoria: "Categoría 4: Seguimiento al Plan / Programación",
-        titulo: "Indicador 9",
-        enunciado: "Ejecución en tiempo y forma de las actividades programadas en el Plan de Implementación o Programación de actividades.",
-        proposito: "Evidenciar el cumplimiento cronológico y disponibilidad de recursos (bibliografía, licencias, equipamiento, laboratorios).",
-        aplicaNueva: true,
-        aplicaActualizada: true,
-        aplicaRedisenada: true,
-        acciones: [
-          "Revisar actividades, responsables y plazos en el Plan de Implementación o Programación de actividades.",
-          "Dar seguimiento al cronograma y verificar disponibilidad de bibliografía, licencias, equipamiento o laboratorios."
-        ],
-        evidencias: [
-          { codigo: "PI-I9-01", texto: "Matriz de seguimiento de actividades del Plan de Implementación o Programación de actividades" },
-          { codigo: "PI-I9-02", texto: "Seguimiento de adquisición de bibliografía, licencias, equipamiento y recursos educacionales" }
-        ]
-      }
-    ];
-
-    // =========================================================================
-    // ESTADO DE LA APLICACIÓN (CON RESPALDO LOCAL Y SINCRONIZACIÓN SUPABASE)
-    // =========================================================================
     const STORAGE_KEY = "ujmd_sistema_innovado_state_v1";
 
     const ESTADO_INICIAL = {
-      sessionUser: null,
+      selectedAnioId: "anio-2026",
+      selectedPlanId: "plan-adm",
       anios: [
-        { id: "anio-2026", anio: 2026, etiqueta: "Seguimiento Anual 2026", cerrado: false },
-        { id: "anio-2025", anio: 2025, etiqueta: "Seguimiento Anual 2025", cerrado: true }
+        { id: "anio-2026", anio: 2026, etiqueta: "Seguimiento Anual 2026", cerrado: false }
       ],
       planes: [
-        {
-          id: "plan-adm-nueva",
-          codigo: "LAE-2026",
-          nombre: "Licenciatura en Administración de Empresas",
-          intervencion: "nueva", // 'nueva' | 'actualizada' | 'redisenada'
-          facultad: "Facultad de Ciencias y Artes"
-        },
-        {
-          id: "plan-sis-act",
-          codigo: "ING-SIS-2024",
-          nombre: "Ingeniería en Ciencias de la Computación",
-          intervencion: "actualizada",
-          facultad: "Facultad de Ingeniería"
-        }
+        { id: "plan-adm", nombre: "Licenciatura en Administración de Empresas", intervencion: "nueva" },
+        { id: "plan-med", nombre: "Doctorado en Medicina", intervencion: "actualizada" },
+        { id: "plan-psi", nombre: "Licenciatura en Psicología", intervencion: "redisenada" }
       ],
-      selectedAnioId: "anio-2026",
-      selectedPlanId: "plan-adm-nueva",
-      actividades: [
-        {
-          id: "act-1",
-          anioId: "anio-2026",
-          planId: "plan-adm-nueva",
-          indicadorNumero: 1,
-          codigo: "CD-I1-01",
-          accionGuia: "Revisar y explicar los aspectos principales del Plan de Estudio en reuniones de planificación al inicio del ciclo.",
-          titulo: "Jornada de socialización del Plan de Estudio con docentes",
-          evidenciaSugerida: "Acta de reunión o jornada de socialización del Plan de Estudio con firma/asistencia",
-          responsable: "Coord. Académico de Carrera",
-          fechaEntrega: "2026-02-15",
-          nombreArchivoPdf: "CD-I1-01_Socializacion_Plan_2026.pdf",
-          tamanoPdfKb: 420,
-          estado: "listo",
-          notas: "Acta firmada y asistencia respaldada.",
-          actualizadoEn: "2026-02-18"
-        },
-        {
-          id: "act-2",
-          anioId: "anio-2026",
-          planId: "plan-adm-nueva",
-          indicadorNumero: 8,
-          codigo: "PI-I8-01",
-          accionGuia: "Designar formalmente a la persona o unidad responsable del seguimiento del plan o programación de actividades.",
-          titulo: "Designación de enlace responsable del Plan de Implementación",
-          evidenciaSugerida: "Acuerdo, memorándum o acta de designación del responsable de seguimiento",
-          responsable: "Decanatura / Dirección de Escuela",
-          fechaEntrega: "2026-03-01",
-          nombreArchivoPdf: "PI-I8-01_Designacion_Responsable_2026.pdf",
-          tamanoPdfKb: 215,
-          estado: "en_proceso",
-          notas: "Borrador de memorándum en firma.",
-          actualizadoEn: "2026-03-05"
-        },
-        {
-          id: "act-3",
-          anioId: "anio-2026",
-          planId: "plan-adm-nueva",
-          indicadorNumero: 9,
-          codigo: "PI-I9-01",
-          accionGuia: "Revisar las actividades, responsables y plazos establecidos en el Plan de Implementación o programación de actividades.",
-          titulo: "Matriz de seguimiento cronológico del Plan de Implementación",
-          evidenciaSugerida: "Matriz de seguimiento de actividades del Plan de Implementación o Programación de actividades",
-          responsable: "Administrador de Información",
-          fechaEntrega: "2026-07-15",
-          nombreArchivoPdf: "",
-          tamanoPdfKb: 0,
-          estado: "pendiente",
-          notas: "Programada para corte intermedio.",
-          actualizadoEn: "2026-02-10"
-        }
+      indicadores: [
+        { num: 1, cat: "CD - Docencia", titulo: "Indicador 1", instr: "Evaluación docente y planificación académica", nueva: true, act: true, red: true },
+        { num: 2, cat: "CD - Docencia", titulo: "Indicador 2", instr: "Recursos didácticos y bibliografía", nueva: true, act: true, red: true },
+        { num: 3, cat: "CD - Docencia", titulo: "Indicador 3", instr: "Seguimiento de cohortes y rendimiento", nueva: true, act: true, red: true },
+        { num: 4, cat: "VE - Vinculación con el entorno", titulo: "Indicador 4", instr: "Convenios, prácticas y proyección social", nueva: true, act: true, red: true },
+        { num: 5, cat: "SG - Seguimiento a graduados", titulo: "Indicador 5", instr: "Inserción laboral de graduados", nueva: false, act: true, red: true },
+        { num: 6, cat: "SG - Seguimiento a graduados", titulo: "Indicador 6", instr: "Empleabilidad y pertinencia del plan", nueva: false, act: true, red: true },
+        { num: 7, cat: "SG - Seguimiento a graduados", titulo: "Indicador 7", instr: "Retroalimentación de empleadores", nueva: false, act: true, red: true },
+        { num: 8, cat: "PI - Plan de Implementación / Programación", titulo: "Indicador 8", instr: "Avance de programación anual", nueva: true, act: true, red: true },
+        { num: 9, cat: "PI - Plan de Implementación / Programación", titulo: "Indicador 9", instr: "Consolidación y remisión de evidencias", nueva: true, act: true, red: true }
       ],
-      // Archivos binarios en memoria durante la sesión para incluir en el .ZIP
-      pdfBinaries: {},
-      usuarios: [
-        {
-          correo: "disenador@ujmd.edu.sv",
-          nombre: "Mantenedor del Sistema",
-          rol: "disenador_sistema",
-          bloqueado: false
-        },
-        {
-          correo: "admin.info@ujmd.edu.sv",
-          nombre: "Administrador de la Información",
-          rol: "admin_informacion",
-          bloqueado: false
-        },
-        {
-          correo: "docente.enlace@ujmd.edu.sv",
-          nombre: "Docente Enlace Académico",
-          rol: "usuario_estandar",
-          bloqueado: false
-        },
-        {
-          correo: "consulta@ujmd.edu.sv",
-          nombre: "Revisor / Consulta",
-          rol: "consulta_lectura",
-          bloqueado: false
-        }
-      ],
-      escalamientos: [],
-      config: {
-        ventanaEliminacion: "abierta_anio_activo"
-      }
+      evidencias: []
     };
 
     let state = cargarEstadoLocal();
-    let archivoPdfTemporal = null;
+    let usuarioActual = null;
+    let rolCodigoActual = "consulta_lectura";
+    let rolNombreActual = "Consulta / Solo lectura";
+
+    const supabaseClient = (typeof window.supabase !== "undefined" && SUPABASE_URL && SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    function showToast(msg, tipo = "info") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = tipo;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.className = "";
+        el.style.display = "none";
+      }, 4500);
+    }
 
     function cargarEstadoLocal() {
       try {
@@ -1300,1261 +510,469 @@
         return {
           ...structuredClone(ESTADO_INICIAL),
           ...parsed,
-          pdfBinaries: {} // Los ArrayBuffer no se serializan en localStorage
+          anios: Array.isArray(parsed.anios) && parsed.anios.length ? parsed.anios : structuredClone(ESTADO_INICIAL.anios),
+          planes: Array.isArray(parsed.planes) && parsed.planes.length ? parsed.planes : structuredClone(ESTADO_INICIAL.planes),
+          indicadores: Array.isArray(parsed.indicadores) && parsed.indicadores.length ? parsed.indicadores : structuredClone(ESTADO_INICIAL.indicadores),
+          evidencias: Array.isArray(parsed.evidencias) ? parsed.evidencias : []
         };
-      } catch {
+      } catch (_) {
         return structuredClone(ESTADO_INICIAL);
       }
     }
 
     function guardarEstadoLocal() {
       try {
-        const serializable = {
-          ...state,
-          pdfBinaries: {}
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
-      } catch (e) {
-        console.warn("No se pudo guardar en localStorage:", e);
-      }
-    }
-
-    function showToast(msg, tipo = "info") {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.borderLeft = tipo === "err"
-        ? "4px solid #ef4444"
-        : tipo === "ok"
-          ? "4px solid #22c55e"
-          : "4px solid #38bdf8";
-      el.classList.add("show");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
-    }
-
-    // =========================================================================
-    // AUTENTICACIÓN Y ROLES
-    // =========================================================================
-
-    async function sincronizarPerfilDesdeSupabase(user) {
-      if (!supabaseClient || !user) return null;
-      try {
-        const emailLower = (user.email || "").toLowerCase();
-        const { data, error } = await supabaseClient
-          .from("perfiles_roles")
-          .select(`
-            activo,
-            nombre_completo,
-            correo_institucional,
-            roles (
-              codigo,
-              nombre,
-              activo
-            )
-          `)
-          .or(`user_id.eq.${user.id},correo_institucional.ilike.${emailLower}`)
-          .eq("activo", true);
-
-        if (error) {
-          console.warn("No se pudo consultar perfiles_roles en Supabase:", error.message);
-          return null;
-        }
-
-        if (Array.isArray(data) && data.length > 0) {
-          const vigente = data.find(r => r.roles && r.roles.activo !== false) || data[0];
-          const codigoRol = vigente?.roles?.codigo || "usuario_estandar";
-          const nombreReal = (vigente?.nombre_completo || "").trim() || emailLower;
-          return {
-            email: emailLower,
-            nombre: nombreReal,
-            rol: codigoRol
-          };
-        }
-      } catch (err) {
-        console.warn("Error consultando perfil en Supabase:", err);
-      }
-      return null;
-    }
-
-    async function iniciarSesion(e) {
-      e.preventDefault();
-      const email = document.getElementById("login-email").value.trim().toLowerCase();
-      const password = document.getElementById("login-password").value;
-      const alertBox = document.getElementById("login-alert");
-      alertBox.classList.add("hidden");
-
-      // Verificar si el usuario está bloqueado en el registro del sistema
-      const perfilLocal = state.usuarios.find(u => u.correo.toLowerCase() === email);
-      if (perfilLocal && perfilLocal.bloqueado) {
-        alertBox.textContent = "Este usuario se encuentra bloqueado en el sistema. Consulte con el Administrador de la Información.";
-        alertBox.classList.remove("hidden");
-        return;
-      }
-
-      if (supabaseClient) {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) {
-          alertBox.textContent = `Error de autenticación: ${error.message}`;
-          alertBox.classList.remove("hidden");
-          return;
-        }
-        const perfilRemoto = await sincronizarPerfilDesdeSupabase(data.user);
-        const emailLower = data.user.email.toLowerCase();
-        const nombreResuelto = perfilRemoto?.nombre || perfilLocal?.nombre || emailLower;
-        const rolResuelto = perfilRemoto?.rol || perfilLocal?.rol || "usuario_estandar";
-
-        const idxLocal = state.usuarios.findIndex(u => u.correo.toLowerCase() === emailLower);
-        if (idxLocal !== -1) {
-          state.usuarios[idxLocal] = { ...state.usuarios[idxLocal], nombre: nombreResuelto, rol: rolResuelto };
-        } else {
-          state.usuarios.push({ correo: emailLower, nombre: nombreResuelto, rol: rolResuelto, bloqueado: false });
-        }
-
-        state.sessionUser = {
-          email: emailLower,
-          nombre: nombreResuelto,
-          rol: rolResuelto
-        };
-      } else {
-        // Modo de operación local / demostración cuando no hay credenciales Supabase configuradas
-        if (!password) {
-          alertBox.textContent = "Ingrese su contraseña.";
-          alertBox.classList.remove("hidden");
-          return;
-        }
-        state.sessionUser = {
-          email,
-          nombre: perfilLocal?.nombre || email.split("@")[0],
-          rol: perfilLocal?.rol || "admin_informacion"
-        };
-      }
-
-      guardarEstadoLocal();
-      activarVistaApp();
-    }
-
-    async function cerrarSesion() {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut().catch(() => {});
-      }
-      state.sessionUser = null;
-      guardarEstadoLocal();
-      document.getElementById("app-view").classList.add("hidden");
-      document.getElementById("login-view").classList.remove("hidden");
-      document.getElementById("session-user").textContent = "No autenticado";
-      document.getElementById("session-role").classList.add("hidden");
-      document.getElementById("btn-logout").classList.add("hidden");
-    }
-
-    function activarVistaApp() {
-      document.getElementById("login-view").classList.add("hidden");
-      document.getElementById("app-view").classList.remove("hidden");
-      document.getElementById("btn-logout").classList.remove("hidden");
-
-      const u = state.sessionUser;
-      document.getElementById("session-user").textContent = `${u.nombre} (${u.email})`;
-      const roleBadge = document.getElementById("session-role");
-      roleBadge.textContent = `Rol: ${etiquetaRol(u.rol)}`;
-      roleBadge.classList.remove("hidden");
-
-      const esAdmin = u.rol === "admin_informacion" || u.rol === "disenador_sistema";
-      document.getElementById("tab-btn-admin").classList.toggle("hidden", !esAdmin);
-
-      poblarSelectoresBase();
-      renderTodo();
-    }
-
-    function etiquetaRol(rol) {
-      const mapa = {
-        disenador_sistema: "Diseñador / Mantenedor",
-        admin_informacion: "Administrador de la Información",
-        usuario_estandar: "Usuario Estándar",
-        consulta_lectura: "Consulta / Solo lectura"
-      };
-      return mapa[rol] || rol;
-    }
-
-    function puedeEditar() {
-      if (!state.sessionUser) return false;
-      return state.sessionUser.rol !== "consulta_lectura";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
     }
 
     function esRolAdmin() {
-      if (!state.sessionUser) return false;
-      return state.sessionUser.rol === "admin_informacion" || state.sessionUser.rol === "disenador_sistema";
+      return ["disenador_sistema", "admin_informacion"].includes(rolCodigoActual);
     }
 
     // =========================================================================
-    // REGLAS DE NEGOCIO: INTERVENCIÓN CURRICULAR, AÑO Y CATEGORÍAS
+    // SINCRONIZACIÓN DE CICLOS DE SEGUIMIENTO CON SUPABASE (ciclos_seguimiento)
     // =========================================================================
-    function getAnioSeleccionado() {
-      return state.anios.find(a => a.id === state.selectedAnioId) || state.anios[0];
-    }
+    function normalizarFilaCiclo(row) {
+      if (!row || typeof row !== "object") return null;
+      const anioRaw = row.anio ?? row.ano ?? row.anio_gestion ?? row.ciclo_anio;
+      const anioNum = Number(anioRaw) || new Date().getFullYear();
+      const etiqueta = (
+        row.etiqueta ??
+        row.nombre ??
+        row.descripcion ??
+        row.titulo ??
+        `Seguimiento Anual ${anioNum}`
+      ).toString().trim();
 
-    function getPlanSeleccionado() {
-      return state.planes.find(p => p.id === state.selectedPlanId) || state.planes[0];
-    }
-
-    function getInstrumentoReferencia(intervencion) {
-      if (intervencion === "nueva") return "Plan de Implementación (Carrera nueva)";
-      return "Programación de actividades (Carrera actualizada / rediseñada)";
-    }
-
-    function getEtiquetaIntervencion(intervencion) {
-      if (intervencion === "nueva") return "Carrera Nueva (Indicadores 1, 2, 3, 4, 8 y 9)";
-      if (intervencion === "actualizada") return "Carrera Actualizada (Indicadores 1 a 9)";
-      return "Carrera Rediseñada (Indicadores 1 a 9)";
-    }
-
-    function indicadorAplicaAPlan(ind, intervencion) {
-      if (intervencion === "nueva") return Boolean(ind.aplicaNueva);
-      if (intervencion === "actualizada") return Boolean(ind.aplicaActualizada);
-      if (intervencion === "redisenada") return Boolean(ind.aplicaRedisenada);
-      return true;
-    }
-
-    function getIndicadoresAplicables() {
-      const plan = getPlanSeleccionado();
-      const catFiltro = document.getElementById("sel-categoria").value;
-      return INDICADORES_GUIA.filter(ind => {
-        const aplica = indicadorAplicaAPlan(ind, plan?.intervencion);
-        const matchCat = catFiltro === "ALL" || ind.codigoCat === catFiltro;
-        return aplica && matchCat;
-      });
-    }
-
-    function getActividadesContexto() {
-      const anio = getAnioSeleccionado();
-      const plan = getPlanSeleccionado();
-      const aplicablesNums = new Set(getIndicadoresAplicables().map(i => i.numero));
-      return state.actividades.filter(a =>
-        a.anioId === anio?.id &&
-        a.planId === plan?.id &&
-        aplicablesNums.has(a.indicadorNumero)
-      );
-    }
-
-    // =========================================================================
-    // NAVEGACIÓN Y RENDERIZADO
-    // =========================================================================
-    function cambiarTab(tabId) {
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tabId);
-      });
-      document.querySelectorAll(".tab-panel").forEach(panel => {
-        panel.classList.toggle("hidden", panel.id !== tabId);
-      });
-      if (tabId === "tab-indicadores") renderDetalleIndicador();
-      if (tabId === "tab-exportacion") renderExportacion();
-      if (tabId === "tab-admin") renderAdmin();
-    }
-
-    function poblarSelectoresBase() {
-      const selAnio = document.getElementById("sel-anio");
-      selAnio.innerHTML = state.anios
-        .slice()
-        .sort((a, b) => b.anio - a.anio)
-        .map(a => `<option value="${a.id}">${a.anio} — ${a.etiqueta} ${a.cerrado ? "(CERRADO)" : "(Abierto)"}</option>`)
-        .join("");
-      selAnio.value = state.selectedAnioId;
-
-      const selPlan = document.getElementById("sel-plan");
-      selPlan.innerHTML = state.planes
-        .map(p => `<option value="${p.id}">${p.nombre} [${p.intervencion.toUpperCase()}]</option>`)
-        .join("");
-      selPlan.value = state.selectedPlanId;
-    }
-
-    function onChangeAnio() {
-      state.selectedAnioId = document.getElementById("sel-anio").value;
-      guardarEstadoLocal();
-      renderTodo();
-    }
-
-    function onChangePlan() {
-      state.selectedPlanId = document.getElementById("sel-plan").value;
-      guardarEstadoLocal();
-      renderTodo();
-    }
-
-    function renderTodo() {
-      const anio = getAnioSeleccionado();
-      const plan = getPlanSeleccionado();
-      if (!anio || !plan) return;
-
-      const instrumento = getInstrumentoReferencia(plan.intervencion);
-
-      // Barra de contexto
-      document.getElementById("ctx-anio").textContent = `${anio.anio} (${anio.etiqueta})`;
-      const badgeAnio = document.getElementById("ctx-estado-anio");
-      badgeAnio.textContent = anio.cerrado ? "[CERRADO]" : "[ABIERTO]";
-      badgeAnio.style.color = anio.cerrado ? "var(--danger)" : "var(--ok)";
-
-      document.getElementById("ctx-plan").textContent = plan.nombre;
-      document.getElementById("ctx-intervencion").textContent = getEtiquetaIntervencion(plan.intervencion);
-      document.getElementById("ctx-instrumento").textContent = instrumento;
-
-      document.getElementById("anio-info").textContent = anio.cerrado
-        ? "Año cerrado: carga y eliminación bloqueadas; consulta y exportación disponibles."
-        : "Año abierto: registro, edición y carga de evidencias PDF habilitadas.";
-
-      document.getElementById("plan-info").textContent = `${plan.facultad} · Código: ${plan.codigo}`;
-
-      // Banner normativo
-      const banner = document.getElementById("norma-banner");
-      banner.innerHTML = `
-        <strong>Regla de intervención aplicada:</strong> Para <strong>${plan.nombre}</strong> (${plan.intervencion === "nueva" ? "Carrera Nueva" : "Actualización / Rediseño"}),
-        los indicadores vigentes son <strong>${plan.intervencion === "nueva" ? "1, 2, 3, 4, 8 y 9" : "1 a 9"}</strong>, tomando como instrumento base el <strong>${instrumento}</strong>.
-        ${anio.cerrado ? `<span style="color:var(--danger); font-weight:700;"> · Este año de gestión se encuentra CERRADO.</span>` : ""}
-      `;
-
-      renderKpis();
-      renderResumenIndicadores();
-      poblarSelectorIndicadoresDetalle();
-      renderDetalleIndicador();
-      renderTablaActividades();
-      renderExportacion();
-    }
-
-    function renderKpis() {
-      const indicadores = getIndicadoresAplicables();
-      const acts = getActividadesContexto();
-
-      const pendientes = acts.filter(a => a.estado === "pendiente").length;
-      const enProceso = acts.filter(a => a.estado === "en_proceso").length;
-      const listos = acts.filter(a => a.estado === "listo").length;
-
-      document.getElementById("kpi-indicadores").textContent = indicadores.length;
-      document.getElementById("kpi-pendiente").textContent = pendientes;
-      document.getElementById("kpi-proceso").textContent = enProceso;
-      document.getElementById("kpi-listo").textContent = listos;
-    }
-
-    function badgeEstado(estado) {
-      if (estado === "listo") return `<span class="status st-listo">Listo</span>`;
-      if (estado === "en_proceso") return `<span class="status st-en_proceso">En proceso</span>`;
-      return `<span class="status st-pendiente">Pendiente</span>`;
-    }
-
-    function renderResumenIndicadores() {
-      const plan = getPlanSeleccionado();
-      const indicadores = getIndicadoresAplicables();
-      const acts = getActividadesContexto();
-      const tbody = document.getElementById("tbody-resumen-indicadores");
-
-      tbody.innerHTML = indicadores.map(ind => {
-        const items = acts.filter(a => a.indicadorNumero === ind.numero);
-        const responsables = [...new Set(items.map(i => i.responsable).filter(Boolean))];
-        const pend = items.filter(i => i.estado === "pendiente").length;
-        const proc = items.filter(i => i.estado === "en_proceso").length;
-        const listo = items.filter(i => i.estado === "listo").length;
-        const inst = ind.numero >= 8 ? getInstrumentoReferencia(plan.intervencion) : "Criterio normativo de categoría";
-
-        return `
-          <tr>
-            <td><span class="cat-pill">${ind.codigoCat}</span> ${ind.categoria}</td>
-            <td><strong>${ind.titulo}</strong><div class="hint">${ind.enunciado}</div></td>
-            <td><span class="hint">${inst}</span></td>
-            <td><strong>${items.length}</strong> acción(es)</td>
-            <td>${responsables.length ? responsables.join(", ") : '<span class="text-muted">Sin asignar</span>'}</td>
-            <td><strong>${pend}</strong></td>
-            <td><strong>${proc}</strong></td>
-            <td><strong>${listo}</strong></td>
-            <td>
-              <button class="btn-outline btn-sm" onclick="irAIndicador(${ind.numero})">Inspectar</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function irAIndicador(numero) {
-      cambiarTab("tab-indicadores");
-      document.getElementById("sel-indicador-detalle").value = String(numero);
-      renderDetalleIndicador();
-    }
-
-    function poblarSelectorIndicadoresDetalle() {
-      const sel = document.getElementById("sel-indicador-detalle");
-      const prev = sel.value;
-      const indicadores = getIndicadoresAplicables();
-      sel.innerHTML = indicadores
-        .map(i => `<option value="${i.numero}">${i.titulo} (${i.codigoCat}) — ${i.enunciado.slice(0, 70)}...</option>`)
-        .join("");
-      if (prev && indicadores.some(i => String(i.numero) === prev)) {
-        sel.value = prev;
-      }
-    }
-
-    function renderDetalleIndicador() {
-      const num = Number(document.getElementById("sel-indicador-detalle").value);
-      const ind = getIndicadoresAplicables().find(i => i.numero === num) || getIndicadoresAplicables()[0];
-      if (!ind) return;
-
-      const plan = getPlanSeleccionado();
-      const inst = ind.numero >= 8 ? getInstrumentoReferencia(plan.intervencion) : "Criterio de la guía DNES-MINEDUCYT";
-
-      document.getElementById("ficha-indicador").innerHTML = `
-        <h4>${ind.titulo} · <span class="cat-pill">${ind.codigoCat}</span> ${ind.categoria}</h4>
-        <p style="margin:4px 0 6px;"><strong>Enunciado:</strong> ${ind.enunciado}</p>
-        <p style="margin:0 0 6px;"><strong>¿Qué busca?</strong> ${ind.proposito}</p>
-        <p style="margin:0;"><strong>Referencia:</strong> ${inst}</p>
-      `;
-
-      document.getElementById("lista-guia-indicador").innerHTML = `
-        <div class="guide-box" style="background:var(--surface-alt); border-color:var(--border);">
-          <h4>Acciones recomendadas en la guía</h4>
-          <ul>${ind.acciones.map(a => `<li>${a}</li>`).join("")}</ul>
-          <h4>Evidencias sugeridas</h4>
-          <ul>${ind.evidencias.map(ev => `<li><span class="mono">${ev.codigo}</span>: ${ev.texto}</li>`).join("")}</ul>
-        </div>
-      `;
-
-      const anio = getAnioSeleccionado();
-      const acts = getActividadesContexto().filter(a => a.indicadorNumero === ind.numero);
-      const tbody = document.getElementById("tbody-acciones-indicador");
-
-      if (!acts.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-muted">No hay acciones asignadas para este indicador en ${anio.anio}.</td></tr>`;
-        return;
+      let cerrado = false;
+      if (typeof row.cerrado === "boolean") {
+        cerrado = row.cerrado;
+      } else if (typeof row.estado === "string") {
+        cerrado = row.estado.toLowerCase().includes("cerr");
+      } else if (typeof row.activo === "boolean") {
+        cerrado = !row.activo;
       }
 
-      tbody.innerHTML = acts.map(act => `
-        <tr>
-          <td class="mono"><strong>${act.codigo || "—"}</strong></td>
-          <td>
-            <strong>${act.titulo}</strong>
-            ${act.evidenciaSugerida ? `<div class="hint">Evidencia: ${act.evidenciaSugerida}</div>` : ""}
-          </td>
-          <td>${act.responsable || '<span class="text-muted">No asignado</span>'}</td>
-          <td>${act.fechaEntrega || '<span class="text-muted">No definida</span>'}</td>
-          <td>
-            ${act.nombreArchivoPdf
-              ? `<span class="mono">${act.nombreArchivoPdf}</span>`
-              : `<span class="text-muted">Sin PDF cargado</span>`}
-          </td>
-          <td>${badgeEstado(act.estado)}</td>
-          <td class="mono">${act.actualizadoEn || "—"}</td>
-          <td>${renderBotonesFila(act)}</td>
-        </tr>
-      `).join("");
+      const id = String(row.id ?? row.ciclo_id ?? `anio-${anioNum}`);
+      return { id, anio: anioNum, etiqueta, cerrado };
     }
 
-    function renderTablaActividades() {
-      const anio = getAnioSeleccionado();
-      const estadoFiltro = document.getElementById("filtro-estado-evidencia").value;
-      const aviso = document.getElementById("estado-ciclo-aviso");
-      const btnNueva = document.getElementById("btn-nueva-actividad");
-      const btnNuevaInd = document.getElementById("btn-nueva-desde-ind");
+    async function sincronizarCiclosDesdeSupabase() {
+      if (!supabaseClient) return false;
+      try {
+        const { data, error } = await supabaseClient
+          .from("ciclos_seguimiento")
+          .select("*")
+          .order("anio", { ascending: false });
 
-      const anioCerrado = Boolean(anio?.cerrado);
-      const editable = puedeEditar();
-
-      btnNueva.disabled = !editable || anioCerrado;
-      if (btnNuevaInd) btnNuevaInd.disabled = !editable || anioCerrado;
-
-      if (!editable) {
-        aviso.className = "alert alert-info";
-        aviso.textContent = "Su rol actual es de Consulta / Solo lectura. Puede revisar actividades, estados y exportar.";
-      } else if (anioCerrado) {
-        aviso.className = "alert alert-warn";
-        aviso.textContent = `El año de gestión ${anio.anio} está CERRADO. La creación, edición y carga de nuevas evidencias están bloqueadas para este año.`;
-      } else {
-        aviso.className = "alert alert-ok";
-        aviso.textContent = `Año de gestión ${anio.anio} ABIERTO. Puede registrar actividades, asignar responsables, validar nombres PDF y actualizar estados (Pendiente, En proceso, Listo).`;
-      }
-
-      const acts = getActividadesContexto().filter(a => estadoFiltro === "ALL" || a.estado === estadoFiltro);
-      const tbody = document.getElementById("tbody-actividades");
-
-      if (!acts.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-muted">No hay actividades/evidencias registradas con los filtros actuales.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = acts.map(act => {
-        const ind = INDICADORES_GUIA.find(i => i.numero === act.indicadorNumero);
-        return `
-          <tr>
-            <td><span class="cat-pill">${ind?.codigoCat || ""}</span> <strong>Ind. ${act.indicadorNumero}</strong></td>
-            <td class="mono"><strong>${act.codigo || "—"}</strong></td>
-            <td>
-              <strong>${act.titulo}</strong>
-              ${act.evidenciaSugerida ? `<div class="hint">${act.evidenciaSugerida}</div>` : ""}
-              ${act.notas ? `<div class="hint">Nota: ${act.notas}</div>` : ""}
-            </td>
-            <td>${act.responsable || "—"}</td>
-            <td>${act.fechaEntrega || "—"}</td>
-            <td>
-              ${act.nombreArchivoPdf
-                ? `<span class="mono">${act.nombreArchivoPdf}</span>`
-                : `<span class="text-muted">Pendiente de PDF</span>`}
-            </td>
-            <td>${badgeEstado(act.estado)}</td>
-            <td>${renderBotonesFila(act)}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function puedeEliminarActividad() {
-      const anio = getAnioSeleccionado();
-      if (!anio || anio.cerrado || !puedeEditar()) return false;
-      const ventana = state.config.ventanaEliminacion;
-      if (ventana === "cerrada_fija") return false;
-      if (ventana === "restringida_solo_admin") return esRolAdmin();
-      return true; // 'abierta_anio_activo'
-    }
-
-    function renderBotonesFila(act) {
-      const anio = getAnioSeleccionado();
-      const puedeEd = puedeEditar() && !anio?.cerrado;
-      const puedeDel = puedeEliminarActividad();
-
-      let html = `<div style="display:flex; gap:6px; flex-wrap:wrap;">`;
-      if (puedeEd) {
-        html += `<button class="btn-outline btn-sm" onclick="abrirModalActividad('${act.id}')">Editar</button>`;
-      }
-      if (puedeDel) {
-        html += `<button class="btn-danger btn-sm" onclick="eliminarActividad('${act.id}')">Eliminar</button>`;
-      }
-      if (!puedeEd && !puedeDel) {
-        html += `<span class="hint">Solo consulta</span>`;
-      }
-      html += `</div>`;
-      return html;
-    }
-
-    // =========================================================================
-    // MODAL DE ACTIVIDAD + VALIDACIÓN PDF + NOMENCLATURA SUGERIDA
-    // =========================================================================
-    function abrirModalActividad(actividadId = null) {
-      const anio = getAnioSeleccionado();
-      if (anio?.cerrado) {
-        showToast("El año seleccionado está cerrado; no se pueden agregar o editar actividades.", "err");
-        return;
-      }
-      if (!puedeEditar()) {
-        showToast("Su rol no tiene permisos de edición.", "err");
-        return;
-      }
-
-      archivoPdfTemporal = null;
-      document.getElementById("pdf-error-msg").classList.add("hidden");
-      document.getElementById("act-pdf-file").value = "";
-
-      // Poblar indicadores aplicables
-      const selInd = document.getElementById("act-indicador");
-      const aplicables = getIndicadoresAplicables();
-      selInd.innerHTML = aplicables
-        .map(i => `<option value="${i.numero}">${i.titulo} (${i.codigoCat}) — ${i.enunciado.slice(0, 55)}...</option>`)
-        .join("");
-
-      // Poblar responsables desde usuarios registrados
-      const selResp = document.getElementById("act-responsable");
-      selResp.innerHTML = `<option value="">-- Elegir miembro del equipo o escribir abajo --</option>` +
-        state.usuarios
-          .filter(u => !u.bloqueado && u.rol !== "consulta_lectura")
-          .map(u => `<option value="${u.nombre}">${u.nombre} (${etiquetaRol(u.rol)})</option>`)
-          .join("");
-
-      const plan = getPlanSeleccionado();
-      document.getElementById("modal-act-context-hint").textContent =
-        `Contexto: ${anio.anio} · ${plan.nombre}`;
-
-      if (actividadId) {
-        const act = state.actividades.find(a => a.id === actividadId);
-        if (!act) return;
-        document.getElementById("modal-actividad-titulo").textContent = "Editar Actividad / Evidencia";
-        document.getElementById("act-id").value = act.id;
-        selInd.value = String(act.indicadorNumero);
-        onChangeIndicadorModal();
-        document.getElementById("act-titulo").value = act.titulo;
-        document.getElementById("act-estado").value = act.estado;
-        document.getElementById("act-responsable-texto").value = act.responsable || "";
-        document.getElementById("act-fecha-entrega").value = act.fechaEntrega || "";
-        document.getElementById("act-codigo-sugerido").value = act.codigo || calcularCodigoCorrelativo(act.indicadorNumero, act.id);
-        document.getElementById("act-nombre-archivo-final").value = act.nombreArchivoPdf || "";
-        document.getElementById("act-desc-corta").value = extraerDescripcionDeNombre(act.nombreArchivoPdf);
-        document.getElementById("act-notas").value = act.notas || "";
-      } else {
-        document.getElementById("modal-actividad-titulo").textContent = "Nueva Actividad / Evidencia";
-        document.getElementById("act-id").value = "";
-        const indActualDetalle = Number(document.getElementById("sel-indicador-detalle")?.value);
-        if (indActualDetalle && aplicables.some(i => i.numero === indActualDetalle)) {
-          selInd.value = String(indActualDetalle);
+        if (error) {
+          console.warn("No se pudo leer ciclos_seguimiento en Supabase:", error.message);
+          return false;
         }
-        onChangeIndicadorModal();
-        document.getElementById("act-estado").value = "pendiente";
-        document.getElementById("act-responsable-texto").value = "";
-        document.getElementById("act-fecha-entrega").value = "";
-        document.getElementById("act-desc-corta").value = "";
-        document.getElementById("act-notas").value = "";
-        actualizarNombreSugeridoPdf();
-      }
 
-      document.getElementById("modal-actividad").classList.add("open");
-    }
-
-    function cerrarModalActividad() {
-      document.getElementById("modal-actividad").classList.remove("open");
-    }
-
-    function onChangeIndicadorModal() {
-      const num = Number(document.getElementById("act-indicador").value);
-      const ind = INDICADORES_GUIA.find(i => i.numero === num);
-      if (!ind) return;
-
-      const selAcc = document.getElementById("act-accion-guia");
-      selAcc.innerHTML = `<option value="__LIBRE__">-- Redacción libre o personalizada --</option>` +
-        ind.acciones.map((acc, idx) => `<option value="${idx}">${acc}</option>`).join("");
-
-      const selEv = document.getElementById("act-evidencia-sugerida");
-      selEv.innerHTML = `<option value="__LIBRE__">-- Evidencia personalizada --</option>` +
-        ind.evidencias.map((ev, idx) => `<option value="${idx}">${ev.codigo}: ${ev.texto}</option>`).join("");
-
-      const idEdit = document.getElementById("act-id").value;
-      const codigo = idEdit
-        ? (state.actividades.find(a => a.id === idEdit)?.codigo || calcularCodigoCorrelativo(num, idEdit))
-        : calcularCodigoCorrelativo(num, null);
-
-      document.getElementById("act-codigo-sugerido").value = codigo;
-      actualizarNombreSugeridoPdf();
-    }
-
-    function onChangeAccionGuia() {
-      const num = Number(document.getElementById("act-indicador").value);
-      const ind = INDICADORES_GUIA.find(i => i.numero === num);
-      const val = document.getElementById("act-accion-guia").value;
-      if (ind && val !== "__LIBRE__") {
-        const textoAcc = ind.acciones[Number(val)];
-        document.getElementById("act-titulo").value = textoAcc;
-        const palabras = textoAcc.split(/\s+/).slice(0, 3).join("_").replace(/[\u0300-\u036f]/g, "");
-        if (!document.getElementById("act-desc-corta").value) {
-          document.getElementById("act-desc-corta").value = palabras || "Evidencia";
+        if (Array.isArray(data) && data.length > 0) {
+          const mapeados = data.map(normalizarFilaCiclo).filter(Boolean);
+          if (mapeados.length > 0) {
+            state.anios = mapeados.sort((a, b) => b.anio - a.anio);
+            if (!state.anios.some(a => a.id === state.selectedAnioId)) {
+              state.selectedAnioId = state.anios[0].id;
+            }
+            guardarEstadoLocal();
+            return true;
+          }
         }
+      } catch (err) {
+        console.warn("Error sincronizando ciclos_seguimiento:", err);
       }
-      actualizarNombreSugeridoPdf();
+      return false;
     }
 
-    function onChangeEvidenciaSugerida() {
-      const num = Number(document.getElementById("act-indicador").value);
-      const ind = INDICADORES_GUIA.find(i => i.numero === num);
-      const val = document.getElementById("act-evidencia-sugerida").value;
-      if (ind && val !== "__LIBRE__") {
-        const ev = ind.evidencias[Number(val)];
-        if (ev && !document.getElementById("act-titulo").value) {
-          document.getElementById("act-titulo").value = ev.texto;
-        }
-        if (ev) {
-          const desc = ev.texto.split(/\s+/).slice(0, 3).join("_").replace(/[\u0300-\u036f]/g, "");
-          document.getElementById("act-desc-corta").value = desc || "Soporte";
-        }
+    async function insertarCicloEnSupabase(anioNum, etiqueta, idSugerido) {
+      if (!supabaseClient) {
+        showToast("Error: supabaseClient no está inicializado.", "err");
+        return null;
       }
-      actualizarNombreSugeridoPdf();
+
+      const payload = {
+        anio: Number(anioNum),
+        etiqueta: String(etiqueta).trim(),
+        cerrado: false,
+        activo: true
+      };
+
+      const { data, error } = await supabaseClient
+        .from("ciclos_seguimiento")
+        .insert(payload)
+        .select()
+        .maybeSingle();
+
+      if (error) {
+        console.error("Error insertando en ciclos_seguimiento:", error);
+        showToast(`Error Supabase (${error.code || "DB"}): ${error.message}`, "err");
+        return null;
+      }
+
+      if (!data) {
+        showToast("Supabase insertó el ciclo pero no devolvió la fila (revisa política SELECT).", "err");
+        return null;
+      }
+
+      return normalizarFilaCiclo(data) || {
+        id: idSugerido,
+        anio: Number(anioNum),
+        etiqueta: String(etiqueta).trim(),
+        cerrado: false
+      };
     }
 
-    function onChangeResponsableSelect() {
-      const val = document.getElementById("act-responsable").value;
-      if (val) {
-        document.getElementById("act-responsable-texto").value = val;
-      }
-    }
-
-    function calcularCodigoCorrelativo(indicadorNumero, excludeId = null) {
-      const ind = INDICADORES_GUIA.find(i => i.numero === Number(indicadorNumero));
-      const anio = getAnioSeleccionado();
-      const plan = getPlanSeleccionado();
-      const cat = ind?.codigoCat || "CD";
-
-      const existentes = state.actividades.filter(a =>
-        a.anioId === anio?.id &&
-        a.planId === plan?.id &&
-        a.indicadorNumero === Number(indicadorNumero) &&
-        a.id !== excludeId
-      );
-
-      const correlativo = String(existentes.length + 1).padStart(2, "0");
-      return `${cat}-I${indicadorNumero}-${correlativo}`;
-    }
-
-    function limpiarSegmentoNombre(str) {
-      return (str || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-zA-Z0-9_-]+/g, "_")
-        .replace(/^_+|_+$/g, "");
-    }
-
-    function extraerDescripcionDeNombre(nombreArchivo) {
-      if (!nombreArchivo) return "";
-      const sinExt = nombreArchivo.replace(/\.pdf$/i, "");
-      const partes = sinExt.split("_");
-      if (partes.length >= 3) {
-        // Quita prefijo código y último segmento año si coincide
-        partes.shift();
-        const anio = getAnioSeleccionado()?.anio;
-        if (anio && partes[partes.length - 1] === String(anio)) {
-          partes.pop();
-        }
-        return partes.join("_");
-      }
-      return sinExt;
-    }
-
-    function actualizarNombreSugeridoPdf() {
-      const codigo = document.getElementById("act-codigo-sugerido").value || "CD-I1-01";
-      const anioNum = getAnioSeleccionado()?.anio || 2026;
-      let desc = limpiarSegmentoNombre(document.getElementById("act-desc-corta").value);
-
-      if (!desc && archivoPdfTemporal) {
-        desc = limpiarSegmentoNombre(archivoPdfTemporal.name.replace(/\.pdf$/i, ""));
-      }
-      if (!desc) {
-        desc = "Evidencia";
-      }
-
-      const sugerido = `${codigo}_${desc}_${anioNum}.pdf`;
-      document.getElementById("act-nombre-archivo-final").value = sugerido;
-    }
-
-    function esArchivoPdf(file) {
-      if (!file) return false;
-      const porTipo = file.type === "application/pdf";
-      const porNombre = /\.pdf$/i.test(file.name);
-      return porTipo || porNombre;
-    }
-
-    function procesarArchivoPdf(file) {
-      const errBox = document.getElementById("pdf-error-msg");
-      errBox.classList.add("hidden");
-      if (!file) return;
-
-      if (!esArchivoPdf(file)) {
-        archivoPdfTemporal = null;
-        document.getElementById("act-pdf-file").value = "";
-        errBox.textContent =
-          `Restricción de formato (Guía Sistema Innovado - UJMD): "${file.name}" no es un archivo PDF. ` +
-          `Las evidencias deben presentarse exclusivamente en formato PDF (.pdf).`;
-        errBox.classList.remove("hidden");
-        showToast("Solo se permiten archivos en formato PDF.", "err");
-        return;
-      }
-
-      archivoPdfTemporal = file;
-      if (!document.getElementById("act-desc-corta").value.trim()) {
-        document.getElementById("act-desc-corta").value = limpiarSegmentoNombre(file.name.replace(/\.pdf$/i, ""));
-      }
-      actualizarNombreSugeridoPdf();
-      showToast(`PDF validado: ${file.name}. Revise y confirme el nombre sugerido.`, "ok");
-    }
-
-    // Configurar drag & drop
-    (function initDropzone() {
-      const dz = document.getElementById("pdf-dropzone");
-      if (!dz) return;
-      ["dragenter", "dragover"].forEach(evt => {
-        dz.addEventListener(evt, e => {
-          e.preventDefault();
-          dz.classList.add("dragover");
-        });
-      });
-      ["dragleave", "drop"].forEach(evt => {
-        dz.addEventListener(evt, e => {
-          e.preventDefault();
-          dz.classList.remove("dragover");
-        });
-      });
-      dz.addEventListener("drop", e => {
-        const files = e.dataTransfer?.files;
-        if (files && files.length > 0) {
-          procesarArchivoPdf(files[0]);
-        }
-      });
-    })();
-
-    async function guardarActividad(e) {
-      e.preventDefault();
-      const anio = getAnioSeleccionado();
-      const plan = getPlanSeleccionado();
-      if (anio?.cerrado || !puedeEditar()) return;
-
-      let nombreFinal = document.getElementById("act-nombre-archivo-final").value.trim();
-      if (nombreFinal && !/\.pdf$/i.test(nombreFinal)) {
-        nombreFinal = `${nombreFinal}.pdf`;
-      }
-
-      const idExistente = document.getElementById("act-id").value;
-      const indicadorNumero = Number(document.getElementById("act-indicador").value);
-      const codigo = document.getElementById("act-codigo-sugerido").value || calcularCodigoCorrelativo(indicadorNumero, idExistente);
-      const titulo = document.getElementById("act-titulo").value.trim();
-      const estado = document.getElementById("act-estado").value;
-      const responsable = document.getElementById("act-responsable-texto").value.trim();
-      const fechaEntrega = document.getElementById("act-fecha-entrega").value.trim();
-      const notas = document.getElementById("act-notas").value.trim();
-
-      const selEvIdx = document.getElementById("act-evidencia-sugerida").value;
-      const indObj = INDICADORES_GUIA.find(i => i.numero === indicadorNumero);
-      const evidenciaSugerida = selEvIdx !== "__LIBRE__" && indObj?.evidencias[Number(selEvIdx)]
-        ? indObj.evidencias[Number(selEvIdx)].texto
-        : "";
-
-      const hoy = new Date().toISOString().slice(0, 10);
-
-      let actId = idExistente;
-      if (idExistente) {
-        const idx = state.actividades.findIndex(a => a.id === idExistente);
-        if (idx !== -1) {
-          state.actividades[idx] = {
-            ...state.actividades[idx],
-            indicadorNumero,
-            codigo,
-            titulo,
-            evidenciaSugerida: evidenciaSugerida || state.actividades[idx].evidenciaSugerida,
-            responsable,
-            fechaEntrega,
-            nombreArchivoPdf: nombreFinal || state.actividades[idx].nombreArchivoPdf,
-            tamanoPdfKb: archivoPdfTemporal ? Math.max(1, Math.round(archivoPdfTemporal.size / 1024)) : state.actividades[idx].tamanoPdfKb,
-            estado,
-            notas,
-            actualizadoEn: hoy
-          };
-        }
-      } else {
-        actId = "act-" + Date.now();
-        state.actividades.push({
-          id: actId,
-          anioId: anio.id,
-          planId: plan.id,
-          indicadorNumero,
-          codigo,
-          accionGuia: "",
-          titulo,
-          evidenciaSugerida,
-          responsable,
-          fechaEntrega,
-          nombreArchivoPdf: archivoPdfTemporal ? nombreFinal : (nombreFinal || ""),
-          tamanoPdfKb: archivoPdfTemporal ? Math.max(1, Math.round(archivoPdfTemporal.size / 1024)) : 0,
-          estado,
-          notas,
-          actualizadoEn: hoy
-        });
-      }
-
-      if (archivoPdfTemporal && nombreFinal) {
-        const buffer = await archivoPdfTemporal.arrayBuffer();
-        state.pdfBinaries[actId] = {
-          fileName: nombreFinal,
-          buffer
-        };
-      }
-
-      guardarEstadoLocal();
-      cerrarModalActividad();
-      renderTodo();
-      showToast("Actividad / evidencia guardada correctamente.", "ok");
-    }
-
-    function eliminarActividad(id) {
-      if (!puedeEliminarActividad()) {
-        showToast("La eliminación no está habilitada en el estado actual del año o política.", "err");
-        return;
-      }
-      if (!confirm("¿Desea eliminar esta actividad / evidencia seleccionada?")) return;
-      state.actividades = state.actividades.filter(a => a.id !== id);
-      delete state.pdfBinaries[id];
-      guardarEstadoLocal();
-      renderTodo();
-      showToast("Actividad eliminada.", "info");
-    }
-
-    // =========================================================================
-    // EXPORTACIÓN DE ESTRUCTURA DE CARPETAS (.ZIP) E ÍNDICE (.CSV)
-    // =========================================================================
-    function construirRutaCarpeta(act) {
-      const anio = getAnioSeleccionado();
-      const plan = getPlanSeleccionado();
-      const ind = INDICADORES_GUIA.find(i => i.numero === act.indicadorNumero);
-      const carreraFolder = limpiarSegmentoNombre(plan?.nombre || "Carrera");
-      const catFolder = limpiarSegmentoNombre(ind?.categoria || `Categoria_${ind?.codigoCat || "General"}`);
-      const indFolder = `Indicador_${act.indicadorNumero}`;
-      return `${anio?.anio || 2026}/${carreraFolder}/${catFolder}/${indFolder}`;
-    }
-
-    function renderExportacion() {
-      const anio = getAnioSeleccionado();
-      const plan = getPlanSeleccionado();
-      const acts = getActividadesContexto();
-
-      document.getElementById("preview-ruta-raiz").textContent =
-        `${anio?.anio || 2026} / ${plan?.nombre || "Carrera"} / Categoría / Indicador`;
-
-      const conPdf = acts.filter(a => Boolean(a.nombreArchivoPdf));
-      const listos = acts.filter(a => a.estado === "listo");
-
-      document.getElementById("kpi-pdfs-listos").textContent = conPdf.length;
-      document.getElementById("kpi-evidencias-validadas").textContent = listos.length;
-
-      const tbody = document.getElementById("tbody-preview-export");
-      if (!acts.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-muted">No hay evidencias para exportar en este año y carrera.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = acts.map(act => {
-        const ruta = construirRutaCarpeta(act);
-        const tieneBinario = Boolean(state.pdfBinaries[act.id]);
-        return `
-          <tr>
-            <td class="mono">${ruta}</td>
-            <td class="mono"><strong>${act.nombreArchivoPdf || "Sin_archivo.pdf"}</strong></td>
-            <td>${act.responsable || "—"}</td>
-            <td>${badgeEstado(act.estado)}</td>
-            <td>${tieneBinario
-              ? '<span style="color:var(--ok); font-weight:600;">PDF listo en sesión (.ZIP)</span>'
-              : act.nombreArchivoPdf
-                ? '<span class="hint">Referencia registrada (adjunte PDF para incluir binario)</span>'
-                : '<span class="text-muted">Sin archivo</span>'}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    async function exportarEstructuraZip() {
-      if (typeof JSZip === "undefined") {
-        showToast("No se pudo cargar la librería JSZip para generar el paquete.", "err");
-        return;
-      }
-      const anio = getAnioSeleccionado();
-      const plan = getPlanSeleccionado();
-      const acts = getActividadesContexto();
-
-      if (!acts.length) {
-        showToast("No hay actividades o evidencias en el año y carrera seleccionados.", "err");
-        return;
-      }
-
-      const zip = new JSZip();
-      const carpetaRaiz = `Evidencia de Indicadores de Seguimiento a Planes de Estudio - UJMD`;
-      const rootFolder = zip.folder(carpetaRaiz);
-
-      const lineasIndice = [
-        `REPORTE DE ESTRUCTURA DE EVIDENCIAS - SISTEMA INNOVADO (UJMD)`,
-        `Año de gestión: ${anio.anio} (${anio.etiqueta})`,
-        `Carrera / Plan de estudio: ${plan.nombre}`,
-        `Tipo de intervención: ${plan.intervencion}`,
-        `Instrumento de referencia: ${getInstrumentoReferencia(plan.intervencion)}`,
-        `Fecha de generación: ${new Date().toISOString().slice(0, 10)}`,
-        `-------------------------------------------------------------------------`,
-        ""
+    async function actualizarEstadoCicloEnSupabase(anioObj) {
+      if (!supabaseClient || !anioObj) return false;
+      const updates = [
+        { cerrado: anioObj.cerrado, activo: !anioObj.cerrado },
+        { cerrado: anioObj.cerrado },
+        { estado: anioObj.cerrado ? "cerrado" : "abierto" },
+        { activo: !anioObj.cerrado }
       ];
 
-      // Crear estructura jerárquica completa de indicadores aplicables
-      getIndicadoresAplicables().forEach(ind => {
-        const rutaInd = `${anio.anio}/${limpiarSegmentoNombre(plan.nombre)}/${limpiarSegmentoNombre(ind.categoria)}/Indicador_${ind.numero}`;
-        rootFolder.folder(rutaInd);
-      });
+      for (const patch of updates) {
+        const query = supabaseClient.from("ciclos_seguimiento").update(patch);
+        const res = await (/^[0-9a-fA-F-]{36}$/.test(String(anioObj.id))
+          ? query.eq("id", anioObj.id).select().maybeSingle()
+          : query.eq("anio", anioObj.anio).select().maybeSingle());
 
-      let binariosIncluidos = 0;
-      for (const act of acts) {
-        const ruta = construirRutaCarpeta(act);
-        const nombreArchivo = act.nombreArchivoPdf || `${act.codigo || "EVID"}_Sin_Nombre_${anio.anio}.pdf`;
-        const rutaCompleta = `${ruta}/${nombreArchivo}`;
-
-        lineasIndice.push(
-          `[${act.estado.toUpperCase()}] ${rutaCompleta} | Responsable: ${act.responsable || "N/D"} | Actividad: ${act.titulo}`
-        );
-
-        const bin = state.pdfBinaries[act.id];
-        if (bin && bin.buffer) {
-          rootFolder.file(rutaCompleta, bin.buffer);
-          binariosIncluidos++;
-        } else {
-          // Incluye marcador de referencia si el registro se cargó sin binario en esta sesión
-          rootFolder.file(`${rutaCompleta}.referencia.txt`,
-            `Evidencia registrada: ${nombreArchivo}
-Actividad: ${act.titulo}
-Responsable: ${act.responsable || ""}
-Estado: ${act.estado}
-Notas: ${act.notas || ""}`
-          );
+        if (!res.error) {
+          return true;
         }
       }
-
-      rootFolder.file(`${anio.anio}/INDICE_EVIDENCIAS_${anio.anio}.txt`, lineasIndice.join("\n"));
-
-      const blob = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Evidencias_UJMD_${anio.anio}_${limpiarSegmentoNombre(plan.nombre)}.zip`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-
-      showToast(`Paquete .ZIP descargado (${binariosIncluidos} archivo(s) PDF binario(s) incluido(s)).`, "ok");
+      return false;
     }
 
-    function exportarIndiceCsv() {
-      const anio = getAnioSeleccionado();
-      const plan = getPlanSeleccionado();
-      const acts = getActividadesContexto();
+    async function sincronizarPerfilDesdeSupabase(user) {
+      rolCodigoActual = "disenador_sistema";
+      rolNombreActual = "Diseñador / Mantenedor del Sistema";
+      if (!supabaseClient || !user) return;
 
-      const encabezados = [
-        "Anio_Gestion",
-        "Carrera",
-        "Tipo_Intervencion",
-        "Indicador",
-        "Codigo_Evidencia",
-        "Actividad",
-        "Responsable",
-        "Fecha_Entrega",
-        "Estado",
-        "Nombre_Archivo_PDF",
-        "Ruta_Carpeta"
-      ];
+      try {
+        const { data, error } = await supabaseClient
+          .from("perfiles_roles")
+          .select("activo, roles(codigo, nombre)")
+          .eq("user_id", user.id)
+          .eq("activo", true);
 
-      const filas = acts.map(a => [
-        anio.anio,
-        plan.nombre,
-        plan.intervencion,
-        `Indicador ${a.indicadorNumero}`,
-        a.codigo || "",
-        a.titulo || "",
-        a.responsable || "",
-        a.fechaEntrega || "",
-        a.estado,
-        a.nombreArchivoPdf || "",
-        construirRutaCarpeta(a)
-      ]);
-
-      const csvContent = [encabezados, ...filas]
-        .map(row => row.map(cell => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
-        .join("\n");
-
-      const blob = new Blob(["﻿" + csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Indice_Evidencias_${anio.anio}_${limpiarSegmentoNombre(plan.nombre)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast("Índice CSV descargado.", "ok");
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const primero = data.find(r => r.roles?.codigo) || data[0];
+          if (primero?.roles?.codigo) {
+            rolCodigoActual = primero.roles.codigo;
+            rolNombreActual = primero.roles.nombre || primero.roles.codigo;
+          }
+        }
+      } catch (_) {}
     }
 
     // =========================================================================
-    // ADMINISTRACIÓN: AÑOS, USUARIOS (BLOQUEO) Y ESCALAMIENTO A SUPABASE
+    // ACCIONES DE CICLOS, PLANES, EVIDENCIAS Y NAVEGACIÓN
     // =========================================================================
-    function renderAdmin() {
-      if (!esRolAdmin()) return;
-
-      document.getElementById("cfg-ventana-eliminacion").value = state.config.ventanaEliminacion || "abierta_anio_activo";
-
-      // Tabla de años
-      const tbodyAnios = document.getElementById("tbody-anios-admin");
-      tbodyAnios.innerHTML = state.anios
-        .slice()
-        .sort((a, b) => b.anio - a.anio)
-        .map(a => `
-          <tr>
-            <td><strong>${a.anio}</strong></td>
-            <td>${a.etiqueta}</td>
-            <td>${a.cerrado
-              ? '<span class="status st-pendiente" style="background:var(--danger-soft); color:var(--danger);">Cerrado</span>'
-              : '<span class="status st-listo">Abierto</span>'}</td>
-            <td>
-              <button class="btn-outline btn-sm" onclick="toggleCerrarAnio('${a.id}')">
-                ${a.cerrado ? "Reabrir año" : "Cerrar año"}
-              </button>
-            </td>
-          </tr>
-        `).join("");
-
-      // Tabla de usuarios
-      const tbodyUsr = document.getElementById("tbody-usuarios-admin");
-      tbodyUsr.innerHTML = state.usuarios.map((u, idx) => `
-        <tr>
-          <td><strong>${u.nombre}</strong></td>
-          <td class="mono">${u.correo}</td>
-          <td>${etiquetaRol(u.rol)}</td>
-          <td>${u.bloqueado
-            ? '<span class="status st-pendiente" style="background:var(--danger-soft); color:var(--danger);">Bloqueado</span>'
-            : '<span class="status st-listo">Habilitado</span>'}</td>
-          <td>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn-outline btn-sm" onclick="toggleBloqueoUsuario(${idx})">
-                ${u.bloqueado ? "Desbloquear" : "Bloquear"}
-              </button>
-              <button class="btn-warn btn-sm" onclick="abrirModalEscalamiento('${u.correo}', 'restablecer_contrasena')">
-                Solicitar cambio clave
-              </button>
-              <button class="btn-danger btn-sm" onclick="abrirModalEscalamiento('${u.correo}', 'eliminar_cuenta_auth')">
-                Solicitar baja Supabase
-              </button>
-            </div>
-          </td>
-        </tr>
-      `).join("");
-
-      // Tabla de escalamientos
-      const tbodyEsc = document.getElementById("tbody-escalamientos");
-      if (!state.escalamientos.length) {
-        tbodyEsc.innerHTML = `<tr><td colspan="5" class="text-muted">No hay solicitudes registradas para mantenimiento en Supabase.</td></tr>`;
-      } else {
-        tbodyEsc.innerHTML = state.escalamientos.map(item => `
-          <tr>
-            <td class="mono">${item.fecha}</td>
-            <td class="mono">${item.correo}</td>
-            <td><strong>${item.tipo === "eliminar_cuenta_auth" ? "Eliminación de cuenta Auth" : "Restablecimiento de contraseña"}</strong></td>
-            <td>${item.motivo}</td>
-            <td><span class="status st-en_proceso">Pendiente en Supabase</span></td>
-          </tr>
-        `).join("");
-      }
-    }
-
-    function crearAnioGestion(e) {
+    async function crearAnioGestion(e) {
       e.preventDefault();
-      if (!esRolAdmin()) return;
+      if (!esRolAdmin()) {
+        showToast("Tu rol actual no permite crear años de gestión.", "warn");
+        return;
+      }
       const anioNum = Number(document.getElementById("nuevo-anio-num").value);
       const etiqueta = document.getElementById("nuevo-anio-etiqueta").value.trim();
       if (!anioNum || !etiqueta) return;
 
-      const nuevoId = `anio-${anioNum}-${Date.now()}`;
-      state.anios.push({
-        id: nuevoId,
-        anio: anioNum,
-        etiqueta,
-        cerrado: false
-      });
-      state.selectedAnioId = nuevoId;
+      const nuevoIdLocal = `anio-${anioNum}-${Date.now()}`;
+      const remoto = await insertarCicloEnSupabase(anioNum, etiqueta, nuevoIdLocal);
+
+      if (!remoto) {
+        const respaldo = {
+          id: nuevoIdLocal,
+          anio: anioNum,
+          etiqueta,
+          cerrado: false
+        };
+        const idxLoc = state.anios.findIndex(a => a.id === respaldo.id || a.anio === respaldo.anio);
+        if (idxLoc !== -1) state.anios[idxLoc] = respaldo;
+        else state.anios.push(respaldo);
+        state.selectedAnioId = respaldo.id;
+        guardarEstadoLocal();
+        poblarSelectoresBase();
+        renderTodo();
+        renderAdmin();
+        return;
+      }
+
+      const idxExistente = state.anios.findIndex(a => a.id === remoto.id || a.anio === remoto.anio);
+      if (idxExistente !== -1) {
+        state.anios[idxExistente] = remoto;
+      } else {
+        state.anios.push(remoto);
+      }
+
+      state.selectedAnioId = remoto.id;
       guardarEstadoLocal();
       poblarSelectoresBase();
       renderTodo();
       renderAdmin();
-      showToast(`Año de gestión ${anioNum} creado.`, "ok");
+      showToast(`Año de gestión ${anioNum} guardado en Supabase (ciclos_seguimiento).`, "ok");
     }
 
-    function toggleCerrarAnio(anioId) {
+    async function toggleCerrarAnio(anioId) {
       if (!esRolAdmin()) return;
       const anio = state.anios.find(a => a.id === anioId);
       if (!anio) return;
       const accion = anio.cerrado ? "reabrir" : "cerrar";
       if (!confirm(`¿Desea ${accion} el año de gestión ${anio.anio}?`)) return;
       anio.cerrado = !anio.cerrado;
+      const okSupa = await actualizarEstadoCicloEnSupabase(anio);
       guardarEstadoLocal();
       poblarSelectoresBase();
       renderTodo();
       renderAdmin();
-      showToast(`Año ${anio.anio} marcado como ${anio.cerrado ? "CERRADO" : "ABIERTO"}.`, "info");
+      showToast(
+        `Año ${anio.anio} marcado como ${anio.cerrado ? "CERRADO" : "ABIERTO"}${okSupa ? " en Supabase" : ""}.`,
+        "info"
+      );
     }
 
-    function guardarConfiguracionLocal() {
-      state.config.ventanaEliminacion = document.getElementById("cfg-ventana-eliminacion").value;
+    function cambiarAnioSeleccionado(anioId) {
+      state.selectedAnioId = anioId;
       guardarEstadoLocal();
       renderTodo();
-      showToast("Política de eliminación actualizada.", "ok");
-    }
-
-    function guardarPerfilUsuario(e) {
-      e.preventDefault();
-      if (!esRolAdmin()) return;
-      const correo = document.getElementById("usr-correo").value.trim().toLowerCase();
-      const nombre = document.getElementById("usr-nombre").value.trim();
-      const rol = document.getElementById("usr-rol").value;
-
-      const idx = state.usuarios.findIndex(u => u.correo.toLowerCase() === correo);
-      if (idx !== -1) {
-        state.usuarios[idx] = { ...state.usuarios[idx], nombre, rol };
-      } else {
-        state.usuarios.push({ correo, nombre, rol, bloqueado: false });
-      }
-      guardarEstadoLocal();
-      document.getElementById("form-perfil-usuario").reset();
       renderAdmin();
-      showToast("Perfil de usuario guardado.", "ok");
     }
 
-    function toggleBloqueoUsuario(idx) {
-      if (!esRolAdmin()) return;
-      const u = state.usuarios[idx];
-      if (!u) return;
-      u.bloqueado = !u.bloqueado;
+    function cambiarPlanSeleccionado(planId) {
+      state.selectedPlanId = planId;
       guardarEstadoLocal();
-      renderAdmin();
-      showToast(`Usuario ${u.correo} ${u.bloqueado ? "bloqueado" : "desbloqueado"}.`, "info");
+      renderTodo();
     }
 
-    function abrirModalEscalamiento(correo, tipo) {
-      document.getElementById("esc-correo").value = correo;
-      document.getElementById("esc-tipo").value = tipo;
-      document.getElementById("esc-motivo").value = "";
-      document.getElementById("modal-esc-titulo").textContent =
-        tipo === "eliminar_cuenta_auth"
-          ? "Solicitar eliminación definitiva de cuenta en Supabase"
-          : "Solicitar restablecimiento de contraseña en Supabase";
-      document.getElementById("esc-descripcion").textContent =
-        `Usuario afectado: ${correo}. Se recomienda mantener bloqueado su acceso en el sistema mientras el mantenedor ejecuta la acción en Supabase Auth.`;
-      document.getElementById("modal-escalamiento").classList.add("open");
-    }
-
-    function cerrarModalEscalamiento() {
-      document.getElementById("modal-escalamiento").classList.remove("open");
-    }
-
-    function confirmarEscalamiento(e) {
-      e.preventDefault();
-      const correo = document.getElementById("esc-correo").value;
-      const tipo = document.getElementById("esc-tipo").value;
-      const motivo = document.getElementById("esc-motivo").value.trim();
-
-      // Bloquear automáticamente si se solicita baja de cuenta
-      const u = state.usuarios.find(item => item.correo.toLowerCase() === correo.toLowerCase());
-      if (u && tipo === "eliminar_cuenta_auth") {
-        u.bloqueado = true;
-      }
-
-      state.escalamientos.unshift({
-        fecha: new Date().toISOString().slice(0, 10),
-        correo,
-        tipo,
-        motivo
+    function cambiarTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.style.display = panel.id === `tab-${tabName}` ? "block" : "none";
+      });
+    }
+
+    function agregarEvidenciaLocal() {
+      const codigo = document.getElementById("ev-codigo").value.trim();
+      const titulo = document.getElementById("ev-titulo").value.trim();
+      const responsable = document.getElementById("ev-responsable").value.trim();
+      const estado = document.getElementById("ev-estado").value;
+
+      if (!codigo || !titulo) {
+        showToast("Completa al menos el código y la actividad/evidencia.", "warn");
+        return;
+      }
+
+      state.evidencias.push({
+        id: `ev-${Date.now()}`,
+        anioId: state.selectedAnioId,
+        planId: state.selectedPlanId,
+        codigo,
+        titulo,
+        responsable: responsable || "Sin asignar",
+        estado
+      });
+
+      document.getElementById("ev-codigo").value = "";
+      document.getElementById("ev-titulo").value = "";
+      document.getElementById("ev-responsable").value = "";
       guardarEstadoLocal();
-      cerrarModalEscalamiento();
-      renderAdmin();
-      showToast("Solicitud registrada para mantenimiento en Supabase.", "ok");
+      renderTodo();
+      showToast("Evidencia registrada.", "ok");
+    }
+
+    function exportarCsv() {
+      const filas = [
+        ["anio", "etiqueta_ciclo", "cerrado", "codigo_evidencia", "actividad_evidencia", "responsable", "estado"]
+      ];
+      const anioActual = state.anios.find(a => a.id === state.selectedAnioId);
+      const evs = state.evidencias.filter(e => e.anioId === state.selectedAnioId);
+      if (evs.length === 0) {
+        filas.push([
+          anioActual?.anio ?? "",
+          anioActual?.etiqueta ?? "",
+          anioActual?.cerrado ? "SI" : "NO",
+          "", "", "", ""
+        ]);
+      } else {
+        evs.forEach(e => {
+          filas.push([
+            anioActual?.anio ?? "",
+            anioActual?.etiqueta ?? "",
+            anioActual?.cerrado ? "SI" : "NO",
+            e.codigo,
+            e.titulo,
+            e.responsable,
+            e.estado
+          ]);
+        });
+      }
+      const csv = filas.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `seguimiento-indicadores-${anioActual?.anio || "ciclo"}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV descargado.", "ok");
     }
 
     // =========================================================================
-    // INICIALIZACIÓN DE SESIÓN AL CARGAR
+    // RENDERIZADO
     // =========================================================================
+    function poblarSelectoresBase() {
+      const selAnio = document.getElementById("ctx-anio");
+      selAnio.innerHTML = state.anios
+        .slice()
+        .sort((a, b) => b.anio - a.anio)
+        .map(a => `<option value="${a.id}" ${a.id === state.selectedAnioId ? "selected" : ""}>${a.anio} (${a.etiqueta})</option>`)
+        .join("");
+
+      const selPlan = document.getElementById("ctx-plan");
+      selPlan.innerHTML = state.planes
+        .map(p => `<option value="${p.id}" ${p.id === state.selectedPlanId ? "selected" : ""}>${p.nombre}</option>`)
+        .join("");
+    }
+
+    function renderTodo() {
+      const anioActual = state.anios.find(a => a.id === state.selectedAnioId) || state.anios[0];
+      const planActual = state.planes.find(p => p.id === state.selectedPlanId) || state.planes[0];
+
+      document.getElementById("ctx-estado-anio").innerHTML = anioActual?.cerrado
+        ? `<span class="pill pill-err">CERRADO</span>`
+        : `<span class="pill pill-ok">ABIERTO</span>`;
+
+      const etiquetasInterv = {
+        nueva: "Carrera Nueva (Indicadores 1, 2, 3, 4, 8 y 9)",
+        actualizada: "Plan Actualizado (Indicadores 1–9)",
+        redisenada: "Plan Rediseñado (Indicadores 1–9)"
+      };
+      document.getElementById("ctx-intervencion").textContent = etiquetasInterv[planActual?.intervencion] || planActual?.intervencion || "—";
+
+      const aplicables = state.indicadores.filter(ind => {
+        if (planActual?.intervencion === "nueva") return Boolean(ind.nueva);
+        if (planActual?.intervencion === "actualizada") return Boolean(ind.act);
+        if (planActual?.intervencion === "redisenada") return Boolean(ind.red);
+        return true;
+      });
+
+      document.getElementById("tbody-indicadores").innerHTML = aplicables.map(ind => `
+        <tr>
+          <td><strong>${ind.num}</strong></td>
+          <td>${ind.cat}</td>
+          <td>${ind.titulo}</td>
+          <td>${ind.instr}</td>
+        </tr>
+      `).join("");
+
+      const evsActuales = state.evidencias.filter(
+        e => e.anioId === anioActual?.id && e.planId === planActual?.id
+      );
+      document.getElementById("tbody-evidencias").innerHTML = evsActuales.length
+        ? evsActuales.map(e => `
+          <tr>
+            <td><strong>${e.codigo}</strong></td>
+            <td>${e.titulo}</td>
+            <td>${e.responsable}</td>
+            <td><span class="pill pill-info">${e.estado}</span></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="4" style="color:var(--muted);">No hay actividades registradas para este ciclo y plan.</td></tr>`;
+
+      const validadas = evsActuales.filter(e => e.estado === "validado_listo").length;
+      const pendientes = evsActuales.length - validadas;
+
+      document.getElementById("kpi-indicadores").textContent = aplicables.length;
+      document.getElementById("kpi-evidencias").textContent = evsActuales.length;
+      document.getElementById("kpi-validadas").textContent = validadas;
+      document.getElementById("kpi-pendientes").textContent = pendientes;
+    }
+
+    function renderAdmin() {
+      const tbody = document.getElementById("tbody-anios");
+      tbody.innerHTML = state.anios
+        .slice()
+        .sort((a, b) => b.anio - a.anio)
+        .map(a => `
+          <tr>
+            <td><strong>${a.anio}</strong></td>
+            <td>${a.etiqueta}</td>
+            <td>${a.cerrado ? `<span class="pill pill-err">CERRADO</span>` : `<span class="pill pill-ok">ABIERTO</span>`}</td>
+            <td>
+              <button type="button" class="secondary" onclick="toggleCerrarAnio('${a.id}')">
+                ${a.cerrado ? "Reabrir" : "Cerrar"}
+              </button>
+            </td>
+          </tr>
+        `).join("");
+    }
+
+    // =========================================================================
+    // AUTENTICACIÓN Y ARRANQUE
+    // =========================================================================
+    async function activarVistaApp(user) {
+      usuarioActual = user || { email: "sesion-local@ujmd.edu.sv" };
+      document.getElementById("vista-login").style.display = "none";
+      document.getElementById("vista-app").style.display = "block";
+      document.getElementById("user-bar").style.display = "flex";
+      document.getElementById("usuario-correo").textContent = usuarioActual.email || "";
+
+      await sincronizarPerfilDesdeSupabase(usuarioActual);
+      document.getElementById("usuario-rol").textContent = `Rol: ${rolNombreActual}`;
+
+      await sincronizarCiclosDesdeSupabase();
+      poblarSelectoresBase();
+      renderTodo();
+      renderAdmin();
+    }
+
+    async function iniciarSesion(e) {
+      e.preventDefault();
+      const loginMsg = document.getElementById("login-msg");
+      loginMsg.textContent = "";
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      if (!supabaseClient) {
+        await activarVistaApp({ email });
+        return;
+      }
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginMsg.textContent = `Error al iniciar sesión: ${error.message}`;
+        return;
+      }
+      await activarVistaApp(data.user);
+    }
+
+    async function cerrarSesion() {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      usuarioActual = null;
+      document.getElementById("user-bar").style.display = "none";
+      document.getElementById("vista-app").style.display = "none";
+      document.getElementById("vista-login").style.display = "block";
+    }
+
     (async function boot() {
       if (supabaseClient) {
-        const { data } = await supabaseClient.auth.getSession();
-        if (data?.session?.user) {
-          const email = data.session.user.email.toLowerCase();
-          const perfil = state.usuarios.find(u => u.correo.toLowerCase() === email);
-          if (!perfil?.bloqueado) {
-            const perfilRemoto = await sincronizarPerfilDesdeSupabase(data.session.user);
-            const nombreResuelto = perfilRemoto?.nombre || perfil?.nombre || email;
-            const rolResuelto = perfilRemoto?.rol || perfil?.rol || "usuario_estandar";
-            state.sessionUser = {
-              email,
-              nombre: nombreResuelto,
-              rol: rolResuelto
-            };
-            activarVistaApp();
-            return;
-          }
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) {
+          await activarVistaApp(session.user);
+          return;
         }
       }
-      if (state.sessionUser && !state.usuarios.find(u => u.correo === state.sessionUser.email)?.bloqueado) {
-        activarVistaApp();
-      }
+      document.getElementById("vista-login").style.display = "block";
     })();
   </script>
 </body>
