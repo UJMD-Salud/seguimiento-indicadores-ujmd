@@ -1336,6 +1336,109 @@
     // AUTENTICACIÓN Y ROLES
     // =========================================================================
 
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CICLOS DE SEGUIMIENTO CON SUPABASE (ciclos_seguimiento)
+    // =========================================================================
+    function normalizarFilaCiclo(row) {
+      if (!row || typeof row !== "object") return null;
+      const anioRaw = row.anio ?? row.ano ?? row.anio_gestion ?? row.ciclo_anio;
+      const anioNum = Number(anioRaw) || new Date().getFullYear();
+      const etiqueta = (
+        row.etiqueta ??
+        row.nombre ??
+        row.descripcion ??
+        row.titulo ??
+        `Seguimiento Anual ${anioNum}`
+      ).toString().trim();
+
+      let cerrado = false;
+      if (typeof row.cerrado === "boolean") {
+        cerrado = row.cerrado;
+      } else if (typeof row.estado === "string") {
+        cerrado = row.estado.toLowerCase().includes("cerr");
+      } else if (typeof row.activo === "boolean") {
+        cerrado = !row.activo;
+      }
+
+      const id = String(row.id ?? row.ciclo_id ?? `anio-${anioNum}`);
+      return { id, anio: anioNum, etiqueta, cerrado };
+    }
+
+    async function sincronizarCiclosDesdeSupabase() {
+      if (!supabaseClient) return false;
+      try {
+        const { data, error } = await supabaseClient
+          .from("ciclos_seguimiento")
+          .select("*");
+
+        if (error) {
+          console.warn("No se pudo leer ciclos_seguimiento en Supabase:", error.message);
+          return false;
+        }
+
+        if (Array.isArray(data) && data.length > 0) {
+          const mapeados = data.map(normalizarFilaCiclo).filter(Boolean);
+          if (mapeados.length > 0) {
+            state.anios = mapeados.sort((a, b) => b.anio - a.anio);
+            if (!state.anios.some(a => a.id === state.selectedAnioId)) {
+              state.selectedAnioId = state.anios[0].id;
+            }
+            guardarEstadoLocal();
+            return true;
+          }
+        }
+      } catch (err) {
+        console.warn("Error sincronizando ciclos_seguimiento:", err);
+      }
+      return false;
+    }
+
+    async function insertarCicloEnSupabase(anioNum, etiqueta, idSugerido) {
+      if (!supabaseClient) return null;
+      const payloads = [
+        { anio: anioNum, etiqueta: etiqueta, cerrado: false, activo: true },
+        { anio: anioNum, nombre: etiqueta, cerrado: false },
+        { anio: anioNum, etiqueta: etiqueta, cerrado: false },
+        { anio: anioNum, nombre: etiqueta }
+      ];
+
+      for (const payload of payloads) {
+        const { data, error } = await supabaseClient
+          .from("ciclos_seguimiento")
+          .insert(payload)
+          .select()
+          .maybeSingle();
+
+        if (!error && data) {
+          return normalizarFilaCiclo(data) || { id: idSugerido, anio: anioNum, etiqueta, cerrado: false };
+        }
+      }
+      return null;
+    }
+
+    async function actualizarEstadoCicloEnSupabase(anioObj) {
+      if (!supabaseClient || !anioObj) return false;
+      const updates = [
+        { cerrado: anioObj.cerrado, activo: !anioObj.cerrado },
+        { cerrado: anioObj.cerrado },
+        { estado: anioObj.cerrado ? "cerrado" : "abierto" },
+        { activo: !anioObj.cerrado }
+      ];
+
+      for (const patch of updates) {
+        const query = supabaseClient.from("ciclos_seguimiento").update(patch);
+        const res = await (/^[0-9a-fA-F-]{36}$/.test(String(anioObj.id))
+          ? query.eq("id", anioObj.id).select().maybeSingle()
+          : query.eq("anio", anioObj.anio).select().maybeSingle());
+
+        if (!res.error) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     async function sincronizarPerfilDesdeSupabase(user) {
       if (!supabaseClient || !user) return null;
       try {
@@ -1460,6 +1563,7 @@
       const esAdmin = u.rol === "admin_informacion" || u.rol === "disenador_sistema";
       document.getElementById("tab-btn-admin").classList.toggle("hidden", !esAdmin);
 
+      await sincronizarCiclosDesdeSupabase();
       poblarSelectoresBase();
       renderTodo();
     }
@@ -2333,7 +2437,7 @@ Notas: ${act.notas || ""}`
         .map(row => row.map(cell => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
         .join("\n");
 
-      const blob = new Blob(["﻿" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["" + csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -2416,40 +2520,58 @@ Notas: ${act.notas || ""}`
       }
     }
 
-    function crearAnioGestion(e) {
+    async function crearAnioGestion(e) {
       e.preventDefault();
       if (!esRolAdmin()) return;
       const anioNum = Number(document.getElementById("nuevo-anio-num").value);
       const etiqueta = document.getElementById("nuevo-anio-etiqueta").value.trim();
       if (!anioNum || !etiqueta) return;
 
-      const nuevoId = `anio-${anioNum}-${Date.now()}`;
-      state.anios.push({
-        id: nuevoId,
+      const nuevoIdLocal = `anio-${anioNum}-${Date.now()}`;
+      const remoto = await insertarCicloEnSupabase(anioNum, etiqueta, nuevoIdLocal);
+      const nuevoCiclo = remoto || {
+        id: nuevoIdLocal,
         anio: anioNum,
         etiqueta,
         cerrado: false
-      });
-      state.selectedAnioId = nuevoId;
+      };
+
+      const idxExistente = state.anios.findIndex(a => a.id === nuevoCiclo.id || a.anio === nuevoCiclo.anio);
+      if (idxExistente !== -1) {
+        state.anios[idxExistente] = nuevoCiclo;
+      } else {
+        state.anios.push(nuevoCiclo);
+      }
+
+      state.selectedAnioId = nuevoCiclo.id;
       guardarEstadoLocal();
       poblarSelectoresBase();
       renderTodo();
       renderAdmin();
-      showToast(`Año de gestión ${anioNum} creado.`, "ok");
+      showToast(
+        remoto
+          ? `Año de gestión ${anioNum} guardado en Supabase (ciclos_seguimiento).`
+          : `Año de gestión ${anioNum} guardado localmente.`,
+        "ok"
+      );
     }
 
-    function toggleCerrarAnio(anioId) {
+    async function toggleCerrarAnio(anioId) {
       if (!esRolAdmin()) return;
       const anio = state.anios.find(a => a.id === anioId);
       if (!anio) return;
       const accion = anio.cerrado ? "reabrir" : "cerrar";
       if (!confirm(`¿Desea ${accion} el año de gestión ${anio.anio}?`)) return;
       anio.cerrado = !anio.cerrado;
+      const okSupa = await actualizarEstadoCicloEnSupabase(anio);
       guardarEstadoLocal();
       poblarSelectoresBase();
       renderTodo();
       renderAdmin();
-      showToast(`Año ${anio.anio} marcado como ${anio.cerrado ? "CERRADO" : "ABIERTO"}.`, "info");
+      showToast(
+        `Año ${anio.anio} marcado como ${anio.cerrado ? "CERRADO" : "ABIERTO"}${okSupa ? " en Supabase" : ""}.`,
+        "info"
+      );
     }
 
     function guardarConfiguracionLocal() {
