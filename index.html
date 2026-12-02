@@ -988,8 +988,8 @@
     // =========================================================================
     // CONFIGURACIÓN SUPABASE (REEMPLAZAR CON TU URL Y ANON KEY SI ES NECESARIO)
     // =========================================================================
-    const SUPABASE_URL = window.SUPABASE_URL || "https://xpprfdklskqtcetcujik.supabase.co";
-    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_obiRy69VUT4xPlKLmMpKbA_DRa5Ffht";
+    const SUPABASE_URL = window.SUPABASE_URL || "https://TU-PROYECTO.supabase.co";
+    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "TU-ANON-KEY";
 
     let supabaseClient = null;
     if (
@@ -1335,6 +1335,47 @@
     // =========================================================================
     // AUTENTICACIÓN Y ROLES
     // =========================================================================
+
+    async function sincronizarPerfilDesdeSupabase(user) {
+      if (!supabaseClient || !user) return null;
+      try {
+        const emailLower = (user.email || "").toLowerCase();
+        const { data, error } = await supabaseClient
+          .from("perfiles_roles")
+          .select(`
+            activo,
+            nombre_completo,
+            correo_institucional,
+            roles (
+              codigo,
+              nombre,
+              activo
+            )
+          `)
+          .or(`user_id.eq.${user.id},correo_institucional.ilike.${emailLower}`)
+          .eq("activo", true);
+
+        if (error) {
+          console.warn("No se pudo consultar perfiles_roles en Supabase:", error.message);
+          return null;
+        }
+
+        if (Array.isArray(data) && data.length > 0) {
+          const vigente = data.find(r => r.roles && r.roles.activo !== false) || data[0];
+          const codigoRol = vigente?.roles?.codigo || "usuario_estandar";
+          const nombreReal = (vigente?.nombre_completo || "").trim() || emailLower;
+          return {
+            email: emailLower,
+            nombre: nombreReal,
+            rol: codigoRol
+          };
+        }
+      } catch (err) {
+        console.warn("Error consultando perfil en Supabase:", err);
+      }
+      return null;
+    }
+
     async function iniciarSesion(e) {
       e.preventDefault();
       const email = document.getElementById("login-email").value.trim().toLowerCase();
@@ -1357,10 +1398,22 @@
           alertBox.classList.remove("hidden");
           return;
         }
+        const perfilRemoto = await sincronizarPerfilDesdeSupabase(data.user);
+        const emailLower = data.user.email.toLowerCase();
+        const nombreResuelto = perfilRemoto?.nombre || perfilLocal?.nombre || emailLower;
+        const rolResuelto = perfilRemoto?.rol || perfilLocal?.rol || "usuario_estandar";
+
+        const idxLocal = state.usuarios.findIndex(u => u.correo.toLowerCase() === emailLower);
+        if (idxLocal !== -1) {
+          state.usuarios[idxLocal] = { ...state.usuarios[idxLocal], nombre: nombreResuelto, rol: rolResuelto };
+        } else {
+          state.usuarios.push({ correo: emailLower, nombre: nombreResuelto, rol: rolResuelto, bloqueado: false });
+        }
+
         state.sessionUser = {
-          email: data.user.email,
-          nombre: perfilLocal?.nombre || data.user.email,
-          rol: perfilLocal?.rol || "usuario_estandar"
+          email: emailLower,
+          nombre: nombreResuelto,
+          rol: rolResuelto
         };
       } else {
         // Modo de operación local / demostración cuando no hay credenciales Supabase configuradas
@@ -1876,7 +1929,7 @@
       if (ind && val !== "__LIBRE__") {
         const textoAcc = ind.acciones[Number(val)];
         document.getElementById("act-titulo").value = textoAcc;
-        const palabras = textoAcc.split(/\s+/).slice(0, 3).join("_").replace(/[^a-zA-Z0-9_]/g, "");
+        const palabras = textoAcc.split(/\s+/).slice(0, 3).join("_").replace(/[\u0300-\u036f]/g, "");
         if (!document.getElementById("act-desc-corta").value) {
           document.getElementById("act-desc-corta").value = palabras || "Evidencia";
         }
@@ -1894,7 +1947,7 @@
           document.getElementById("act-titulo").value = ev.texto;
         }
         if (ev) {
-          const desc = ev.texto.split(/\s+/).slice(0, 3).join("_").replace(/[^a-zA-Z0-9_]/g, "");
+          const desc = ev.texto.split(/\s+/).slice(0, 3).join("_").replace(/[\u0300-\u036f]/g, "");
           document.getElementById("act-desc-corta").value = desc || "Soporte";
         }
       }
@@ -1928,7 +1981,7 @@
     function limpiarSegmentoNombre(str) {
       return (str || "")
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-zA-Z0-9_-]+/g, "_")
         .replace(/^_+|_+$/g, "");
     }
@@ -2227,7 +2280,8 @@ Notas: ${act.notas || ""}`
           );
         }
       }
-      rootFolder.file(`${anio.anio}/INDICE_EVIDENCIAS_${anio.anio}.txt`, lineasIndice.join(""));
+
+      rootFolder.file(`${anio.anio}/INDICE_EVIDENCIAS_${anio.anio}.txt`, lineasIndice.join("\n"));
 
       const blob = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(blob);
@@ -2277,9 +2331,9 @@ Notas: ${act.notas || ""}`
 
       const csvContent = [encabezados, ...filas]
         .map(row => row.map(cell => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
-        .join("");
+        .join("\n");
 
-      const blob = new Blob(["﻿" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["" + csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -2485,10 +2539,13 @@ Notas: ${act.notas || ""}`
           const email = data.session.user.email.toLowerCase();
           const perfil = state.usuarios.find(u => u.correo.toLowerCase() === email);
           if (!perfil?.bloqueado) {
+            const perfilRemoto = await sincronizarPerfilDesdeSupabase(data.session.user);
+            const nombreResuelto = perfilRemoto?.nombre || perfil?.nombre || email;
+            const rolResuelto = perfilRemoto?.rol || perfil?.rol || "usuario_estandar";
             state.sessionUser = {
               email,
-              nombre: perfil?.nombre || email,
-              rol: perfil?.rol || "usuario_estandar"
+              nombre: nombreResuelto,
+              rol: rolResuelto
             };
             activarVistaApp();
             return;
