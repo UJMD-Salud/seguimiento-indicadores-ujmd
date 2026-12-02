@@ -453,11 +453,6 @@
         <div class="context-pill"><strong>Intervención:</strong> <span id="ctx-intervencion">—</span></div>
         <div class="context-pill"><strong>Instrumento base:</strong> <span id="ctx-instrumento">—</span></div>
       </div>
-      <div>
-        <button class="btn-accent btn-sm" id="btn-export-zip-top" onclick="exportarEstructuraZip()" title="Descargar estructura de carpetas y archivos PDF del año y carrera seleccionados">
-          Exportar estructura (.ZIP)
-        </button>
-      </div>
     </div>
 
     <!-- PESTAÑAS DE NAVEGACIÓN -->
@@ -780,6 +775,52 @@
             </select>
             <div class="hint">Controla si los usuarios estándar pueden eliminar registros en fase de ajuste.</div>
           </div>
+        </div>
+      </div>
+
+      <!-- Gestión de Intervenciones por Año de Gestión -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Creación de Intervenciones por Año de Gestión</h3>
+          <span class="hint">Opciones permitidas: <strong>Carrera nueva</strong> o <strong>Actualización y rediseño de carrera</strong></span>
+        </div>
+        <p class="hint">
+          Registre una intervención curricular asociada a un año de gestión específico. El selector mostrará únicamente las dos opciones normativas definidas.
+        </p>
+
+        <form id="form-nueva-intervencion" onsubmit="crearIntervencionAnio(event)" class="grid-3 mt-2" style="align-items:end;">
+          <div class="field">
+            <label for="interv-anio-sel">Año de gestión asociado</label>
+            <select id="interv-anio-sel" required></select>
+          </div>
+          <div class="field">
+            <label for="interv-carrera-nombre">Nombre de la carrera</label>
+            <input id="interv-carrera-nombre" type="text" required placeholder="Ej. Licenciatura en Mercadeo" />
+          </div>
+          <div class="field">
+            <label for="interv-tipo-opcion">Tipo de intervención</label>
+            <select id="interv-tipo-opcion" required>
+              <option value="Carrera nueva">Carrera nueva</option>
+              <option value="Actualización y rediseño de carrera">Actualización y rediseño de carrera</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1; margin-bottom:0;">
+            <button type="submit" class="btn-accent btn-sm">Registrar intervención para el año</button>
+          </div>
+        </form>
+
+        <div class="table-wrap mt-3">
+          <table>
+            <thead>
+              <tr>
+                <th>Año</th>
+                <th>Nombre de la carrera</th>
+                <th>Tipo de intervención</th>
+                <th>Estado del año</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-intervenciones-admin"></tbody>
+          </table>
         </div>
       </div>
 
@@ -1189,7 +1230,7 @@
           id: "plan-adm-nueva",
           codigo: "LAE-2026",
           nombre: "Licenciatura en Administración de Empresas",
-          intervencion: "nueva", // 'nueva' | 'actualizada' | 'redisenada'
+          intervencion: "nueva",
           facultad: "Facultad de Ciencias y Artes"
         },
         {
@@ -1255,7 +1296,6 @@
           actualizadoEn: "2026-02-10"
         }
       ],
-      // Archivos binarios en memoria durante la sesión para incluir en el .ZIP
       pdfBinaries: {},
       usuarios: [
         {
@@ -1300,7 +1340,7 @@
         return {
           ...structuredClone(ESTADO_INICIAL),
           ...parsed,
-          pdfBinaries: {} // Los ArrayBuffer no se serializan en localStorage
+          pdfBinaries: {}
         };
       } catch {
         return structuredClone(ESTADO_INICIAL);
@@ -1335,7 +1375,6 @@
     // =========================================================================
     // AUTENTICACIÓN Y ROLES
     // =========================================================================
-
     async function sincronizarPerfilDesdeSupabase(user) {
       if (!supabaseClient || !user) return null;
       try {
@@ -1383,7 +1422,6 @@
       const alertBox = document.getElementById("login-alert");
       alertBox.classList.add("hidden");
 
-      // Verificar si el usuario está bloqueado en el registro del sistema
       const perfilLocal = state.usuarios.find(u => u.correo.toLowerCase() === email);
       if (perfilLocal && perfilLocal.bloqueado) {
         alertBox.textContent = "Este usuario se encuentra bloqueado en el sistema. Consulte con el Administrador de la Información.";
@@ -1416,7 +1454,6 @@
           rol: rolResuelto
         };
       } else {
-        // Modo de operación local / demostración cuando no hay credenciales Supabase configuradas
         if (!password) {
           alertBox.textContent = "Ingrese su contraseña.";
           alertBox.classList.remove("hidden");
@@ -1446,9 +1483,8 @@
       document.getElementById("btn-logout").classList.add("hidden");
     }
 
-
     // =========================================================================
-    // SINCRONIZACIÓN REAL CON SUPABASE (PRESERVANDO UI Y FLUJO ORIGINAL)
+    // SINCRONIZACIÓN REAL CON SUPABASE
     // =========================================================================
     let remotosPlanMap = {};
     let remotosAnioMap = {};
@@ -1759,6 +1795,16 @@
       return state.sessionUser.rol === "admin_informacion" || state.sessionUser.rol === "disenador_sistema";
     }
 
+    function puedeExportarZip() {
+      return esRolAdmin();
+    }
+
+    function etiquetaTipoIntervencionCorta(intervencion) {
+      const s = String(intervencion || "").toLowerCase();
+      if (s === "carrera nueva" || s === "nueva") return "Carrera nueva";
+      return "Actualización y rediseño de carrera";
+    }
+
     // =========================================================================
     // REGLAS DE NEGOCIO: INTERVENCIÓN CURRICULAR, AÑO Y CATEGORÍAS
     // =========================================================================
@@ -1824,6 +1870,11 @@
       if (tabId === "tab-admin") renderAdmin();
     }
 
+    function getPlanesDelAnio(anioId) {
+      const asociados = state.planes.filter(p => !p.anioId || p.anioId === anioId);
+      return asociados.length ? asociados : state.planes;
+    }
+
     function poblarSelectoresBase() {
       const selAnio = document.getElementById("sel-anio");
       selAnio.innerHTML = state.anios
@@ -1833,9 +1884,14 @@
         .join("");
       selAnio.value = state.selectedAnioId;
 
+      const planesDisponibles = getPlanesDelAnio(state.selectedAnioId);
+      if (!planesDisponibles.some(p => p.id === state.selectedPlanId) && planesDisponibles.length) {
+        state.selectedPlanId = planesDisponibles[0].id;
+      }
+
       const selPlan = document.getElementById("sel-plan");
-      selPlan.innerHTML = state.planes
-        .map(p => `<option value="${p.id}">${p.nombre} [${p.intervencion.toUpperCase()}]</option>`)
+      selPlan.innerHTML = planesDisponibles
+        .map(p => `<option value="${p.id}">${p.nombre} [${etiquetaTipoIntervencionCorta(p.intervencion)}]</option>`)
         .join("");
       selPlan.value = state.selectedPlanId;
     }
@@ -1859,7 +1915,6 @@
 
       const instrumento = getInstrumentoReferencia(plan.intervencion);
 
-      // Barra de contexto
       document.getElementById("ctx-anio").textContent = `${anio.anio} (${anio.etiqueta})`;
       const badgeAnio = document.getElementById("ctx-estado-anio");
       badgeAnio.textContent = anio.cerrado ? "[CERRADO]" : "[ABIERTO]";
@@ -1875,7 +1930,6 @@
 
       document.getElementById("plan-info").textContent = `${plan.facultad} · Código: ${plan.codigo}`;
 
-      // Banner normativo
       const banner = document.getElementById("norma-banner");
       banner.innerHTML = `
         <strong>Regla de intervención aplicada:</strong> Para <strong>${plan.nombre}</strong> (${plan.intervencion === "nueva" ? "Carrera Nueva" : "Actualización / Rediseño"}),
@@ -2078,7 +2132,7 @@
       const ventana = state.config.ventanaEliminacion;
       if (ventana === "cerrada_fija") return false;
       if (ventana === "restringida_solo_admin") return esRolAdmin();
-      return true; // 'abierta_anio_activo'
+      return true;
     }
 
     function renderBotonesFila(act) {
@@ -2118,14 +2172,12 @@
       document.getElementById("pdf-error-msg").classList.add("hidden");
       document.getElementById("act-pdf-file").value = "";
 
-      // Poblar indicadores aplicables
       const selInd = document.getElementById("act-indicador");
       const aplicables = getIndicadoresAplicables();
       selInd.innerHTML = aplicables
         .map(i => `<option value="${i.numero}">${i.titulo} (${i.codigoCat}) — ${i.enunciado.slice(0, 55)}...</option>`)
         .join("");
 
-      // Poblar responsables desde usuarios registrados
       const selResp = document.getElementById("act-responsable");
       selResp.innerHTML = `<option value="">-- Elegir miembro del equipo o escribir abajo --</option>` +
         state.usuarios
@@ -2204,7 +2256,7 @@
       if (ind && val !== "__LIBRE__") {
         const textoAcc = ind.acciones[Number(val)];
         document.getElementById("act-titulo").value = textoAcc;
-        const palabras = textoAcc.split(/\s+/).slice(0, 3).join("_").replace(/[\u0300-\u036f]/g, "");
+        const palabras = textoAcc.split(/\s+/).slice(0, 3).join("_").replace(/[̀-ͯ]/g, "");
         if (!document.getElementById("act-desc-corta").value) {
           document.getElementById("act-desc-corta").value = palabras || "Evidencia";
         }
@@ -2222,7 +2274,7 @@
           document.getElementById("act-titulo").value = ev.texto;
         }
         if (ev) {
-          const desc = ev.texto.split(/\s+/).slice(0, 3).join("_").replace(/[\u0300-\u036f]/g, "");
+          const desc = ev.texto.split(/\s+/).slice(0, 3).join("_").replace(/[̀-ͯ]/g, "");
           document.getElementById("act-desc-corta").value = desc || "Soporte";
         }
       }
@@ -2256,7 +2308,7 @@
     function limpiarSegmentoNombre(str) {
       return (str || "")
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[̀-ͯ]/g, "")
         .replace(/[^a-zA-Z0-9_-]+/g, "_")
         .replace(/^_+|_+$/g, "");
     }
@@ -2266,7 +2318,6 @@
       const sinExt = nombreArchivo.replace(/\.pdf$/i, "");
       const partes = sinExt.split("_");
       if (partes.length >= 3) {
-        // Quita prefijo código y último segmento año si coincide
         partes.shift();
         const anio = getAnioSeleccionado()?.anio;
         if (anio && partes[partes.length - 1] === String(anio)) {
@@ -2324,7 +2375,6 @@
       showToast(`PDF validado: ${file.name}. Revise y confirme el nombre sugerido.`, "ok");
     }
 
-    // Configurar drag & drop
     (function initDropzone() {
       const dz = document.getElementById("pdf-dropzone");
       if (!dz) return;
@@ -2473,6 +2523,13 @@
       document.getElementById("preview-ruta-raiz").textContent =
         `${anio?.anio || 2026} / ${plan?.nombre || "Carrera"} / Categoría / Indicador`;
 
+      const permitidoZip = puedeExportarZip();
+      const btnZip = document.getElementById("btn-export-zip");
+      if (btnZip) {
+        btnZip.classList.toggle("hidden", !permitidoZip);
+        btnZip.disabled = !permitidoZip;
+      }
+
       const conPdf = acts.filter(a => Boolean(a.nombreArchivoPdf));
       const listos = acts.filter(a => a.estado === "listo");
 
@@ -2505,6 +2562,10 @@
     }
 
     async function exportarEstructuraZip() {
+      if (!puedeExportarZip()) {
+        showToast("La exportación .ZIP solo está habilitada para Diseñador / Mantenedor y Administrador de la Información.", "err");
+        return;
+      }
       if (typeof JSZip === "undefined") {
         showToast("No se pudo cargar la librería JSZip para generar el paquete.", "err");
         return;
@@ -2533,7 +2594,6 @@
         ""
       ];
 
-      // Crear estructura jerárquica completa de indicadores aplicables
       getIndicadoresAplicables().forEach(ind => {
         const rutaInd = `${anio.anio}/${limpiarSegmentoNombre(plan.nombre)}/${limpiarSegmentoNombre(ind.categoria)}/Indicador_${ind.numero}`;
         rootFolder.folder(rutaInd);
@@ -2554,7 +2614,6 @@
           rootFolder.file(rutaCompleta, bin.buffer);
           binariosIncluidos++;
         } else {
-          // Incluye marcador de referencia si el registro se cargó sin binario en esta sesión
           rootFolder.file(`${rutaCompleta}.referencia.txt`,
             `Evidencia registrada: ${nombreArchivo}
 Actividad: ${act.titulo}
@@ -2565,7 +2624,8 @@ Notas: ${act.notas || ""}`
         }
       }
 
-      rootFolder.file(`${anio.anio}/INDICE_EVIDENCIAS_${anio.anio}.txt`, lineasIndice.join("\n"));
+      rootFolder.file(`${anio.anio}/INDICE_EVIDENCIAS_${anio.anio}.txt`, lineasIndice.join("
+"));
 
       const blob = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(blob);
@@ -2615,9 +2675,10 @@ Notas: ${act.notas || ""}`
 
       const csvContent = [encabezados, ...filas]
         .map(row => row.map(cell => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
-        .join("\n");
+        .join("
+");
 
-      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["﻿" + csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -2630,14 +2691,15 @@ Notas: ${act.notas || ""}`
     }
 
     // =========================================================================
-    // ADMINISTRACIÓN: AÑOS, USUARIOS (BLOQUEO) Y ESCALAMIENTO A SUPABASE
+    // ADMINISTRACIÓN: AÑOS, INTERVENCIONES, USUARIOS Y ESCALAMIENTO
     // =========================================================================
     function renderAdmin() {
       if (!esRolAdmin()) return;
 
       document.getElementById("cfg-ventana-eliminacion").value = state.config.ventanaEliminacion || "abierta_anio_activo";
 
-      // Tabla de años
+      renderIntervencionesAdmin();
+
       const tbodyAnios = document.getElementById("tbody-anios-admin");
       tbodyAnios.innerHTML = state.anios
         .slice()
@@ -2657,7 +2719,6 @@ Notas: ${act.notas || ""}`
           </tr>
         `).join("");
 
-      // Tabla de usuarios
       const tbodyUsr = document.getElementById("tbody-usuarios-admin");
       tbodyUsr.innerHTML = state.usuarios.map((u, idx) => `
         <tr>
@@ -2683,7 +2744,6 @@ Notas: ${act.notas || ""}`
         </tr>
       `).join("");
 
-      // Tabla de escalamientos
       const tbodyEsc = document.getElementById("tbody-escalamientos");
       if (!state.escalamientos.length) {
         tbodyEsc.innerHTML = `<tr><td colspan="5" class="text-muted">No hay solicitudes registradas para mantenimiento en Supabase.</td></tr>`;
@@ -2698,6 +2758,121 @@ Notas: ${act.notas || ""}`
           </tr>
         `).join("");
       }
+    }
+
+    async function insertarIntervencionSupa(anioObj, nombreCarrera, tipoIntervencion) {
+      if (!supabaseClient) return null;
+      const esNueva = String(tipoIntervencion).toLowerCase().includes("nueva");
+      const payloads = [
+        {
+          nombre_carrera: nombreCarrera,
+          tipo_intervencion: tipoIntervencion,
+          anio_gestion: Number(anioObj?.anio),
+          anio: Number(anioObj?.anio)
+        },
+        {
+          nombre_carrera: nombreCarrera,
+          tipo_intervencion: esNueva ? "nueva" : "actualizada"
+        }
+      ];
+      for (const payload of payloads) {
+        const { data, error } = await supabaseClient
+          .from("planes_estudio")
+          .insert(payload)
+          .select()
+          .maybeSingle();
+        if (!error && data) {
+          return {
+            id: String(data.id),
+            anioId: anioObj?.id || state.selectedAnioId,
+            codigo: data.codigo_plan || `INT-${anioObj?.anio || new Date().getFullYear()}`,
+            nombre: data.nombre_carrera || nombreCarrera,
+            intervencion: esNueva ? "nueva" : "actualizada",
+            tipoEtiqueta: tipoIntervencion,
+            facultad: data.unidad_academica || "Unidad Académica"
+          };
+        }
+      }
+      return null;
+    }
+
+    async function crearIntervencionAnio(e) {
+      e.preventDefault();
+      if (!esRolAdmin()) return;
+
+      const anioId = document.getElementById("interv-anio-sel").value;
+      const nombreCarrera = document.getElementById("interv-carrera-nombre").value.trim();
+      const tipoOpcion = document.getElementById("interv-tipo-opcion").value;
+
+      if (!anioId || !nombreCarrera) return;
+      if (tipoOpcion !== "Carrera nueva" && tipoOpcion !== "Actualización y rediseño de carrera") {
+        showToast("Seleccione una opción válida: Carrera nueva o Actualización y rediseño de carrera.", "err");
+        return;
+      }
+
+      const anioObj = state.anios.find(a => a.id === anioId);
+      const esNueva = tipoOpcion === "Carrera nueva";
+      const remoto = await insertarIntervencionSupa(anioObj, nombreCarrera, tipoOpcion);
+
+      const nuevoPlan = remoto || {
+        id: `plan-${Date.now()}`,
+        anioId,
+        codigo: `INT-${anioObj?.anio || 2026}-${state.planes.length + 1}`,
+        nombre: nombreCarrera,
+        intervencion: esNueva ? "nueva" : "actualizada",
+        tipoEtiqueta: tipoOpcion,
+        facultad: "Unidad Académica"
+      };
+      nuevoPlan.anioId = anioId;
+      nuevoPlan.tipoEtiqueta = tipoOpcion;
+
+      state.planes.push(nuevoPlan);
+      state.selectedAnioId = anioId;
+      state.selectedPlanId = nuevoPlan.id;
+
+      guardarEstadoLocal();
+      document.getElementById("form-nueva-intervencion").reset();
+      poblarSelectoresBase();
+      renderTodo();
+      renderAdmin();
+      showToast(`Intervención "${nombreCarrera}" (${tipoOpcion}) registrada para ${anioObj?.anio || "el año"}.`, "ok");
+    }
+
+    function renderIntervencionesAdmin() {
+      const selAnioInterv = document.getElementById("interv-anio-sel");
+      if (selAnioInterv) {
+        const prevVal = selAnioInterv.value || state.selectedAnioId;
+        selAnioInterv.innerHTML = state.anios
+          .slice()
+          .sort((a, b) => b.anio - a.anio)
+          .map(a => `<option value="${a.id}">${a.anio} — ${a.etiqueta} ${a.cerrado ? "(CERRADO)" : "(Abierto)"}</option>`)
+          .join("");
+        if (prevVal && state.anios.some(a => a.id === prevVal)) {
+          selAnioInterv.value = prevVal;
+        }
+      }
+
+      const tbody = document.getElementById("tbody-intervenciones-admin");
+      if (!tbody) return;
+
+      const filas = state.planes.map(p => {
+        const anioObj = state.anios.find(a => a.id === p.anioId) || getAnioSeleccionado();
+        const tipoTexto = p.tipoEtiqueta || etiquetaTipoIntervencionCorta(p.intervencion);
+        return `
+          <tr>
+            <td><strong>${anioObj?.anio || "—"}</strong></td>
+            <td><strong>${p.nombre}</strong></td>
+            <td><span class="cat-pill">${tipoTexto}</span></td>
+            <td>${anioObj?.cerrado
+              ? '<span class="status st-pendiente" style="background:var(--danger-soft); color:var(--danger);">Cerrado</span>'
+              : '<span class="status st-listo">Abierto</span>'}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = filas.length
+        ? filas.join("")
+        : `<tr><td colspan="4" class="text-muted">No hay intervenciones registradas.</td></tr>`;
     }
 
     async function crearAnioGestion(e) {
@@ -2809,7 +2984,6 @@ Notas: ${act.notas || ""}`
       const tipo = document.getElementById("esc-tipo").value;
       const motivo = document.getElementById("esc-motivo").value.trim();
 
-      // Bloquear automáticamente si se solicita baja de cuenta
       const u = state.usuarios.find(item => item.correo.toLowerCase() === correo.toLowerCase());
       if (u && tipo === "eliminar_cuenta_auth") {
         u.bloqueado = true;
