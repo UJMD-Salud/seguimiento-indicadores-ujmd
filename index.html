@@ -1395,27 +1395,43 @@
     }
 
     async function insertarCicloEnSupabase(anioNum, etiqueta, idSugerido) {
-      if (!supabaseClient) return null;
-      const payloads = [
-        { anio: anioNum, etiqueta: etiqueta, cerrado: false, activo: true },
-        { anio: anioNum, nombre: etiqueta, cerrado: false },
-        { anio: anioNum, etiqueta: etiqueta, cerrado: false },
-        { anio: anioNum, nombre: etiqueta }
-      ];
+  if (!supabaseClient) {
+    showToast("Supabase no está inicializado en el cliente.", "err");
+    return null;
+  }
 
-      for (const payload of payloads) {
-        const { data, error } = await supabaseClient
-          .from("ciclos_seguimiento")
-          .insert(payload)
-          .select()
-          .maybeSingle();
+  const payloads = [
+    { anio: anioNum, etiqueta: etiqueta, cerrado: false, activo: true },
+    { anio: anioNum, etiqueta: etiqueta, cerrado: false },
+    { anio: anioNum, nombre: etiqueta, cerrado: false },
+    { anio: anioNum, etiqueta: etiqueta }
+  ];
 
-        if (!error && data) {
-          return normalizarFilaCiclo(data) || { id: idSugerido, anio: anioNum, etiqueta, cerrado: false };
-        }
-      }
-      return null;
+  let ultimoError = null;
+
+  for (const payload of payloads) {
+    const { data, error } = await supabaseClient
+      .from("ciclos_seguimiento")
+      .insert(payload)
+      .select()
+      .maybeSingle();
+
+    if (!error && data) {
+      return normalizarFilaCiclo(data) || { id: idSugerido, anio: anioNum, etiqueta, cerrado: false };
     }
+
+    if (error) {
+      ultimoError = error;
+      console.warn("Intento de insert en ciclos_seguimiento falló:", payload, error.message);
+    }
+  }
+
+  if (ultimoError) {
+    showToast(`Supabase rechazó el ciclo: ${ultimoError.message}`, "err");
+  }
+
+  return null;
+}
 
     async function actualizarEstadoCicloEnSupabase(anioObj) {
       if (!supabaseClient || !anioObj) return false;
