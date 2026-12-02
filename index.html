@@ -586,6 +586,29 @@
         </div>
       </div>
 
+      <!-- Matriz de Seguimiento Directo por Acción Recomendada de la Guía -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Matriz de Seguimiento Directo por Acción Recomendada (Guía)</h3>
+          <span class="hint">Cruza cada acción recomendada con actividades registradas, responsables y estado</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:60px;">#</th>
+                <th>Acción recomendada de la guía</th>
+                <th>Actividades vinculadas</th>
+                <th>Responsable(s)</th>
+                <th>Estado de avance</th>
+                <th>Asignar acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-matriz-acciones-guia"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Lista de Acciones / Actividades Asignadas al Indicador Seleccionado -->
       <div class="card">
         <div class="card-header">
@@ -1050,16 +1073,17 @@
         numero: 1,
         codigoCat: "CD",
         categoria: "Categoría 1: Docencia",
-        titulo: "Indicador 1",
-        enunciado: "Mecanismos sistemáticos para que el profesorado conozca los detalles del contenido del Plan de Estudio.",
-        proposito: "Comprobar que la Unidad Académica informa y analiza con el personal docente los detalles del Plan de Estudio y su relación con el perfil de egreso.",
+        titulo: "Indicador de seguimiento 1",
+        enunciado: "Existe evidencia de un mecanismo (reunión, foro, seminario, etc.) por medio del cual se analiza e informa de los detalles del contenido del Plan de Estudio con el personal docente.",
+        proposito: "Comprobar que la Unidad Académica cuenta con un mecanismo para informar y analizar con el personal docente los detalles del Plan de Estudio, así como su relación con la formación profesional y el perfil de egreso.",
         aplicaNueva: true,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Revisar y explicar los aspectos principales del Plan de Estudio en reuniones de planificación al inicio del ciclo.",
-          "Realizar jornadas de inducción, talleres, foros u otros espacios de socialización del Plan de Estudio.",
-          "Proporcionar al personal docente el programa de las asignaturas que imparte (impreso o digital)."
+          "Revisar y explicar los aspectos principales del Plan de Estudio en las reuniones de planificación al inicio del ciclo.",
+          "Realizar jornadas de inducción, talleres, foros u otros espacios de socialización.",
+          "Proporcionar al personal docente el programa de las asignaturas que imparte, en formato impreso o digital, como parte de la información necesaria para la implementación del Plan de Estudio.",
+          "Aplicar este mecanismo cuando se implemente un nuevo Plan de Estudio o se incorpore nuevo personal docente."
         ],
         evidencias: [
           { codigo: "CD-I1-01", texto: "Acta de reunión o jornada de socialización del Plan de Estudio con firma/asistencia" },
@@ -1070,15 +1094,15 @@
         numero: 2,
         codigoCat: "CD",
         categoria: "Categoría 1: Docencia",
-        titulo: "Indicador 2",
-        enunciado: "Procedimiento para presentar al profesorado las problemáticas sociales y económicas que la carrera busca resolver.",
-        proposito: "Evidenciar que existen espacios o procedimientos donde se presentan las problemáticas sociales y económicas vinculadas a la carrera.",
+        titulo: "Indicador de seguimiento 2",
+        enunciado: "Existe evidencia que demuestre la existencia de un procedimiento en el que las IES presentan al profesorado las problemáticas sociales y económicas que las carreras se han propuesto resolver.",
+        proposito: "Evidenciar que existe un mecanismo mediante el cual se presentan al personal docente las problemáticas sociales y económicas que la carrera busca atender.",
         aplicaNueva: true,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Presentar al profesorado las problemáticas sociales y económicas identificadas en el análisis de contexto o valoración curricular.",
-          "Mantener el procedimiento como práctica periódica al inicio de ciclo o al incorporar nuevo personal docente."
+          "Presentar al personal docente las principales problemáticas sociales y económicas identificadas en el informe de análisis de contexto o de valoración curricular que sustentó el rediseño o actualización de la carrera, en reuniones de inicio de ciclo académico u otros espacios dirigidos al personal docente.",
+          "Mantener este mecanismo como parte de las prácticas de la Unidad Académica, especialmente al implementar un nuevo Plan de Estudio o incorporar nuevo personal docente."
         ],
         evidencias: [
           { codigo: "CD-I2-01", texto: "Agenda, presentación o memoria de sesión sobre problemáticas socioeconómicas de la carrera" }
@@ -1088,15 +1112,16 @@
         numero: 3,
         codigoCat: "CD",
         categoria: "Categoría 1: Docencia",
-        titulo: "Indicador 3",
-        enunciado: "Mecanismos sistemáticos que permiten el contacto del estudiantado con el entorno durante el desarrollo de la carrera.",
-        proposito: "Verificar que el profesorado promueve experiencias de aprendizaje que vinculan al estudiantado con el entorno laboral o profesional.",
+        titulo: "Indicador de seguimiento 3",
+        enunciado: "Hay disponibilidad de información que permita establecer que el profesorado pone en contacto al estudiantado con el entorno de la profesión en la que se forma.",
+        proposito: "Evidenciar que existen mecanismos sistemáticos mediante los cuales el profesorado propicia el contacto del estudiantado con el entorno profesional durante el desarrollo de la carrera.",
         aplicaNueva: true,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Planificar visitas de campo, prácticas, casos reales o proyectos vinculados al entorno profesional.",
-          "Registrar el desarrollo de actividades prácticas y su vinculación con las asignaturas."
+          "Identificar las asignaturas del Plan de Estudio que incorporan actividades de vinculación con el entorno profesional y el ciclo académico en que se desarrollan.",
+          "Desarrollar, según la naturaleza de la carrera, visitas técnicas, conferencias con profesionales, proyectos integradores con entidades externas, prácticas clínicas, laboratorios, pasantías u otras actividades relacionadas con el ejercicio de la profesión.",
+          "Mantener información organizada que permita identificar las actividades realizadas, las asignaturas en las que se desarrollan y la participación del estudiantado."
         ],
         evidencias: [
           { codigo: "CD-I3-01", texto: "Informe o registro de actividades de contacto del estudiantado con el entorno" }
@@ -1105,10 +1130,10 @@
       {
         numero: 4,
         codigoCat: "VE",
-        categoria: "Categoría 2: Vinculación con el Entorno",
-        titulo: "Indicador 4",
-        enunciado: "Procesos de vinculación institucionalizados y sostenidos con actores sociales y económicos de los ámbitos de la carrera.",
-        proposito: "Demostrar procesos periódicos de proyección social, investigación o alianzas con actores externos relevantes.",
+        categoria: "Categoría 2: Vinculación con el entorno",
+        titulo: "Indicador de seguimiento 4",
+        enunciado: "Hay evidencia que demuestre que las IES desarrollan con cierta periodicidad procesos de vinculación con actores sociales y económicos en los ámbitos de la carrera.",
+        proposito: "Evidenciar que la Unidad Académica desarrolla procesos de vinculación de manera periódica con actores sociales y económicos relacionados con los ámbitos de la carrera.",
         aplicaNueva: true,
         aplicaActualizada: true,
         aplicaRedisenada: true,
@@ -1117,16 +1142,17 @@
           "Documentar los resultados y actividades periódicas de vinculación con el entorno."
         ],
         evidencias: [
-          { codigo: "VE-I4-01", texto: "Registro de convenios, alianzas o actividades de vinculación con actores externos" }
+          { codigo: "VE-I4-01", texto: "Matriz de procesos de vinculación con actores sociales y económicos en los ámbitos de la carrera" },
+          { codigo: "VE-I4-02", texto: "Evidencias de soporte (fotografías o capturas de pantalla de reuniones virtuales en PDF)" }
         ]
       },
       {
         numero: 5,
         codigoCat: "SG",
-        categoria: "Categoría 3: Seguimiento a Graduados",
-        titulo: "Indicador 5",
-        enunciado: "Mecanismos institucionales para el seguimiento a graduados y su integración económica y productiva.",
-        proposito: "Evidenciar mecanismos de seguimiento a graduados (aplica a carreras actualizadas o rediseñadas).",
+        categoria: "Categoría 3: Seguimiento a graduados",
+        titulo: "Indicador de seguimiento 5",
+        enunciado: "Existen evidencias de mecanismos que las IES implementan para dar seguimiento a sus graduados y su integración económica y productiva.",
+        proposito: "Evidenciar que la Unidad Académica dispone de mecanismos para dar seguimiento a la trayectoria académica y laboral de sus graduados y su inserción.",
         aplicaNueva: false,
         aplicaActualizada: true,
         aplicaRedisenada: true,
@@ -1135,22 +1161,25 @@
           "Consolidar datos de inserción y trayectoria de graduados de la carrera."
         ],
         evidencias: [
-          { codigo: "SG-I5-01", texto: "Reporte o instrumento de seguimiento a graduados e inserción laboral" }
+          { codigo: "SG-I5-01", texto: "Instrumento para recopilar información actualizada sobre graduados" },
+          { codigo: "SG-I5-02", texto: "Registro de actualización de graduados" },
+          { codigo: "SG-I5-03", texto: "Matriz de seguimiento a graduados" }
         ]
       },
       {
         numero: 6,
         codigoCat: "SG",
-        categoria: "Categoría 3: Seguimiento a Graduados",
-        titulo: "Indicador 6",
-        enunciado: "Mecanismos para conocer los niveles de satisfacción de los graduados con los aprendizajes recibidos.",
-        proposito: "Demostrar mecanismos para medir la satisfacción de graduados (aplica a carreras actualizadas o rediseñadas).",
+        categoria: "Categoría 3: Seguimiento a graduados",
+        titulo: "Indicador de seguimiento 6",
+        enunciado: "Existen evidencias de mecanismos que las IES implementan para conocer el grado de satisfacción de sus graduados.",
+        proposito: "Evidenciar que la Unidad Académica dispone de mecanismos para conocer el nivel de satisfacción de sus graduados con respecto a la formación recibida.",
         aplicaNueva: false,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Aplicar encuestas, entrevistas o grupos focales de satisfacción a graduados.",
-          "Sistematizar fortalezas y oportunidades de mejora identificadas por los graduados."
+          "Aplicar encuestas de satisfacción a los graduados.",
+          "Realizar entrevistas, grupos focales u otros mecanismos de consulta.",
+          "Sistematizar y analizar los resultados obtenidos para identificar el nivel de satisfacción de los graduados con la formación recibida, así como sus principales fortalezas y aspectos por mejorar."
         ],
         evidencias: [
           { codigo: "SG-I6-01", texto: "Informe de resultados de satisfacción de graduados con la formación recibida" }
@@ -1159,28 +1188,30 @@
       {
         numero: 7,
         codigoCat: "SG",
-        categoria: "Categoría 3: Seguimiento a Graduados",
-        titulo: "Indicador 7",
-        enunciado: "Mecanismos para que estudiantes y graduados retroalimenten los procesos de actualización de la carrera.",
-        proposito: "Evidenciar cómo las opiniones de estudiantes y graduados nutren la mejora y actualización curricular.",
+        categoria: "Categoría 3: Seguimiento a graduados",
+        titulo: "Indicador de seguimiento 7",
+        enunciado: "Las IES disponen de procesos para retroalimentar la actualización de la carrera con la opinión de sus estudiantes activos y graduados.",
+        proposito: "Evidenciar que la Unidad Académica consulta la opinión de estudiantes activos y graduados e incorpora sus aportes en los procesos de actualización y mejora de la carrera.",
         aplicaNueva: false,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Consultar a estudiantes activos y graduados sobre aspectos formativos de la carrera.",
-          "Documentar decisiones o ajustes curriculares derivados de la retroalimentación."
+          "Consultar a estudiantes activos y graduados sobre aspectos relacionados con la formación y la carrera.",
+          "Sistematizar y analizar las opiniones y propuestas recibidas.",
+          "Incorporar los resultados de estas consultas como insumo en los procesos de actualización o mejora de la carrera.",
+          "Documentar las decisiones o cambios realizados a partir de la retroalimentación recibida."
         ],
         evidencias: [
-          { codigo: "SG-I7-01", texto: "Sistematización de retroalimentación de estudiantes y graduados para mejora curricular" }
+          { codigo: "SG-I7-01", texto: "Matriz de retroalimentación de estudiantes activos y graduados" }
         ]
       },
       {
         numero: 8,
         codigoCat: "PI",
-        categoria: "Categoría 4: Seguimiento al Plan / Programación",
-        titulo: "Indicador 8",
-        enunciado: "Designación formal de persona o unidad responsable del seguimiento al Plan de Implementación o Programación de actividades.",
-        proposito: "Verificar que existe designación formal para dar seguimiento al Plan de Implementación (carrera nueva) o Programación de actividades (actualizada/rediseñada).",
+        categoria: "Categoría 4: Seguimiento al plan de implementación",
+        titulo: "Indicador de seguimiento 8",
+        enunciado: "Existe una persona o unidad dentro de la IES que ha sido delegada para el seguimiento y aseguramiento de la ejecución del plan de implementación del plan de estudio de una carrera.",
+        proposito: "Evidenciar que la Unidad Académica ha designado formalmente a una persona o unidad responsable del seguimiento y aseguramiento de la ejecución del Plan de Implementación o de la programación de actividades del Plan de Estudio, según corresponda al tipo de intervención curricular.",
         aplicaNueva: true,
         aplicaActualizada: true,
         aplicaRedisenada: true,
@@ -1195,20 +1226,22 @@
       {
         numero: 9,
         codigoCat: "PI",
-        categoria: "Categoría 4: Seguimiento al Plan / Programación",
-        titulo: "Indicador 9",
-        enunciado: "Ejecución en tiempo y forma de las actividades programadas en el Plan de Implementación o Programación de actividades.",
-        proposito: "Evidenciar el cumplimiento cronológico y disponibilidad de recursos (bibliografía, licencias, equipamiento, laboratorios).",
+        categoria: "Categoría 4: Seguimiento al plan de implementación",
+        titulo: "Indicador de seguimiento 9",
+        enunciado: "Las actividades programadas en el Plan de Implementación han sido ejecutadas en el tiempo y forma definidos.",
+        proposito: "Evidenciar el cumplimiento de las actividades previstas en el Plan de Implementación (carrera nueva) o programación de actividades (carrera actualizada o rediseñada), de acuerdo con los plazos y condiciones establecidos.",
         aplicaNueva: true,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Revisar actividades, responsables y plazos en el Plan de Implementación o Programación de actividades.",
-          "Dar seguimiento al cronograma y verificar disponibilidad de bibliografía, licencias, equipamiento o laboratorios."
+          "Revisar las actividades, responsables y plazos establecidos en el Plan de Implementación o programación de actividades.",
+          "Dar seguimiento al cumplimiento de las actividades conforme al cronograma establecido.",
+          "Recopilar las evidencias que permitan demostrar la ejecución de las actividades programadas.",
+          "Verificar la disponibilidad de los recursos previstos, incluyendo bibliografía, licencias, equipamiento, laboratorios y otros recursos educacionales."
         ],
         evidencias: [
-          { codigo: "PI-I9-01", texto: "Matriz de seguimiento de actividades del Plan de Implementación o Programación de actividades" },
-          { codigo: "PI-I9-02", texto: "Seguimiento de adquisición de bibliografía, licencias, equipamiento y recursos educacionales" }
+          { codigo: "PI-I9-01", texto: "Matriz de seguimiento de actividades del Plan de Implementación o programación de actividades" },
+          { codigo: "PI-I9-02", texto: "Plan de compra gradual de bibliografía, licencias y recursos educacionales" }
         ]
       }
     ];
@@ -2009,12 +2042,22 @@
       renderDetalleIndicador();
     }
 
+    function obtenerNombreCategoriaLimpio(ind) {
+      const limpio = String(ind.categoria || "").replace(/^Categor[ií]a\s*\d+\s*:\s*/i, "").trim();
+      return limpio || ind.categoria || "";
+    }
+
+    function obtenerEtiquetaSelectorIndicador(ind) {
+      const catNombre = obtenerNombreCategoriaLimpio(ind);
+      return `Indicador de seguimiento ${ind.numero} - ${catNombre} (${ind.codigoCat})`;
+    }
+
     function poblarSelectorIndicadoresDetalle() {
       const sel = document.getElementById("sel-indicador-detalle");
       const prev = sel.value;
       const indicadores = getIndicadoresAplicables();
       sel.innerHTML = indicadores
-        .map(i => `<option value="${i.numero}">${i.titulo} (${i.codigoCat}) — ${i.enunciado.slice(0, 70)}...</option>`)
+        .map(i => `<option value="${i.numero}">${obtenerEtiquetaSelectorIndicador(i)}</option>`)
         .join("");
       if (prev && indicadores.some(i => String(i.numero) === prev)) {
         sel.value = prev;
@@ -2047,6 +2090,7 @@
 
       const anio = getAnioSeleccionado();
       const acts = getActividadesContexto().filter(a => a.indicadorNumero === ind.numero);
+      renderMatrizAccionesGuia(ind, acts, anio);
       const tbody = document.getElementById("tbody-acciones-indicador");
 
       if (!acts.length) {
@@ -2073,6 +2117,70 @@
           <td>${renderBotonesFila(act)}</td>
         </tr>
       `).join("");
+    }
+
+    function normalizarTextoAccion(t) {
+      return String(t || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function abrirModalDesdeAccionGuia(indicadorNumero, textoAccion) {
+      abrirModalActividad(null);
+      const selInd = document.getElementById("act-indicador");
+      selInd.value = String(indicadorNumero);
+      onChangeIndicadorModal();
+      document.getElementById("act-titulo").value = textoAccion;
+      const palabras = textoAccion.split(/\s+/).slice(0, 3).join("_");
+      document.getElementById("act-desc-corta").value = limpiarSegmentoNombre(palabras) || "Accion_Guia";
+      actualizarNombreSugeridoPdf();
+    }
+
+    function renderMatrizAccionesGuia(ind, acts, anio) {
+      const tbodyMatriz = document.getElementById("tbody-matriz-acciones-guia");
+      if (!tbodyMatriz) return;
+      const editable = puedeEditar() && !anio?.cerrado;
+      const acciones = ind.acciones || [];
+
+      if (!acciones.length) {
+        tbodyMatriz.innerHTML = `<tr><td colspan="6" class="text-muted">No hay acciones recomendadas registradas para este indicador.</td></tr>`;
+        return;
+      }
+
+      tbodyMatriz.innerHTML = acciones.map((accionTexto, idx) => {
+        const normAccion = normalizarTextoAccion(accionTexto);
+        const vinculadas = acts.filter(a => {
+          const nGuia = normalizarTextoAccion(a.accionGuia);
+          const nTit = normalizarTextoAccion(a.titulo);
+          return (nGuia && nGuia === normAccion) || (nTit && (nTit === normAccion || nTit.includes(normAccion.slice(0, 35))));
+        });
+
+        const responsables = [...new Set(vinculadas.map(v => v.responsable).filter(Boolean))];
+        let estadoHtml = `<span class="status st-pendiente">Sin actividad</span>`;
+        if (vinculadas.length > 0) {
+          if (vinculadas.every(v => v.estado === "listo")) {
+            estadoHtml = `<span class="status st-listo">Listo</span>`;
+          } else if (vinculadas.some(v => v.estado === "en_proceso" || v.estado === "listo")) {
+            estadoHtml = `<span class="status st-en_proceso">En proceso</span>`;
+          } else {
+            estadoHtml = `<span class="status st-pendiente">Pendiente</span>`;
+          }
+        }
+
+        const textoEscapado = encodeURIComponent(accionTexto);
+        const btnHtml = editable
+          ? `<button type="button" class="btn-primary btn-sm" onclick="abrirModalDesdeAccionGuia(${ind.numero}, decodeURIComponent('${textoEscapado}'))">+ Asignar</button>`
+          : `<span class="hint">Solo consulta</span>`;
+
+        return `
+          <tr>
+            <td class="mono"><strong>A${idx + 1}</strong></td>
+            <td>${accionTexto}</td>
+            <td><strong>${vinculadas.length}</strong> registrada(s)</td>
+            <td>${responsables.length ? responsables.join(", ") : '<span class="text-muted">Sin asignar</span>'}</td>
+            <td>${estadoHtml}</td>
+            <td>${btnHtml}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderTablaActividades() {
