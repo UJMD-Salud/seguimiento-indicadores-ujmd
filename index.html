@@ -246,29 +246,6 @@
       gap: 16px;
     }
 
-    /* Distribucion equilibrada para Modulo 2: selector compacto y panel de acciones/evidencias amplio */
-    .mod2-grid {
-      display: grid;
-      grid-template-columns: minmax(290px, 34%) minmax(0, 1fr);
-      gap: 16px;
-      align-items: stretch;
-    }
-    .mod2-col {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .mod2-col > .card {
-      margin-bottom: 0;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    @media (max-width: 920px) {
-      .mod2-grid { grid-template-columns: 1fr; }
-    }
-
     .regla-intervencion-box {
       margin-top: 14px;
       background: var(--primary-soft);
@@ -325,11 +302,11 @@
       border: 1px solid #2b6777;
       border-radius: 8px;
       padding: 12px 14px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .evidencias-guia-panel h4 { margin: 0 0 6px; font-size: 0.88rem; color: #1b4965; }
     .evidencias-guia-panel ul { margin: 4px 0 0 18px; padding: 0; font-size: 0.79rem; color: #16324f; }
-    .evidencias-guia-panel li { margin-bottom: 6px; }
+    .evidencias-guia-panel li { margin-bottom: 5px; }
     .ev-criterio-txt { display: block; font-size: 0.75rem; color: #3d5a80; margin-top: 2px; }
 
     /* Tables */
@@ -531,58 +508,51 @@
       </div>
     </section>
 
-    <!-- MÓDULO 2: INDICADORES Y ACCIONES (ENFOCADO EN "LA EVIDENCIA" COMO EJE PRINCIPAL) -->
+    <!-- MÓDULO 2: INDICADORES Y ACCIONES (EJE EN LA EVIDENCIA) -->
     <section id="tab-indicadores" class="tab-panel hidden">
-      <div class="mod2-grid">
-        <div class="mod2-col">
-          <div class="card">
-            <div>
-              <div class="card-header">
-                <h2>Selector de Indicador</h2>
-                <span class="hint">Indicadores aplicables según el tipo de intervención</span>
-              </div>
-              <div class="field">
-                <label for="sel-indicador-detalle">Indicador aplicable</label>
-                <select id="sel-indicador-detalle" onchange="renderDetalleIndicador()"></select>
-              </div>
-              <div id="ficha-indicador" class="guide-box"></div>
-            </div>
-            <div class="flex-between" style="margin-top:14px;">
-              <button id="btn-nueva-desde-ind" class="btn-primary" onclick="abrirModalEvidencia(null, getIndicadorActualNumero())">
-                + Nueva evidencia para este indicador
-              </button>
-              <button class="btn-outline btn-sm" onclick="cambiarTab('actividades')">Ir a tabla completa →</button>
-            </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Selector de Indicador</h2>
+            <span class="hint">Eje: <strong>La evidencia</strong> y su vinculación</span>
+          </div>
+          <div class="field">
+            <label for="sel-indicador-detalle">Indicador aplicable</label>
+            <select id="sel-indicador-detalle" onchange="renderDetalleIndicador()"></select>
+          </div>
+          <div id="ficha-indicador" class="guide-box"></div>
+          <div class="flex-between" style="margin-top:12px;">
+            <button id="btn-nueva-desde-ind" class="btn-primary" onclick="abrirModalEvidencia(null, getIndicadorActualNumero())">
+              + Nueva evidencia para este indicador
+            </button>
+            <button class="btn-outline btn-sm" onclick="cambiarTab('actividades')">Ir a tabla completa →</button>
           </div>
         </div>
 
-        <div class="mod2-col">
-          <div class="card">
-            <div class="card-header">
-              <h3>Evidencias Sugeridas y Acciones Asociadas (Guía)</h3>
-              <span class="hint">Eje: <strong>La evidencia</strong> y su relación con acciones y criterios</span>
-            </div>
-            <div id="lista-guia-indicador"></div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Acciones Recomendadas y Evidencias Sugeridas (Guía)</h3>
           </div>
+          <div id="lista-guia-indicador"></div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h3>Evidencias Registradas, Acciones Asociadas, Responsables y Estado</h3>
-          <span class="hint">Eje central: <strong>La evidencia</strong> · Estados operativos: <strong>Pendiente</strong> · <strong>En proceso</strong> · <strong>Listo</strong></span>
+          <h3>Acciones Registradas, Responsables Asignados y Estado de Evidencias</h3>
+          <span class="hint">Estados operativos: <strong>Pendiente</strong> · <strong>En proceso</strong> · <strong>Listo</strong></span>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Código de evidencia</th>
+                <th>Código</th>
                 <th>Acciones asociadas a la evidencia</th>
                 <th>Responsable asignado</th>
                 <th>Fecha límite de presentación</th>
                 <th>Evidencia PDF</th>
                 <th>Estado</th>
-                <th>Fecha de actualización</th>
+                <th>Actualizado</th>
                 <th>Operaciones</th>
               </tr>
             </thead>
@@ -597,7 +567,7 @@
       <div class="card">
         <div class="card-header">
           <h3>Registro y Seguimiento de Actividades / Evidencias</h3>
-          <button id="btn-nueva-actividad" class="btn-primary" onclick="abrirModalEvidencia(null)">+ Nueva actividad / evidencia</button>
+          <button id="btn-nueva-actividad" class="btn-primary" onclick="abrirModalEvidencia(null)">+ Nueva evidencia</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -605,9 +575,9 @@
               <tr>
                 <th>Indicador</th>
                 <th>Código</th>
-                <th>Actividad / Evidencia</th>
+                <th>Evidencia y acciones asociadas</th>
                 <th>Responsable</th>
-                <th>Fecha</th>
+                <th>Fecha límite</th>
                 <th>Archivo PDF</th>
                 <th>Estado</th>
                 <th>Actualizado</th>
@@ -775,7 +745,7 @@
     </section>
   </main>
 
-  <!-- MODAL EVIDENCIA -->
+  <!-- MODAL EVIDENCIA (EJE EN LA EVIDENCIA) -->
   <div id="modal-evidencia" class="modal-backdrop">
     <div class="modal">
       <h3 id="modal-evidencia-titulo">Nueva evidencia</h3>
@@ -791,7 +761,7 @@
         </div>
         <div class="field">
           <label for="ev-titulo">Evidencia y acción o actividad vinculada</label>
-          <input id="ev-titulo" type="text" required placeholder="Nombre de la evidencia / actividad vinculada" />
+          <input id="ev-titulo" type="text" required placeholder="Nombre de la evidencia y acción relacionada" />
         </div>
         <div class="grid-2" style="gap:10px;">
           <div class="field">
@@ -821,7 +791,7 @@
         </div>
         <div class="field">
           <label for="ev-notas">Acciones asociadas / notas técnicas</label>
-          <textarea id="ev-notas" rows="2" placeholder="Detalle de acciones asociadas a la evidencia u observaciones"></textarea>
+          <textarea id="ev-notas" rows="2" placeholder="Acciones asociadas a la evidencia o notas técnicas"></textarea>
         </div>
         <div class="flex-between" style="justify-content:flex-end; margin-top:14px;">
           <button type="button" class="btn-outline" onclick="cerrarModalEvidencia()">Cancelar</button>
@@ -914,15 +884,14 @@
         codigoCat: "CD",
         categoria: "Docencia",
         titulo: "Indicador de seguimiento 3",
-        enunciado: "Hay disponibilidad de información que permita establecer que el profesorado pone en contacto al estudiantado con el entorno de la profesión en la que se forma.",
-        proposito: "Evidenciar que existen mecanismos sistemáticos mediante los cuales el profesorado propicia el contacto del estudiantado con el entorno profesional durante el desarrollo de la carrera.",
+        enunciado: "Existe evidencia de la existencia de mecanismos (asignaturas, actividades prácticas, proyectos, etc.) que permitan al estudiantado establecer contacto con el entorno profesional relacionado con el campo de estudio.",
+        proposito: "Verificar que el estudiantado cuente con oportunidades efectivas de contacto con el entorno profesional a través de asignaturas, prácticas, proyectos u otras actividades vinculadas a su campo de estudio.",
         aplicaNueva: true,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Identificar las asignaturas del Plan de Estudio que incorporan actividades de vinculación con el entorno profesional y el ciclo académico en que se desarrollan.",
-          "Desarrollar, según la naturaleza de la carrera, visitas técnicas, conferencias con profesionales, proyectos integradores con entidades externas, prácticas clínicas, laboratorios, pasantías u otras actividades relacionadas con el ejercicio de la profesión.",
-          "Mantener información organizada que permita identificar las actividades realizadas, las asignaturas en las que se desarrollan y la participación del estudiantado."
+          "Identificar las asignaturas y espacios curriculares que contemplan actividades de contacto con el entorno profesional.",
+          "Planificar y desarrollar actividades prácticas, visitas, proyectos o vinculaciones que acerquen al estudiantado al entorno profesional."
         ],
         evidencias: [
           { codigo: "CD-I3-01", texto: "Matriz de planificación de actividades de contacto con el entorno profesional", criterio: "Debe identificar las asignaturas que permiten al estudiantado establecer contacto con el entorno profesional, el tipo de actividad y el ciclo académico en que se realizan." },
@@ -942,8 +911,8 @@
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Planificar y ejecutar actividades de vinculación con el entorno, proyección social o prácticas en articulación con actores sociales y económicos de los ámbitos de la carrera.",
-          "Documentar los procesos de vinculación periódica, participantes, fechas, resultados y aportes."
+          "Desarrollar de manera periódica procesos de vinculación con actores sociales y económicos en los ámbitos de la carrera (vinculación social, investigación con actores externos y extensión o proyección social).",
+          "Registrar fechas, actores participantes y principales resultados o aportes de las actividades realizadas."
         ],
         evidencias: [
           { codigo: "VE-I4-01", texto: "Matriz de procesos de vinculación con actores sociales y económicos en los ámbitos de la carrera", criterio: "Debe evidenciar los procesos de vinculación desarrollados de manera periódica con actores sociales y económicos en los ámbitos de la carrera, incluyendo las actividades de vinculación social, investigación con actores externos y extensión o proyección social realizadas durante el período, así como las fechas, actores participantes y principales resultados o aportes." },
@@ -956,13 +925,13 @@
         categoria: "Seguimiento a graduados",
         titulo: "Indicador de seguimiento 5",
         enunciado: "Hay evidencia que las IES mantienen mecanismos para el seguimiento a graduados.",
-        proposito: "Evaluar la trayectoria académica y laboral de los graduados, su satisfacción con la formación recibida y sus aportes para la mejora y actualización de la carrera (aplica a carreras actualizadas o rediseñadas).",
+        proposito: "Evidenciar que la Unidad Académica mantiene actualizada la información de contacto, trayectoria académica y laboral de sus graduados (aplica a carreras actualizadas y rediseñadas).",
         aplicaNueva: false,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Elaborar y aplicar instrumentos para recopilar y actualizar información de graduados sobre su trayectoria académica y laboral.",
-          "Mantener actualizado el registro de graduados y sistematizar las actividades de seguimiento realizadas."
+          "Utilizar o elaborar instrumentos para recopilar y actualizar información de los graduados que faciliten el seguimiento de su trayectoria académica y laboral.",
+          "Mantener actualizado el registro de graduados indicando período de actualización y cantidad de registros actualizados, y realizar actividades de seguimiento."
         ],
         evidencias: [
           { codigo: "SG-I5-01", texto: "Instrumento para recopilar información actualizada sobre graduados (Debe ser elaborado por la Unidad Académica)", criterio: "Debe permitir recopilar y actualizar información de los graduados que facilite el seguimiento de su trayectoria académica y laboral, indicando la fecha de actualización." },
@@ -1296,19 +1265,33 @@
       if (!errActs && Array.isArray(acts)) {
         state.actividades = acts.map(a => {
           const indNum = mapaCat[String(a.indicador_id)] || Number(a.numero_indicador) || 1;
-          const anioMatch = state.anios.find(x =>
-            String(x.id) === String(a.ciclo_id || "") || Number(x.anio) === Number(a.anio_seguimiento || -1)
-          );
-          const planMatch = state.planes.find(x => String(x.id) === String(a.plan_estudio_id || ""));
+          const segId = a.seguimiento_plan_ciclo_id ? String(a.seguimiento_plan_ciclo_id) : "";
+          const segMatch = state.seguimientoCiclo.find(s => String(s.id) === segId);
+
+          const anioMatch = segMatch
+            ? state.anios.find(x => String(x.id) === String(segMatch.cicloId))
+            : state.anios.find(x =>
+                String(x.id) === String(a.ciclo_id || "") || Number(x.anio) === Number(a.anio_seguimiento || -1)
+              );
+
+          const planMatch = segMatch
+            ? state.planes.find(x => String(x.id) === String(segMatch.planId))
+            : state.planes.find(x => String(x.id) === String(a.plan_estudio_id || ""));
+
+          const fechaStr = a.fecha_meta
+            ? String(a.fecha_meta).slice(0, 10)
+            : (a.fecha_entrega ? String(a.fecha_entrega).slice(0, 10) : "");
+
           return {
             id: String(a.id),
-            anioId: anioMatch?.id || state.anios[0]?.id || "",
-            planId: planMatch?.id || state.planes[0]?.id || "",
+            seguimientoPlanCicloId: segId,
+            anioId: anioMatch?.id || state.selectedAnioId || state.anios[0]?.id || "",
+            planId: planMatch?.id || state.selectedPlanId || state.planes[0]?.id || "",
             indicadorNumero: indNum,
             codigo: a.codigo_evidencia || "",
             titulo: a.actividad_evidencia || "",
             responsable: a.responsable_nombre || "",
-            fechaEntrega: a.fecha_meta ? String(a.fecha_meta).slice(0, 10) : (a.fecha_entrega || ""),
+            fechaEntrega: fechaStr,
             nombreArchivoPdf: a.nombre_archivo_pdf || a.url_evidencia_drive || "",
             rutaStorage: a.ruta_storage || "",
             tamanoPdfKb: Number(a.tamano_pdf_kb || 0),
@@ -1330,6 +1313,56 @@
         state.selectedPlanId = state.planes[0]?.id || "";
       }
       guardarRespaldoLocal();
+    }
+
+    async function obtenerOcrearSeguimientoPlanCicloId(planId, cicloId) {
+      const existenteLocal = state.seguimientoCiclo.find(
+        s => String(s.planId) === String(planId) && String(s.cicloId) === String(cicloId)
+      );
+      if (existenteLocal?.id) return existenteLocal.id;
+
+      if (!supabaseClient) return null;
+
+      const { data: existenteSupa, error: errSel } = await supabaseClient
+        .from("seguimiento_plan_ciclo")
+        .select("id")
+        .eq("plan_estudio_id", planId)
+        .eq("ciclo_id", cicloId)
+        .maybeSingle();
+
+      if (!errSel && existenteSupa?.id) {
+        const idStr = String(existenteSupa.id);
+        state.seguimientoCiclo.push({
+          id: idStr,
+          planId: String(planId),
+          cicloId: String(cicloId),
+          estadoCiclo: "en_desarrollo"
+        });
+        return idStr;
+      }
+
+      const { data: creado, error: errIns } = await supabaseClient
+        .from("seguimiento_plan_ciclo")
+        .insert({
+          plan_estudio_id: planId,
+          ciclo_id: cicloId,
+          estado_ciclo: "en_desarrollo"
+        })
+        .select("id")
+        .maybeSingle();
+
+      if (errIns || !creado?.id) {
+        throw new Error(errIns?.message || "No se pudo vincular el plan de estudio con el año de gestión en seguimiento_plan_ciclo.");
+      }
+
+      const nuevoId = String(creado.id);
+      state.seguimientoCiclo.push({
+        id: nuevoId,
+        planId: String(planId),
+        cicloId: String(cicloId),
+        estadoCiclo: "en_desarrollo"
+      });
+      return nuevoId;
     }
 
     async function sincronizarUsuariosYSolicitudesSupabase() {
@@ -1558,7 +1591,7 @@
               <div class="ind-desc-sub">${ind.enunciado}</div>
             </td>
             <td>${instDet}</td>
-            <td><strong>${rowsInd.length}</strong> acción(es)</td>
+            <td><strong>${rowsInd.length}</strong> evidencia(s)</td>
             <td>${respList.length ? respList.join(", ") : '<span class="text-muted">Sin asignar</span>'}</td>
             <td style="text-align:center;">${cPend}</td>
             <td style="text-align:center;">${cProc}</td>
@@ -1615,8 +1648,12 @@
       `;
 
       document.getElementById("lista-guia-indicador").innerHTML = `
-        <div class="evidencias-guia-panel" style="margin-top:0;">
-          <h4>Evidencias sugeridas y criterios (Eje principal de la guía)</h4>
+        <div class="guide-box" style="background:var(--surface-alt); border-color:var(--border);">
+          <h4>Acciones recomendadas en la guía</h4>
+          <ul>${ind.acciones.map(a => `<li>${a}</li>`).join("")}</ul>
+        </div>
+        <div class="evidencias-guia-panel">
+          <h4>Evidencias sugeridas y criterios (Guía)</h4>
           <ul>
             ${ind.evidencias.map(ev => `
               <li>
@@ -1625,10 +1662,6 @@
               </li>
             `).join("")}
           </ul>
-        </div>
-        <div class="guide-box" style="background:var(--surface-alt); border-color:var(--border); margin-top:10px;">
-          <h4>Acciones recomendadas vinculadas al indicador y sus evidencias</h4>
-          <ul>${ind.acciones.map(a => `<li>${a}</li>`).join("")}</ul>
         </div>
       `;
 
@@ -1648,10 +1681,8 @@
         <tr>
           <td class="mono"><strong>${act.codigo || "—"}</strong></td>
           <td>
-            <div style="font-weight:700; color:var(--primary);">Evidencia: ${act.titulo}</div>
-            ${act.notas
-              ? `<div style="margin-top:3px;">${act.notas}</div>`
-              : `<div class="hint" style="margin-top:3px;">Actividad vinculada a la evidencia: ${act.titulo}</div>`}
+            <strong>${act.titulo}</strong>
+            ${act.notas ? `<div class="hint">${act.notas}</div>` : ""}
           </td>
           <td>${act.responsable || '<span class="text-muted">No asignado</span>'}</td>
           <td>${act.fechaEntrega || '<span class="text-muted">No definida</span>'}</td>
@@ -1670,7 +1701,7 @@
       const anio = getAnioSeleccionado();
       const tbody = document.getElementById("tbody-actividades");
       if (!lista.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="text-muted">No hay actividades o evidencias registradas para este año y carrera.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-muted">No hay evidencias registradas para este año y carrera.</td></tr>`;
         return;
       }
 
@@ -1678,7 +1709,10 @@
         <tr>
           <td>Indicador ${r.indicadorNumero}</td>
           <td class="mono"><strong>${r.codigo || "—"}</strong></td>
-          <td><strong>${r.titulo}</strong></td>
+          <td>
+            <strong>${r.titulo}</strong>
+            ${r.notas ? `<div class="hint">${r.notas}</div>` : ""}
+          </td>
           <td>${r.responsable || "—"}</td>
           <td>${r.fechaEntrega || "—"}</td>
           <td>${r.nombreArchivoPdf ? `<span class="mono">${r.nombreArchivoPdf}</span>` : "Sin PDF"}</td>
@@ -1735,7 +1769,7 @@
       if (id) {
         const item = state.actividades.find(a => a.id === id);
         if (!item) return;
-        document.getElementById("modal-evidencia-titulo").textContent = "Editar evidencia y acciones vinculadas";
+        document.getElementById("modal-evidencia-titulo").textContent = "Editar evidencia y acciones asociadas";
         document.getElementById("ev-id").value = item.id;
         selInd.value = String(item.indicadorNumero);
         document.getElementById("ev-codigo").value = item.codigo || "";
@@ -1794,6 +1828,14 @@
       const estado = document.getElementById("ev-estado").value;
       const notas = document.getElementById("ev-notas").value.trim();
 
+      let seguimientoPlanCicloId = "";
+      try {
+        seguimientoPlanCicloId = await obtenerOcrearSeguimientoPlanCicloId(plan.id, anio.id);
+      } catch (errVinc) {
+        showToast(`Error vinculando carrera y año de gestión: ${errVinc.message}`, "err");
+        return;
+      }
+
       const { data: catRow } = await supabaseClient
         .from("indicadores_catalogo")
         .select("id")
@@ -1829,15 +1871,19 @@
       }
 
       const payload = {
-        plan_estudio_id: plan.id,
+        seguimiento_plan_ciclo_id: seguimientoPlanCicloId,
         indicador_id: catRow.id,
         codigo_evidencia: codigo,
         actividad_evidencia: titulo,
         responsable_nombre: responsable || null,
         fecha_meta: fechaEntrega || null,
+        fecha_entrega: fechaEntrega || null,
         estado,
         url_evidencia_drive: nombrePdf || null,
         criterio_tecnico_notas: notas || null,
+        nombre_archivo_pdf: nombrePdf || null,
+        ruta_storage: rutaStorage || null,
+        tamano_pdf_kb: tamanoKb || 0,
         actualizado_en: new Date().toISOString()
       };
 
@@ -1871,7 +1917,7 @@
         showToast("No se puede eliminar en un año cerrado.", "err");
         return;
       }
-      if (!confirm("¿Desea eliminar esta evidencia y sus acciones vinculadas?")) return;
+      if (!confirm("¿Desea eliminar esta evidencia y sus acciones asociadas?")) return;
       const { error } = await supabaseClient.from("actividades_evidencias").delete().eq("id", id);
       if (error) {
         showToast(`Error al eliminar en Supabase: ${error.message}`, "err");
@@ -2209,7 +2255,7 @@
         return;
       }
       const rows = state.actividades.filter(a => String(a.anioId) === String(anio.id) && String(a.planId) === String(plan.id));
-      const headers = ["Anio", "Carrera", "Indicador", "Codigo", "Actividad_Evidencia", "Responsable", "Fecha", "PDF", "Estado"];
+      const headers = ["Anio", "Carrera", "Indicador", "Codigo_Evidencia", "Evidencia_Accion", "Responsable", "Fecha_Limite", "PDF", "Estado"];
       const lines = [headers.join(",")];
       rows.forEach(r => {
         const vals = [
@@ -2226,7 +2272,8 @@
         lines.push(vals.join(","));
       });
 
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([lines.join("
+")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -2282,12 +2329,16 @@
         if (r.nombreArchivoPdf && !binarioAgregado) {
           zip.file(
             `${subDir}/${r.nombreArchivoPdf}.referencia.txt`,
-            `Evidencia: ${r.titulo}\nCódigo: ${r.codigo || ""}\nArchivo declarado: ${r.nombreArchivoPdf}\nNota: Sin binario en sesión/storage al momento de exportar.`
+            `Evidencia: ${r.titulo}
+Código: ${r.codigo || ""}
+Archivo declarado: ${r.nombreArchivoPdf}
+Nota: Sin binario en sesión/storage al momento de exportar.`
           );
         }
       }
 
-      zip.file(`${baseFolder}/INDICE_EVIDENCIAS_${anio.anio}.txt`, indiceLines.join("\n"));
+      zip.file(`${baseFolder}/INDICE_EVIDENCIAS_${anio.anio}.txt`, indiceLines.join("
+"));
       const content = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(content);
       const a = document.createElement("a");
