@@ -3016,7 +3016,7 @@
           nombreArchivoPdf: archivoPdfTemporal ? nombreFinal : (nombreFinal || ""),
           tamanoPdfKb: archivoPdfTemporal ? Math.max(1, Math.round(archivoPdfTemporal.size / 1024)) : 0,
           estado: estado || "pendiente",
-          notas: notas || ",
+          notas: notas || "",
           actualizadoEn: hoy
         };
         const supaIdCreado = await guardarActividadSupa(nuevaActObj, false);
