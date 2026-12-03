@@ -466,6 +466,54 @@
       margin-bottom: 12px;
       font-size: 0.83rem;
     }
+    .evidencias-multiselect-box {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .evidencia-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    .evidencia-check-item:hover {
+      border-color: var(--primary);
+      background: #f8fbff;
+    }
+    .evidencia-check-item input[type="checkbox"] {
+      width: auto;
+      margin-top: 2px;
+      flex: 0 0 auto;
+    }
+    .evidencia-check-meta {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .ficha-guia-detalle {
+      margin-top: 6px;
+      font-size: 0.82rem;
+    }
+    .ficha-guia-detalle div {
+      margin-bottom: 4px;
+    }
+    .ficha-guia-detalle div:last-child {
+      margin-bottom: 0;
+    }
 
     .hidden { display: none !important; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }
@@ -1000,99 +1048,94 @@
       <form id="form-actividad" onsubmit="guardarActividad(event)">
         <input type="hidden" id="act-id" />
         <input type="hidden" id="act-tipo-origen" value="adicional" />
+        <input type="hidden" id="act-indicador" />
+        <input type="hidden" id="act-accion-guia" value="__LIBRE__" />
+        <input type="hidden" id="act-codigo-sugerido" />
+        <input type="hidden" id="act-desc-corta" />
+        <input type="hidden" id="act-nombre-archivo-final" />
+
         <div id="banner-origen-actividad" class="banner-adicional hidden"></div>
 
-        <div class="grid-2">
+        <!-- Campos de asignación de actividad (sin campos exclusivos de gestión de evidencia) -->
+        <div id="bloque-campos-asignacion">
           <div class="field">
-            <label for="act-indicador">Indicador asociado</label>
-            <select id="act-indicador" onchange="onChangeIndicadorModal()" required></select>
+            <label for="act-titulo">Descripción de la actividad / acción</label>
+            <input id="act-titulo" type="text" required placeholder="Ej. Socialización del Plan de Estudio con docentes de la carrera" />
           </div>
+
           <div class="field">
-            <label for="act-accion-guia">Acción recomendada de la guía (o libre)</label>
-            <select id="act-accion-guia" onchange="onChangeAccionGuia()">
-              <option value="__LIBRE__">-- Redacción libre o personalizada --</option>
-            </select>
+            <label>Evidencia / Criterio sugerido (Guía) — Selección múltiple</label>
+            <div id="act-evidencias-multiselect" class="evidencias-multiselect-box" role="group" aria-label="Evidencias o criterios sugeridos de la guía"></div>
+            <div class="hint">Seleccione una o más evidencias/criterios sugeridos que puede generar esta acción.</div>
           </div>
-        </div>
 
-        <div class="field">
-          <label for="act-titulo">Descripción de la actividad / acción</label>
-          <input id="act-titulo" type="text" required placeholder="Ej. Socialización del Plan de Estudio con docentes de la carrera" />
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="act-evidencia-sugerida">Evidencia / Criterio sugerido (Guía)</label>
-            <select id="act-evidencia-sugerida" onchange="onChangeEvidenciaSugerida()">
-              <option value="__LIBRE__">-- Evidencia personalizada --</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="act-estado">Estado de la evidencia</label>
-            <select id="act-estado">
-              <option value="pendiente">Pendiente (sin evidencia cargada aún)</option>
-              <option value="en_proceso">En proceso (evidencia parcial o por actualizar)</option>
-              <option value="listo">Listo (evidencia definitiva cargada)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="act-responsable">Responsable asignado</label>
-            <select id="act-responsable" onchange="onChangeResponsableSelect()">
-              <option value="">-- Seleccionar o escribir responsable --</option>
-            </select>
-            <input id="act-responsable-texto" type="text" class="mt-2" placeholder="Nombre del responsable asignado" required />
-          </div>
-          <div class="field">
-            <label for="act-fecha-entrega">Fecha o período de presentación / entrega</label>
-            <input id="act-fecha-entrega" type="text" placeholder="Ej. 2026-05-15 o Ciclo I / Mayo 2026" />
-          </div>
-        </div>
-
-        <!-- Carga de Archivo PDF + Nomenclatura Sugerida Editable -->
-        <div class="card" style="background:var(--surface-alt); padding:14px; margin-bottom:14px;">
-          <label style="font-weight:700; color:var(--primary); display:block; margin-bottom:8px;">
-            Archivo de Evidencia (Formato PDF obligatorio) y Nomenclatura Sugerida
-          </label>
-
-          <div id="pdf-dropzone" class="dropzone" onclick="document.getElementById('act-pdf-file').click()">
-            <strong>Arrastre aquí su archivo PDF o haga clic para seleccionarlo</strong>
-            <span class="hint">Solo se admiten archivos .PDF (según Guía del Sistema Innovado — UJMD)</span>
-            <input id="act-pdf-file" type="file" accept="application/pdf,.pdf" class="hidden" onchange="procesarArchivoPdf(this.files[0])" />
-          </div>
-          <div id="pdf-error-msg" class="alert alert-err mt-2 hidden"></div>
-
-          <div class="grid-2 mt-3">
+          <div class="grid-2">
             <div class="field">
-              <label for="act-codigo-sugerido">Código correlativo sugerido por jerarquía</label>
-              <input id="act-codigo-sugerido" type="text" class="mono" readonly />
-              <div class="hint">Basado en Año, Carrera, Categoría e Indicador (correlativo 01..99).</div>
+              <label for="act-responsable">Responsable asignado</label>
+              <select id="act-responsable" onchange="onChangeResponsableSelect()">
+                <option value="">-- Seleccionar o escribir responsable --</option>
+              </select>
+              <input id="act-responsable-texto" type="text" class="mt-2" placeholder="Nombre del responsable asignado" required />
             </div>
             <div class="field">
-              <label for="act-desc-corta">Descripción breve (editable antes de validar)</label>
-              <input id="act-desc-corta" type="text" placeholder="Ej. Acta_Socializacion_Plan" oninput="actualizarNombreSugeridoPdf()" />
+              <label for="act-fecha-entrega">Fecha o período de presentación / entrega</label>
+              <input id="act-fecha-entrega" type="text" placeholder="Ej. 2026-05-15 o Ciclo I / Mayo 2026" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Campos exclusivos para edición/actividad adicional fuera del flujo de asignación de acción recomendada -->
+        <div id="bloque-campos-edicion-adicional" class="hidden">
+          <div class="grid-2">
+            <div class="field">
+              <label for="act-estado">Estado de la evidencia</label>
+              <select id="act-estado">
+                <option value="pendiente">Pendiente (sin evidencia cargada aún)</option>
+                <option value="en_proceso">En proceso (evidencia parcial o por actualizar)</option>
+                <option value="listo">Listo (evidencia definitiva cargada)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="act-codigo-visible">Código correlativo sugerido por jerarquía</label>
+              <input id="act-codigo-visible" type="text" class="mono" readonly oninput="actualizarNombreSugeridoPdf()" />
             </div>
           </div>
 
-          <div class="field" style="margin-bottom:0;">
-            <label for="act-nombre-archivo-final">Nombre completo sugerido del archivo PDF (editable para validación)</label>
-            <input id="act-nombre-archivo-final" type="text" class="mono" required placeholder="CD-I1-01_Descripcion_2026.pdf" />
-            <div class="hint">Revise y valide el nombre final sugerido antes de guardar.</div>
+          <div class="card" style="background:var(--surface-alt); padding:14px; margin-bottom:14px;">
+            <label style="font-weight:700; color:var(--primary); display:block; margin-bottom:8px;">
+              Archivo de Evidencia (Formato PDF obligatorio) y Nomenclatura Sugerida
+            </label>
+
+            <div id="pdf-dropzone" class="dropzone" onclick="document.getElementById('act-pdf-file').click()">
+              <strong>Arrastre aquí su archivo PDF o haga clic para seleccionarlo</strong>
+              <span class="hint">Solo se admiten archivos .PDF (según Guía del Sistema Innovado — UJMD)</span>
+              <input id="act-pdf-file" type="file" accept="application/pdf,.pdf" class="hidden" onchange="procesarArchivoPdf(this.files[0])" />
+            </div>
+            <div id="pdf-error-msg" class="alert alert-err mt-2 hidden"></div>
+
+            <div class="grid-2 mt-3">
+              <div class="field">
+                <label for="act-desc-corta-visible">Descripción breve (editable antes de validar)</label>
+                <input id="act-desc-corta-visible" type="text" placeholder="Ej. Acta_Socializacion_Plan" oninput="sincronizarDescCortaDesdeVisible()" />
+              </div>
+              <div class="field">
+                <label for="act-nombre-archivo-visible">Nombre completo sugerido del archivo PDF (editable para validación)</label>
+                <input id="act-nombre-archivo-visible" type="text" class="mono" placeholder="CD-I1-01_Descripcion_2026.pdf" oninput="sincronizarNombreFinalDesdeVisible()" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="act-notas">Notas / Observaciones de seguimiento</label>
+            <textarea id="act-notas" placeholder="Detalles adicionales, acuerdos o alcance del soporte..."></textarea>
           </div>
         </div>
 
-        <div class="field">
-          <label for="act-notas">Notas / Observaciones de seguimiento</label>
-          <textarea id="act-notas" placeholder="Detalles adicionales, acuerdos o alcance del soporte..."></textarea>
-        </div>
-
-        <div class="flex-between">
+        <div class="flex-between mt-2">
           <span class="hint" id="modal-act-context-hint"></span>
           <div style="display:flex; gap:8px;">
             <button type="button" class="btn-outline" onclick="cerrarModalActividad()">Cancelar</button>
-            <button type="submit" class="btn-primary" id="btn-guardar-actividad">Guardar actividad / evidencia</button>
+            <button type="submit" class="btn-primary" id="btn-guardar-actividad">Guardar actividad</button>
           </div>
         </div>
       </form>
@@ -2297,19 +2340,12 @@
     }
 
     function abrirModalDesdeAccionGuia(indicadorNumero, textoAccion) {
-      abrirModalActividad(null, { origen: "guia", accionGuia: textoAccion });
-      const selInd = document.getElementById("act-indicador");
-      selInd.value = String(indicadorNumero);
-      onChangeIndicadorModal();
-      const idxAcc = (INDICADORES_GUIA.find(i => i.numero === Number(indicadorNumero))?.acciones || [])
-        .findIndex(a => normalizarTextoAccion(a) === normalizarTextoAccion(textoAccion));
-      if (idxAcc !== -1) {
-        document.getElementById("act-accion-guia").value = String(idxAcc);
-      }
-      document.getElementById("act-titulo").value = textoAccion;
-      const palabras = textoAccion.split(/\s+/).slice(0, 3).join("_");
-      document.getElementById("act-desc-corta").value = limpiarSegmentoNombre(palabras) || "Accion_Guia";
-      actualizarNombreSugeridoPdf();
+      const numPredeterminado = Number(document.getElementById("sel-indicador-detalle")?.value) || Number(indicadorNumero);
+      abrirModalActividad(null, {
+        origen: "guia",
+        indicadorNumero: numPredeterminado,
+        accionGuia: textoAccion
+      });
     }
 
     let archivoPdfEvidenciaTemporal = null;
@@ -2626,6 +2662,49 @@
       abrirModalActividad(null, { origen: "adicional" });
     }
 
+    function renderChecklistEvidenciasGuia(indicadorNumero, seleccionadas = []) {
+      const cont = document.getElementById("act-evidencias-multiselect");
+      if (!cont) return;
+      const ind = INDICADORES_GUIA.find(i => i.numero === Number(indicadorNumero));
+      const evidencias = ind?.evidencias || [];
+      if (!evidencias.length) {
+        cont.innerHTML = `<div class="hint">No hay evidencias sugeridas en la guía para este indicador.</div>`;
+        return;
+      }
+
+      const setSel = new Set((seleccionadas || []).map(s => String(s).trim().toLowerCase()));
+      cont.innerHTML = evidencias.map((ev, idx) => {
+        const etiquetaCompleta = `${ev.codigo}: ${ev.texto}`;
+        const checked = setSel.has(ev.texto.toLowerCase()) || setSel.has(etiquetaCompleta.toLowerCase()) ? "checked" : "";
+        return `
+          <label class="evidencia-check-item" for="chk-ev-guia-${idx}">
+            <input id="chk-ev-guia-${idx}" type="checkbox" name="act_evidencia_guia" value="${etiquetaCompleta.replace(/"/g, "&quot;")}" data-texto-evidencia="${ev.texto.replace(/"/g, "&quot;")}" ${checked} />
+            <span>
+              <strong><span class="mono">${ev.codigo}</span>: ${ev.texto}</strong>
+              ${ev.criterio ? `<span class="evidencia-check-meta">${ev.criterio}</span>` : ""}
+            </span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function getEvidenciasSeleccionadasModal() {
+      const checks = Array.from(document.querySelectorAll('#act-evidencias-multiselect input[type="checkbox"]:checked'));
+      return checks.map(chk => ({
+        etiqueta: chk.value,
+        texto: chk.dataset.textoEvidencia || chk.value
+      }));
+    }
+
+    function sincronizarDescCortaDesdeVisible() {
+      document.getElementById("act-desc-corta").value = document.getElementById("act-desc-corta-visible").value;
+      actualizarNombreSugeridoPdf();
+    }
+
+    function sincronizarNombreFinalDesdeVisible() {
+      document.getElementById("act-nombre-archivo-final").value = document.getElementById("act-nombre-archivo-visible").value;
+    }
+
     function abrirModalActividad(actividadId = null, opciones = {}) {
       const anio = getAnioSeleccionado();
       if (anio?.cerrado) {
@@ -2637,28 +2716,51 @@
         return;
       }
 
-      const origen = opciones.origen || "adicional";
+      const origen = opciones.origen || (actividadId ? "edicion" : "adicional");
       const accionGuiaTexto = opciones.accionGuia || "";
+      const aplicables = getIndicadoresAplicables();
+      const indPredeterminado = Number(
+        opciones.indicadorNumero ||
+        document.getElementById("sel-indicador-detalle")?.value ||
+        aplicables[0]?.numero ||
+        1
+      );
 
       archivoPdfTemporal = null;
       document.getElementById("pdf-error-msg").classList.add("hidden");
       document.getElementById("act-pdf-file").value = "";
       document.getElementById("act-tipo-origen").value = origen;
+      document.getElementById("act-indicador").value = String(indPredeterminado);
+
+      const indObj = INDICADORES_GUIA.find(i => i.numero === indPredeterminado) || aplicables[0];
+      const etiquetaIndFijo = indObj ? obtenerEtiquetaSelectorIndicador(indObj) : `Indicador de seguimiento ${indPredeterminado}`;
 
       const bannerOrigen = document.getElementById("banner-origen-actividad");
+      const bloqueEdicionAdicional = document.getElementById("bloque-campos-edicion-adicional");
+      const btnGuardar = document.getElementById("btn-guardar-actividad");
+
       if (origen === "guia") {
         bannerOrigen.classList.remove("hidden");
-        bannerOrigen.innerHTML = `<strong>Asignación de acción recomendada en la guía:</strong> Esta actividad se vincula directamente a una acción sugerida por la guía para asignarle responsable y seguimiento.`;
+        bannerOrigen.innerHTML = `
+          <div><strong>Asignación de acción recomendada en la guía</strong></div>
+          <div class="ficha-guia-detalle">
+            <div><strong>Indicador aplicable:</strong> ${etiquetaIndFijo}</div>
+            <div><strong>Acción recomendada de la guía:</strong> ${accionGuiaTexto}</div>
+          </div>
+        `;
+        bloqueEdicionAdicional.classList.add("hidden");
+        btnGuardar.textContent = "Asignar actividad";
       } else {
         bannerOrigen.classList.remove("hidden");
-        bannerOrigen.innerHTML = `<strong>Actividad adicional (fuera de las acciones recomendadas en la guía):</strong> Registre aquí una actividad complementaria o específica de la carrera para asignarle responsable y luego gestionar su evidencia.`;
+        bannerOrigen.innerHTML = `
+          <div><strong>Actividad adicional / gestión completa</strong></div>
+          <div class="ficha-guia-detalle">
+            <div><strong>Indicador aplicable:</strong> ${etiquetaIndFijo}</div>
+          </div>
+        `;
+        bloqueEdicionAdicional.classList.remove("hidden");
+        btnGuardar.textContent = "Guardar actividad / evidencia";
       }
-
-      const selInd = document.getElementById("act-indicador");
-      const aplicables = getIndicadoresAplicables();
-      selInd.innerHTML = aplicables
-        .map(i => `<option value="${i.numero}">${obtenerEtiquetaSelectorIndicador(i)}</option>`)
-        .join("");
 
       const selResp = document.getElementById("act-responsable");
       selResp.innerHTML = `<option value="">-- Elegir miembro del equipo o escribir abajo --</option>` +
@@ -2676,33 +2778,52 @@
         if (!act) return;
         document.getElementById("modal-actividad-titulo").textContent = "Editar Actividad Asignada";
         document.getElementById("act-id").value = act.id;
-        selInd.value = String(act.indicadorNumero);
+        document.getElementById("act-indicador").value = String(act.indicadorNumero);
+        const indEditObj = INDICADORES_GUIA.find(i => i.numero === act.indicadorNumero);
+        if (indEditObj) {
+          bannerOrigen.innerHTML = `
+            <div><strong>Actividad registrada del indicador</strong></div>
+            <div class="ficha-guia-detalle">
+              <div><strong>Indicador aplicable:</strong> ${obtenerEtiquetaSelectorIndicador(indEditObj)}</div>
+              ${act.accionGuia ? `<div><strong>Acción recomendada de la guía:</strong> ${act.accionGuia}</div>` : ""}
+            </div>
+          `;
+        }
         onChangeIndicadorModal();
+        const prevEvs = Array.isArray(act.evidenciasSugeridas)
+          ? act.evidenciasSugeridas
+          : (act.evidenciaSugerida ? act.evidenciaSugerida.split(" | ").map(s => s.trim()) : []);
+        renderChecklistEvidenciasGuia(act.indicadorNumero, prevEvs);
         document.getElementById("act-titulo").value = act.titulo || "";
         document.getElementById("act-estado").value = act.estado || "pendiente";
         document.getElementById("act-responsable-texto").value = act.responsable || "";
         document.getElementById("act-fecha-entrega").value = act.fechaEntrega || "";
-        document.getElementById("act-codigo-sugerido").value = act.codigo || calcularCodigoCorrelativo(act.indicadorNumero, act.id);
-        document.getElementById("act-nombre-archivo-final").value = act.nombreArchivoPdf || "";
-        document.getElementById("act-desc-corta").value = extraerDescripcionDeNombre(act.nombreArchivoPdf);
+        const codVal = act.codigo || calcularCodigoCorrelativo(act.indicadorNumero, act.id);
+        const descVal = extraerDescripcionDeNombre(act.nombreArchivoPdf);
+        const nomVal = act.nombreArchivoPdf || "";
+        document.getElementById("act-codigo-sugerido").value = codVal;
+        document.getElementById("act-codigo-visible").value = codVal;
+        document.getElementById("act-desc-corta").value = descVal;
+        document.getElementById("act-desc-corta-visible").value = descVal;
+        document.getElementById("act-nombre-archivo-final").value = nomVal;
+        document.getElementById("act-nombre-archivo-visible").value = nomVal;
         document.getElementById("act-notas").value = act.notas || "";
       } else {
         document.getElementById("modal-actividad-titulo").textContent = origen === "guia"
           ? "Asignar Acción Recomendada de la Guía"
           : "Nueva Actividad Adicional para el Indicador";
         document.getElementById("act-id").value = "";
-        const indActualDetalle = Number(document.getElementById("sel-indicador-detalle")?.value);
-        if (indActualDetalle && aplicables.some(i => i.numero === indActualDetalle)) {
-          selInd.value = String(indActualDetalle);
-        }
         onChangeIndicadorModal();
+        renderChecklistEvidenciasGuia(indPredeterminado, []);
         document.getElementById("act-titulo").value = origen === "guia" ? accionGuiaTexto : "";
         document.getElementById("act-estado").value = "pendiente";
         document.getElementById("act-responsable-texto").value = "";
         document.getElementById("act-fecha-entrega").value = "";
-        document.getElementById("act-desc-corta").value = origen === "guia"
+        const descSug = origen === "guia"
           ? (limpiarSegmentoNombre(accionGuiaTexto.split(/\s+/).slice(0, 3).join("_")) || "Accion_Guia")
           : "";
+        document.getElementById("act-desc-corta").value = descSug;
+        document.getElementById("act-desc-corta-visible").value = descSug;
         document.getElementById("act-notas").value = "";
         actualizarNombreSugeridoPdf();
       }
@@ -2719,52 +2840,14 @@
       const ind = INDICADORES_GUIA.find(i => i.numero === num);
       if (!ind) return;
 
-      const selAcc = document.getElementById("act-accion-guia");
-      selAcc.innerHTML = `<option value="__LIBRE__">-- Redacción libre o personalizada --</option>` +
-        ind.acciones.map((acc, idx) => `<option value="${idx}">${acc}</option>`).join("");
-
-      const selEv = document.getElementById("act-evidencia-sugerida");
-      selEv.innerHTML = `<option value="__LIBRE__">-- Evidencia personalizada --</option>` +
-        ind.evidencias.map((ev, idx) => `<option value="${idx}">${ev.codigo}: ${ev.texto}</option>`).join("");
-
       const idEdit = document.getElementById("act-id").value;
       const codigo = idEdit
         ? (state.actividades.find(a => a.id === idEdit)?.codigo || calcularCodigoCorrelativo(num, idEdit))
         : calcularCodigoCorrelativo(num, null);
 
       document.getElementById("act-codigo-sugerido").value = codigo;
-      actualizarNombreSugeridoPdf();
-    }
-
-    function onChangeAccionGuia() {
-      const num = Number(document.getElementById("act-indicador").value);
-      const ind = INDICADORES_GUIA.find(i => i.numero === num);
-      const val = document.getElementById("act-accion-guia").value;
-      if (ind && val !== "__LIBRE__") {
-        const textoAcc = ind.acciones[Number(val)];
-        document.getElementById("act-titulo").value = textoAcc;
-        const palabras = textoAcc.split(/\s+/).slice(0, 3).join("_").replace(/[̀-ͯ]/g, "");
-        if (!document.getElementById("act-desc-corta").value) {
-          document.getElementById("act-desc-corta").value = palabras || "Evidencia";
-        }
-      }
-      actualizarNombreSugeridoPdf();
-    }
-
-    function onChangeEvidenciaSugerida() {
-      const num = Number(document.getElementById("act-indicador").value);
-      const ind = INDICADORES_GUIA.find(i => i.numero === num);
-      const val = document.getElementById("act-evidencia-sugerida").value;
-      if (ind && val !== "__LIBRE__") {
-        const ev = ind.evidencias[Number(val)];
-        if (ev && !document.getElementById("act-titulo").value) {
-          document.getElementById("act-titulo").value = ev.texto;
-        }
-        if (ev) {
-          const desc = ev.texto.split(/\s+/).slice(0, 3).join("_").replace(/[̀-ͯ]/g, "");
-          document.getElementById("act-desc-corta").value = desc || "Soporte";
-        }
-      }
+      const codVis = document.getElementById("act-codigo-visible");
+      if (codVis) codVis.value = codigo;
       actualizarNombreSugeridoPdf();
     }
 
@@ -2829,6 +2912,8 @@
 
       const sugerido = `${codigo}_${desc}_${anioNum}.pdf`;
       document.getElementById("act-nombre-archivo-final").value = sugerido;
+      const nomVis = document.getElementById("act-nombre-archivo-visible");
+      if (nomVis) nomVis.value = sugerido;
     }
 
     function esArchivoPdf(file) {
@@ -2905,11 +2990,10 @@
       const fechaEntrega = document.getElementById("act-fecha-entrega").value.trim();
       const notas = document.getElementById("act-notas").value.trim();
 
-      const selEvIdx = document.getElementById("act-evidencia-sugerida").value;
-      const indObj = INDICADORES_GUIA.find(i => i.numero === indicadorNumero);
-      const evidenciaSugerida = selEvIdx !== "__LIBRE__" && indObj?.evidencias[Number(selEvIdx)]
-        ? indObj.evidencias[Number(selEvIdx)].texto
-        : "";
+      const tipoOrigen = document.getElementById("act-tipo-origen").value || "adicional";
+      const seleccionadasEv = getEvidenciasSeleccionadasModal();
+      const evidenciaSugerida = seleccionadasEv.map(e => e.etiqueta).join(" | ");
+      const evidenciasSugeridasLista = seleccionadasEv.map(e => e.etiqueta);
 
       const hoy = new Date().toISOString().slice(0, 10);
 
@@ -2923,6 +3007,7 @@
             codigo,
             titulo,
             evidenciaSugerida: evidenciaSugerida || state.actividades[idx].evidenciaSugerida,
+            evidenciasSugeridas: evidenciasSugeridasLista.length ? evidenciasSugeridasLista : state.actividades[idx].evidenciasSugeridas,
             responsable,
             fechaEntrega,
             nombreArchivoPdf: nombreFinal || state.actividades[idx].nombreArchivoPdf,
@@ -2942,15 +3027,16 @@
           planId: plan.id,
           indicadorNumero,
           codigo,
-          accionGuia: "",
+          accionGuia: tipoOrigen === "guia" ? titulo : "",
           titulo,
           evidenciaSugerida,
+          evidenciasSugeridas: evidenciasSugeridasLista,
           responsable,
           fechaEntrega,
-          nombreArchivoPdf: archivoPdfTemporal ? nombreFinal : (nombreFinal || ""),
-          tamanoPdfKb: archivoPdfTemporal ? Math.max(1, Math.round(archivoPdfTemporal.size / 1024)) : 0,
-          estado,
-          notas,
+          nombreArchivoPdf: tipoOrigen === "guia" ? "" : (archivoPdfTemporal ? nombreFinal : (nombreFinal || "")),
+          tamanoPdfKb: tipoOrigen === "guia" ? 0 : (archivoPdfTemporal ? Math.max(1, Math.round(archivoPdfTemporal.size / 1024)) : 0),
+          estado: tipoOrigen === "guia" ? "pendiente" : estado,
+          notas: tipoOrigen === "guia" ? "" : notas,
           actualizadoEn: hoy
         };
         const supaIdCreado = await guardarActividadSupa(nuevaActObj, false);
