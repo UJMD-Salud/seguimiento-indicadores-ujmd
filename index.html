@@ -1407,7 +1407,7 @@
           { codigo: "CD-I3-01", texto: "Matriz de planificación de actividades de contacto con el entorno profesional", criterio: "Debe identificar las asignaturas que permiten al estudiantado establecer contacto con el entorno profesional, el tipo de actividad y el ciclo académico en que se realizan." },
           { codigo: "CD-I3-02", texto: "Informe de actividades de contacto con el entorno profesional (Debe ser elaborado por la Unidad Académica)", criterio: "Debe permitir verificar la realización de las actividades y la participación del estudiantado." },
           { codigo: "CD-I3-03", texto: "Convenios con entidades externas (Deben ser proporcionados por la Unidad Académica)", criterio: "Constituyen evidencia de soporte de los mecanismos de vinculación, cuando corresponda." },
-          { codigo: "CD-I3-04", texto: "Evidencias de soporte (Deben ser elaboradas por la Unidad Académica)", criterio: "Fotografías de las actividades o capturas de pantalla de reuniones virtuales, integradas en un documento PDF, que corroboren la realización de las actividades de contacto con el entorno profesional. Por sí solas, no sustituyen las evidencias principales." }
+          { codigo: "CD-I3-04", texto: "Evidencias de soporte (Deben ser elaboradas por la Unidad Académica)", criterio: "Fotografías de las actividades o capturas de pantalla de reuniones virtuales, integradas en un documento PDF, que corroboren la realización de las actividades de contacto con el entorno profesional. Por sí solas, no sustituyen la evidencia principal." }
         ]
       },
       {
@@ -1538,10 +1538,7 @@
 
     const ESTADO_INICIAL = {
       sessionUser: null,
-      anios: [
-        { id: "anio-2026", anio: 2026, etiqueta: "Seguimiento Anual 2026", cerrado: false },
-
-      ],
+      anios: [],
       planes: [],
       selectedAnioId: "",
       selectedPlanId: "",
@@ -1845,6 +1842,62 @@
       }
     }
 
+    const EVIDENCIAS_BUCKET = "evidencias-pdf";
+
+    async function subirPdfASupabaseStorage(file, actId, nombreArchivo, actObj) {
+      if (!supabaseClient || !file || !nombreArchivo) return null;
+      const anioObj = state.anios.find(a => a.id === actObj?.anioId) || getAnioSeleccionado();
+      const planObj = state.planes.find(p => p.id === actObj?.planId) || getPlanSeleccionado();
+      const indObj = INDICADORES_GUIA.find(i => i.numero === Number(actObj?.indicadorNumero));
+      const rutaCarpeta = construirRutaCarpetaConContexto(actObj, anioObj, planObj, indObj);
+      const rutaStorage = `${rutaCarpeta}/${nombreArchivo}`;
+
+      try {
+        const { error } = await supabaseClient.storage
+          .from(EVIDENCIAS_BUCKET)
+          .upload(rutaStorage, file, {
+            contentType: "application/pdf",
+            upsert: true
+          });
+        if (error) {
+          console.warn("No se pudo subir PDF a Storage:", error.message);
+          return null;
+        }
+        return rutaStorage;
+      } catch (err) {
+        console.warn("Error subiendo PDF a Storage:", err);
+        return null;
+      }
+    }
+
+    async function descargarPdfDesdeStorage(act) {
+      if (state.pdfBinaries[act.id]?.buffer) {
+        return state.pdfBinaries[act.id].buffer;
+      }
+      if (!supabaseClient) return null;
+      const candidates = [
+        act.rutaStorage,
+        act.nombreArchivoPdf && `${construirRutaCarpeta(act)}/${act.nombreArchivoPdf}`
+      ].filter(Boolean);
+
+      for (const pathKey of candidates) {
+        try {
+          const { data, error } = await supabaseClient.storage
+            .from(EVIDENCIAS_BUCKET)
+            .download(pathKey);
+          if (!error && data && typeof data.arrayBuffer === "function") {
+            const buf = await data.arrayBuffer();
+            state.pdfBinaries[act.id] = {
+              fileName: act.nombreArchivoPdf || pathKey.split("/").pop(),
+              buffer: buf
+            };
+            return buf;
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
     async function sincronizarActividadesSupa() {
       if (!supabaseClient) return false;
       try {
@@ -1852,7 +1905,11 @@
           .from("actividades_evidencias")
           .select("*")
           .order("actualizado_en", { ascending: false });
-        if (error || !Array.isArray(data)) return false;
+        if (error) {
+          console.warn("Error leyendo actividades_evidencias:", error.message);
+          return false;
+        }
+        if (!Array.isArray(data)) return false;
 
         const mapaNumPorUuid = {};
         try {
@@ -1880,18 +1937,27 @@
             String(remotosPlanMap[p.id]?.id_supa ?? p.id) === String(row.plan_estudio_id ?? row.plan_id ?? "")
           ) || getPlanSeleccionado();
 
+          const rawUrlOrPath = String(row.url_evidencia_drive || "").trim();
+          const esRutaStorage = rawUrlOrPath.includes("/") && !/^https?:\/\//i.test(rawUrlOrPath);
+          const nombrePdf = row.nombre_archivo_pdf
+            ? String(row.nombre_archivo_pdf).trim()
+            : (esRutaStorage ? rawUrlOrPath.split("/").pop() : rawUrlOrPath);
+
           return {
             id: String(row.id ?? `act-supa-${idx}`),
-            anioId: anioMatch?.id || state.selectedAnioId,
-            planId: planMatch?.id || state.selectedPlanId,
+            anioId: anioMatch?.id || state.selectedAnioId || "",
+            planId: planMatch?.id || state.selectedPlanId || "",
             indicadorNumero: indNum || 1,
             codigo: row.codigo_evidencia ?? row.codigo ?? "",
             accionGuia: row.accion_guia ?? "",
+            accionesVinculadas: Array.isArray(row.acciones_vinculadas) ? row.acciones_vinculadas : [],
+            tipoEvidenciaGuia: row.tipo_evidencia_guia ?? "",
             titulo: row.actividad_evidencia ?? row.titulo ?? "Actividad",
-            evidenciaSugerida: row.evidencia_sugerida ?? "",
+            evidenciaSugerida: row.evidencia_sugerida ?? row.tipo_evidencia_guia ?? "",
             responsable: row.responsable_nombre ?? row.responsable ?? "",
             fechaEntrega: row.fecha_meta ? String(row.fecha_meta).slice(0, 10) : (row.fecha_entrega ?? ""),
-            nombreArchivoPdf: row.nombre_archivo_pdf ?? row.url_evidencia_drive ?? "",
+            nombreArchivoPdf: nombrePdf,
+            rutaStorage: row.ruta_storage || (esRutaStorage ? rawUrlOrPath : ""),
             tamanoPdfKb: Number(row.tamano_pdf_kb ?? 0),
             estado: normalizarEstadoEvidencia(row.estado),
             notas: row.criterio_tecnico_notas ?? row.notas ?? "",
@@ -1899,11 +1965,7 @@
           };
         });
 
-        if (mapeadas.length > 0) {
-          const idsSupa = new Set(mapeadas.map(m => m.id));
-          const soloLocales = state.actividades.filter(a => !idsSupa.has(a.id) && a.id.startsWith("act-"));
-          state.actividades = [...mapeadas, ...soloLocales];
-        }
+        state.actividades = mapeadas;
         return true;
       } catch (err) {
         console.warn("Error leyendo actividades_evidencias:", err);
@@ -1932,7 +1994,7 @@
         actividad_evidencia: actObj.titulo,
         responsable_nombre: actObj.responsable || null,
         estado: actObj.estado,
-        url_evidencia_drive: actObj.nombreArchivoPdf || null,
+        url_evidencia_drive: actObj.rutaStorage || actObj.nombreArchivoPdf || null,
         criterio_tecnico_notas: actObj.notas || null,
         actualizado_en: new Date().toISOString()
       };
@@ -1945,21 +2007,44 @@
         basePayload.anio_seguimiento = Number(anioObj.anio);
       }
 
-      if (isUpdate && /^[0-9a-fA-F-]{36}$/.test(String(actObj.id))) {
-        const { data, error } = await supabaseClient
-          .from("actividades_evidencias")
-          .update(basePayload)
-          .eq("id", actObj.id)
-          .select()
-          .maybeSingle();
-        if (!error && data) return String(data.id);
-      } else if (basePayload.plan_estudio_id && basePayload.indicador_id) {
-        const { data, error } = await supabaseClient
-          .from("actividades_evidencias")
-          .insert(basePayload)
-          .select()
-          .maybeSingle();
-        if (!error && data) return String(data.id);
+      const extendedPayload = {
+        ...basePayload,
+        fecha_entrega: actObj.fechaEntrega || null,
+        accion_guia: actObj.accionGuia || null,
+        acciones_vinculadas: Array.isArray(actObj.accionesVinculadas) ? actObj.accionesVinculadas : [],
+        tipo_evidencia_guia: actObj.tipoEvidenciaGuia || null,
+        nombre_archivo_pdf: actObj.nombreArchivoPdf || null,
+        ruta_storage: actObj.rutaStorage || null,
+        tamano_pdf_kb: Number(actObj.tamanoPdfKb || 0)
+      };
+
+      const payloadsToTry = [extendedPayload, basePayload];
+
+      for (const payload of payloadsToTry) {
+        if (isUpdate && /^[0-9a-fA-F-]{36}$/.test(String(actObj.id))) {
+          const { data, error } = await supabaseClient
+            .from("actividades_evidencias")
+            .update(payload)
+            .eq("id", actObj.id)
+            .select()
+            .maybeSingle();
+          if (!error && data) return String(data.id);
+          if (error && !/column|schema cache/i.test(error.message || "")) {
+            showToast(`Supabase (actividades_evidencias): ${error.message}`, "err");
+            return null;
+          }
+        } else if (payload.plan_estudio_id && payload.indicador_id) {
+          const { data, error } = await supabaseClient
+            .from("actividades_evidencias")
+            .insert(payload)
+            .select()
+            .maybeSingle();
+          if (!error && data) return String(data.id);
+          if (error && !/column|schema cache/i.test(error.message || "")) {
+            showToast(`Supabase (actividades_evidencias): ${error.message}`, "err");
+            return null;
+          }
+        }
       }
       return null;
     }
@@ -1995,14 +2080,14 @@
       const esAdmin = u.rol === "admin_informacion" || u.rol === "disenador_sistema";
       document.getElementById("tab-btn-admin").classList.toggle("hidden", !esAdmin);
 
-    try {
+      try {
         await sincronizarTodoDesdeSupabase();
-        poblarSelectoresBase();
-        renderTodo();
-        renderAdmin();
       } catch (err) {
         console.warn("Sincronización remota con advertencia:", err);
       }
+      poblarSelectoresBase();
+      renderTodo();
+      renderAdmin();
     }
 
     function etiquetaRol(rol) {
@@ -2077,10 +2162,11 @@
     function getActividadesContexto() {
       const anio = getAnioSeleccionado();
       const plan = getPlanSeleccionado();
+      if (!anio || !plan) return [];
       const aplicablesNums = new Set(getIndicadoresAplicables().map(i => i.numero));
       return state.actividades.filter(a =>
-        a.anioId === anio?.id &&
-        a.planId === plan?.id &&
+        a.anioId === anio.id &&
+        a.planId === plan.id &&
         aplicablesNums.has(a.indicadorNumero)
       );
     }
@@ -2151,7 +2237,21 @@ async function onChangeAnio() {
     function renderTodo() {
       const anio = getAnioSeleccionado();
       const plan = getPlanSeleccionado();
-      if (!anio || !plan) return;
+      if (!anio || !plan) {
+        document.getElementById("ctx-anio").textContent = anio ? `${anio.anio} (${anio.etiqueta})` : "Sin año registrado";
+        document.getElementById("ctx-estado-anio").textContent = "";
+        document.getElementById("ctx-plan").textContent = plan ? plan.nombre : "Sin plan registrado";
+        document.getElementById("ctx-intervencion").textContent = "—";
+        document.getElementById("ctx-instrumento").textContent = "—";
+        document.getElementById("norma-banner").innerHTML =
+          "<strong>Base de datos limpia:</strong> Registre un año de gestión y una carrera/plan de estudio en la pestaña <strong>5. Administración y Usuarios</strong> (o directamente en Supabase) para comenzar.";
+        document.getElementById("tbody-resumen-indicadores").innerHTML =
+          `<tr><td colspan="9" class="text-muted">Seleccione o cree un año de gestión y un plan de estudio para ver el resumen.</td></tr>`;
+        renderKpis();
+        renderTablaActividades();
+        renderExportacion();
+        return;
+      }
 
       const instrumento = getInstrumentoReferencia(plan.intervencion);
 
@@ -2625,16 +2725,20 @@ async function onChangeAnio() {
         actualizadoEn: hoy
       };
 
-      await guardarActividadSupa(actualizada, true);
-      state.actividades[idx] = actualizada;
-
       if (archivoPdfEvidenciaTemporal && nombreFinal) {
         const buffer = await archivoPdfEvidenciaTemporal.arrayBuffer();
         state.pdfBinaries[actId] = {
           fileName: nombreFinal,
           buffer
         };
+        const subidoPath = await subirPdfASupabaseStorage(archivoPdfEvidenciaTemporal, actId, nombreFinal, actualizada);
+        if (subidoPath) {
+          actualizada.rutaStorage = subidoPath;
+        }
       }
+
+      await guardarActividadSupa(actualizada, true);
+      state.actividades[idx] = actualizada;
 
       guardarEstadoLocal();
       cerrarModalEvidencia();
@@ -3276,6 +3380,12 @@ async function onChangeAnio() {
           fileName: nombreFinal,
           buffer
         };
+        const actGuardada = state.actividades.find(a => a.id === actId);
+        const subidoPath = await subirPdfASupabaseStorage(archivoPdfTemporal, actId, nombreFinal, actGuardada);
+        if (subidoPath && actGuardada) {
+          actGuardada.rutaStorage = subidoPath;
+          await guardarActividadSupa(actGuardada, /^[0-9a-fA-F-]{36}$/.test(String(actId)));
+        }
       }
 
       guardarEstadoLocal();
@@ -3301,14 +3411,18 @@ async function onChangeAnio() {
     // =========================================================================
     // EXPORTACIÓN DE ESTRUCTURA DE CARPETAS (.ZIP) E ÍNDICE (.CSV)
     // =========================================================================
+    function construirRutaCarpetaConContexto(act, anioObj, planObj, indObj) {
+      const carreraFolder = limpiarSegmentoNombre(planObj?.nombre || "Carrera");
+      const catFolder = limpiarSegmentoNombre(indObj?.categoria || `Categoria_${indObj?.codigoCat || "General"}`);
+      const indFolder = `Indicador_${act.indicadorNumero}`;
+      return `${anioObj?.anio || 2026}/${carreraFolder}/${catFolder}/${indFolder}`;
+    }
+
     function construirRutaCarpeta(act) {
       const anio = getAnioSeleccionado();
       const plan = getPlanSeleccionado();
       const ind = INDICADORES_GUIA.find(i => i.numero === act.indicadorNumero);
-      const carreraFolder = limpiarSegmentoNombre(plan?.nombre || "Carrera");
-      const catFolder = limpiarSegmentoNombre(ind?.categoria || `Categoria_${ind?.codigoCat || "General"}`);
-      const indFolder = `Indicador_${act.indicadorNumero}`;
-      return `${anio?.anio || 2026}/${carreraFolder}/${catFolder}/${indFolder}`;
+      return construirRutaCarpetaConContexto(act, anio, plan, ind);
     }
 
     function renderExportacion() {
@@ -3347,8 +3461,8 @@ async function onChangeAnio() {
             <td class="mono"><strong>${act.nombreArchivoPdf || "Sin_archivo.pdf"}</strong></td>
             <td>${act.responsable || "—"}</td>
             <td>${badgeEstado(act.estado)}</td>
-            <td>${tieneBinario
-              ? '<span style="color:var(--ok); font-weight:600;">PDF listo en sesión (.ZIP)</span>'
+            <td>${tieneBinario || act.rutaStorage
+              ? '<span style="color:var(--ok); font-weight:600;">PDF disponible para .ZIP</span>'
               : act.nombreArchivoPdf
                 ? '<span class="hint">Referencia registrada (adjunte PDF para incluir binario)</span>'
                 : '<span class="text-muted">Sin archivo</span>'}</td>
@@ -3405,9 +3519,9 @@ async function onChangeAnio() {
           `[${act.estado.toUpperCase()}] ${rutaCompleta} | Responsable: ${act.responsable || "N/D"} | Actividad: ${act.titulo}`
         );
 
-        const bin = state.pdfBinaries[act.id];
-        if (bin && bin.buffer) {
-          rootFolder.file(rutaCompleta, bin.buffer);
+        const bufferDescargado = await descargarPdfDesdeStorage(act);
+        if (bufferDescargado) {
+          rootFolder.file(rutaCompleta, bufferDescargado);
           binariosIncluidos++;
         } else {
           rootFolder.file(`${rutaCompleta}.referencia.txt`,
@@ -3420,7 +3534,8 @@ Notas: ${act.notas || ""}`
         }
       }
 
-      rootFolder.file(`${anio.anio}/INDICE_EVIDENCIAS_${anio.anio}.txt`, lineasIndice.join("\n"));
+      rootFolder.file(`${anio.anio}/INDICE_EVIDENCIAS_${anio.anio}.txt`, lineasIndice.join("
+"));
 
       const blob = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(blob);
@@ -3470,7 +3585,8 @@ Notas: ${act.notas || ""}`
 
       const csvContent = [encabezados, ...filas]
         .map(row => row.map(cell => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
-        .join("\n");
+        .join("
+");
 
       const blob = new Blob(["﻿" + csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
