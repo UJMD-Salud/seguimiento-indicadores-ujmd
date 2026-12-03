@@ -399,6 +399,60 @@
     }
     .modal-header h3 { margin: 0; font-size: 1.05rem; color: var(--primary); }
 
+
+    .evidencias-guia-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #eef4f7;
+      border: 1px solid #c9dbe4;
+      border-left: 3px solid #2b6777;
+    }
+    .evidencias-guia-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      color: #1f4e5f;
+      letter-spacing: 0.2px;
+    }
+    .evidencias-guia-lista {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.78rem;
+      line-height: 1.42;
+      color: #243b4a;
+    }
+    .evidencias-guia-lista li {
+      margin-bottom: 5px;
+    }
+    .evidencias-guia-lista li:last-child {
+      margin-bottom: 0;
+    }
+    .evidencia-criterio-txt {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.75rem;
+      color: #466375;
+    }
+    .banner-adicional {
+      background: #f0f6fa;
+      border: 1px solid #c6d9e6;
+      border-left: 4px solid #2b6777;
+      color: #1d3c52;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+    }
+    .contexto-act-box {
+      background: #f2f6f9;
+      border: 1px solid #cbd8e3;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+    }
+
     .hidden { display: none !important; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }
     .text-muted { color: var(--muted); }
@@ -536,17 +590,17 @@
             <thead>
               <tr>
                 <th rowspan="2">Categoría</th>
-                <th rowspan="2">Indicadores de seguimiento</th>
+                <th rowspan="2">Indicador</th>
                 <th rowspan="2">Instrumento de referencia</th>
                 <th rowspan="2">Actividades / Acciones</th>
                 <th rowspan="2">Responsables</th>
-                <th colspan="3" style="text-align:center; border-bottom:1px solid var(--border-strong);">Estado de evidencias asociadas</th>
-                <th rowspan="2"> </th>
+                <th colspan="3" style="text-align:center; border-bottom:1px solid var(--border-strong);">Estado de las evidencias asociadas</th>
+                <th rowspan="2">Acción</th>
               </tr>
               <tr>
-                <th style="text-align:center; font-size:0.65rem; font-weight:400; text-transform:none; background:#f1f5f9;">Pendiente</th>
-                <th style="text-align:center; font-size:0.65rem; font-weight:400; text-transform:none; background:#f1f5f9; white-space:nowrap; min-width:85px;">En proceso</th>
-                <th style="text-align:center; font-size:0.65rem; font-weight:400; text-transform:none; background:#f1f5f9;">Listo</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9;">Pendiente</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9;">En proceso</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9;">Listo</th>
               </tr>
             </thead>
             <tbody id="tbody-resumen-indicadores"></tbody>
@@ -572,8 +626,8 @@
           </div>
           <div id="ficha-indicador" class="guide-box"></div>
           <div class="flex-between">
-            <button class="btn-primary" id="btn-nueva-desde-ind" onclick="abrirModalActividad()">
-              + Nueva actividad / evidencia para este indicador
+            <button class="btn-primary" id="btn-nueva-desde-ind" onclick="abrirModalActividadAdicional()">
+              + Nueva actividad adicional para este indicador
             </button>
             <button class="btn-outline btn-sm" onclick="cambiarTab('tab-actividades')">Ir a tabla completa de evidencias →</button>
           </div>
@@ -657,7 +711,12 @@
           </div>
         </div>
 
-        <div id="estado-ciclo-aviso" class="alert alert-info"></div>
+        <div class="flex-between mb-2" style="margin-bottom:10px;">
+          <div id="estado-ciclo-aviso" class="alert alert-info" style="margin-bottom:0; flex:1;"></div>
+          <button class="btn-accent btn-sm" id="btn-cargar-evidencia-tab" onclick="abrirModalEvidencia()">
+            + Cargar / gestionar evidencia de actividad
+          </button>
+        </div>
 
         <div class="table-wrap">
           <table>
@@ -926,6 +985,8 @@
 
       <form id="form-actividad" onsubmit="guardarActividad(event)">
         <input type="hidden" id="act-id" />
+        <input type="hidden" id="act-tipo-origen" value="adicional" />
+        <div id="banner-origen-actividad" class="banner-adicional hidden"></div>
 
         <div class="grid-2">
           <div class="field">
@@ -1024,6 +1085,83 @@
     </div>
   </div>
 
+
+  <!-- ========================================================== -->
+  <!-- MODAL EXCLUSIVO: CARGAR / GESTIONAR EVIDENCIA DE ACTIVIDAD -->
+  <!-- ========================================================== -->
+  <div id="modal-evidencia" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-evidencia-titulo">Cargar / Gestionar Evidencia de Actividad</h3>
+        <button class="btn-outline btn-sm" onclick="cerrarModalEvidencia()">✕</button>
+      </div>
+
+      <form id="form-evidencia" onsubmit="guardarEvidenciaExclusiva(event)">
+        <input type="hidden" id="ev-actividad-id" />
+
+        <div class="field">
+          <label for="ev-sel-actividad">Actividad asignada (requisito previo para cargar evidencia)</label>
+          <select id="ev-sel-actividad" onchange="onChangeActividadEvidencia()" required></select>
+          <div class="hint">Toda evidencia se asocia a una actividad previamente asignada a un responsable o rol.</div>
+        </div>
+
+        <div id="ev-contexto-actividad" class="contexto-act-box"></div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="ev-estado">Estado de la evidencia</label>
+            <select id="ev-estado">
+              <option value="pendiente">Pendiente (sin evidencia cargada aún)</option>
+              <option value="en_proceso">En proceso (evidencia parcial o por actualizar)</option>
+              <option value="listo">Listo (evidencia definitiva cargada)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ev-codigo-sugerido">Código correlativo de evidencia</label>
+            <input id="ev-codigo-sugerido" type="text" class="mono" readonly />
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--surface-alt); padding:14px; margin-bottom:14px;">
+          <label style="font-weight:700; color:var(--primary); display:block; margin-bottom:8px;">
+            Archivo PDF de Evidencia y Nomenclatura Sugerida
+          </label>
+
+          <div id="ev-pdf-dropzone" class="dropzone" onclick="document.getElementById('ev-pdf-file').click()">
+            <strong>Arrastre aquí su archivo PDF o haga clic para seleccionarlo</strong>
+            <span class="hint">Solo se admiten archivos .PDF (según Guía del Sistema Innovado — UJMD)</span>
+            <input id="ev-pdf-file" type="file" accept="application/pdf,.pdf" class="hidden" onchange="procesarArchivoPdfEvidencia(this.files[0])" />
+          </div>
+          <div id="ev-pdf-error-msg" class="alert alert-err mt-2 hidden"></div>
+
+          <div class="grid-2 mt-3">
+            <div class="field">
+              <label for="ev-desc-corta">Descripción breve (editable antes de validar)</label>
+              <input id="ev-desc-corta" type="text" placeholder="Ej. Acta_Reunion_Docentes" oninput="actualizarNombreSugeridoEvidencia()" />
+            </div>
+            <div class="field">
+              <label for="ev-nombre-archivo-final">Nombre completo sugerido del archivo PDF (editable)</label>
+              <input id="ev-nombre-archivo-final" type="text" class="mono" required placeholder="CD-I1-01_Acta_Reunion_2026.pdf" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ev-notas">Notas / Observaciones de la evidencia</label>
+          <textarea id="ev-notas" placeholder="Observaciones sobre la completitud o actualización de la evidencia..."></textarea>
+        </div>
+
+        <div class="flex-between">
+          <span class="hint" id="modal-ev-context-hint"></span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-outline" onclick="cerrarModalEvidencia()">Cancelar</button>
+            <button type="submit" class="btn-accent" id="btn-guardar-evidencia">Guardar evidencia</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL DE ESCALAMIENTO A SUPABASE -->
   <div id="modal-escalamiento" class="modal-backdrop">
     <div class="modal" style="max-width:520px;">
@@ -1088,8 +1226,10 @@
           "Aplicar este mecanismo cuando se implemente un nuevo Plan de Estudio o se incorpore nuevo personal docente."
         ],
         evidencias: [
-          { codigo: "CD-I1-01", texto: "Acta de reunión o jornada de socialización del Plan de Estudio con firma/asistencia" },
-          { codigo: "CD-I1-02", texto: "Registro o constancia de entrega de programas de asignatura al personal docente" }
+          { codigo: "CD-I1-01", texto: "Agenda de la reunión", criterio: "Debe evidenciar la realización de la actividad y el abordaje del contenido del Plan de Estudio con el personal docente." },
+          { codigo: "CD-I1-02", texto: "Lista de asistencia", criterio: "Debe permitir identificar al personal docente participante." },
+          { codigo: "CD-I1-03", texto: "Presentación en PowerPoint (formato PDF) (Debe ser elaborada por la Unidad Académica)", criterio: "Debe evidenciar los aspectos del Plan de Estudio abordados." },
+          { codigo: "CD-I1-04", texto: "Evidencias de soporte (Deben ser elaboradas por la Unidad Académica)", criterio: "Fotografías de la actividad o capturas de pantalla de reuniones virtuales, integradas en un documento PDF, que corroboren su realización. Por sí solas, no sustituyen la evidencia principal." }
         ]
       },
       {
@@ -1107,7 +1247,10 @@
           "Mantener este mecanismo como parte de las prácticas de la Unidad Académica, especialmente al implementar un nuevo Plan de Estudio o incorporar nuevo personal docente."
         ],
         evidencias: [
-          { codigo: "CD-I2-01", texto: "Agenda, presentación o memoria de sesión sobre problemáticas socioeconómicas de la carrera" }
+          { codigo: "CD-I2-01", texto: "Agenda de la reunión", criterio: "Debe evidenciar la realización de la actividad y hacer referencia a la presentación o análisis de las problemáticas sociales y económicas de la carrera." },
+          { codigo: "CD-I2-02", texto: "Presentación en PowerPoint (formato PDF) (Debe ser elaborada por la Unidad Académica)", criterio: "Debe contener las problemáticas sociales y económicas abordadas con el personal docente." },
+          { codigo: "CD-I2-03", texto: "Lista de asistencia", criterio: "Debe permitir identificar al personal docente participante." },
+          { codigo: "CD-I2-04", texto: "Evidencias de soporte (Deben ser elaboradas por la Unidad Académica)", criterio: "Fotografías de la actividad o capturas de pantalla de reuniones virtuales, integradas en un documento PDF, que corroboren su realización. Por sí solas, no sustituyen la evidencia principal." }
         ]
       },
       {
@@ -1126,7 +1269,10 @@
           "Mantener información organizada que permita identificar las actividades realizadas, las asignaturas en las que se desarrollan y la participación del estudiantado."
         ],
         evidencias: [
-          { codigo: "CD-I3-01", texto: "Informe o registro de actividades de contacto del estudiantado con el entorno" }
+          { codigo: "CD-I3-01", texto: "Matriz de planificación de actividades de contacto con el entorno profesional", criterio: "Debe identificar las asignaturas que permiten al estudiantado establecer contacto con el entorno profesional, el tipo de actividad y el ciclo académico en que se realizan." },
+          { codigo: "CD-I3-02", texto: "Informe de actividades de contacto con el entorno profesional (Debe ser elaborado por la Unidad Académica)", criterio: "Debe permitir verificar la realización de las actividades y la participación del estudiantado." },
+          { codigo: "CD-I3-03", texto: "Convenios con entidades externas (Deben ser proporcionados por la Unidad Académica)", criterio: "Constituyen evidencia de soporte de los mecanismos de vinculación, cuando corresponda." },
+          { codigo: "CD-I3-04", texto: "Evidencias de soporte (Deben ser elaboradas por la Unidad Académica)", criterio: "Fotografías de las actividades o capturas de pantalla de reuniones virtuales, integradas en un documento PDF, que corroboren la realización de las actividades de contacto con el entorno profesional. Por sí solas, no sustituyen las evidencias principales." }
         ]
       },
       {
@@ -1144,8 +1290,8 @@
           "Documentar los resultados y actividades periódicas de vinculación con el entorno."
         ],
         evidencias: [
-          { codigo: "VE-I4-01", texto: "Matriz de procesos de vinculación con actores sociales y económicos en los ámbitos de la carrera" },
-          { codigo: "VE-I4-02", texto: "Evidencias de soporte (fotografías o capturas de pantalla de reuniones virtuales en PDF)" }
+          { codigo: "VE-I4-01", texto: "Matriz de procesos de vinculación con actores sociales y económicos en los ámbitos de la carrera", criterio: "Debe evidenciar los procesos de vinculación desarrollados de manera periódica con actores sociales y económicos en los ámbitos de la carrera, incluyendo las actividades de vinculación social, investigación con actores externos y extensión o proyección social realizadas durante el período, así como las fechas, actores participantes y principales resultados o aportes." },
+          { codigo: "VE-I4-02", texto: "Evidencias de soporte (Deben ser elaboradas por la Unidad Académica)", criterio: "Fotografías de las actividades o capturas de pantalla de reuniones virtuales, integradas en un documento PDF, que corroboren la realización de las actividades de vinculación. Por sí solas, no sustituyen la evidencia principal." }
         ]
       },
       {
@@ -1163,9 +1309,9 @@
           "Consolidar datos de inserción y trayectoria de graduados de la carrera."
         ],
         evidencias: [
-          { codigo: "SG-I5-01", texto: "Instrumento para recopilar información actualizada sobre graduados" },
-          { codigo: "SG-I5-02", texto: "Registro de actualización de graduados" },
-          { codigo: "SG-I5-03", texto: "Matriz de seguimiento a graduados" }
+          { codigo: "SG-I5-01", texto: "Instrumento para recopilar información actualizada sobre graduados (Debe ser elaborado por la Unidad Académica)", criterio: "Debe permitir recopilar y actualizar información de los graduados que facilite el seguimiento de su trayectoria académica y laboral, indicando la fecha de actualización." },
+          { codigo: "SG-I5-02", texto: "Registro de actualización de graduados", criterio: "Debe evidenciar que la Unidad Académica mantiene actualizada la información de sus graduados, indicando el período de actualización y la cantidad de registros actualizados." },
+          { codigo: "SG-I5-03", texto: "Matriz de seguimiento a graduados (Debe ser elaborada por la Unidad Académica)", criterio: "Debe evidenciar las actividades de seguimiento realizadas y los principales resultados obtenidos sobre la trayectoria académica y laboral de los graduados." }
         ]
       },
       {
@@ -1184,7 +1330,8 @@
           "Sistematizar y analizar los resultados obtenidos para identificar el nivel de satisfacción de los graduados con la formación recibida, así como sus principales fortalezas y aspectos por mejorar."
         ],
         evidencias: [
-          { codigo: "SG-I6-01", texto: "Informe de resultados de satisfacción de graduados con la formación recibida" }
+          { codigo: "SG-I6-01", texto: "Instrumento de medición de satisfacción de graduados (Debe ser elaborado por la Unidad Académica)", criterio: "Debe permitir recopilar la percepción de los graduados sobre la formación recibida y su utilidad para el desempeño profesional." },
+          { codigo: "SG-I6-02", texto: "Matriz de resultados de satisfacción de graduados", criterio: "Debe presentar los principales resultados obtenidos de la medición de satisfacción y, cuando corresponda, los aspectos identificados para la mejora de la formación." }
         ]
       },
       {
@@ -1204,7 +1351,8 @@
           "Documentar las decisiones o cambios realizados a partir de la retroalimentación recibida."
         ],
         evidencias: [
-          { codigo: "SG-I7-01", texto: "Matriz de retroalimentación de estudiantes activos y graduados" }
+          { codigo: "SG-I7-01", texto: "Matriz de retroalimentación de estudiantes activos y graduados", criterio: "Debe presentar las opiniones, necesidades y propuestas de estudiantes activos y graduados recopiladas a partir de las consultas realizadas y documentadas, entre otras fuentes, en el Informe de análisis de contexto interno y externo elaborado por la DDSC, así como su relación con los aspectos de la carrera que requieren revisión o actualización." },
+          { codigo: "SG-I7-02", texto: "Matriz de incorporación de aportes a la actualización de la carrera", criterio: "Debe evidenciar cómo las opiniones, necesidades y propuestas de estudiantes activos y graduados fueron consideradas en las decisiones relacionadas con la actualización o rediseño de la carrera y, cuando corresponda, su incorporación en los cambios realizados." }
         ]
       },
       {
@@ -1222,7 +1370,7 @@
           "Comunicar y registrar las responsabilidades de seguimiento en la Unidad Académica."
         ],
         evidencias: [
-          { codigo: "PI-I8-01", texto: "Acuerdo, memorándum o acta de designación del responsable de seguimiento" }
+          { codigo: "PI-I8-01", texto: "Acuerdo, memorándum o acta de designación del responsable de seguimiento", criterio: "Debe evidenciar la delegación formal de la persona o unidad responsable del seguimiento del Plan de Implementación o de la programación de actividades." }
         ]
       },
       {
@@ -1242,8 +1390,8 @@
           "Verificar la disponibilidad de los recursos previstos, incluyendo bibliografía, licencias, equipamiento, laboratorios y otros recursos educacionales."
         ],
         evidencias: [
-          { codigo: "PI-I9-01", texto: "Matriz de seguimiento de actividades del Plan de Implementación o programación de actividades" },
-          { codigo: "PI-I9-02", texto: "Plan de compra gradual de bibliografía, licencias y recursos educacionales" }
+          { codigo: "PI-I9-01", texto: "Matriz de seguimiento de actividades del Plan de Implementación (carrera nueva) o programación de actividades (carrera actualizada o rediseñada) (Debe ser elaborada por la Unidad Académica)", criterio: "Debe permitir identificar las actividades programadas, los períodos establecidos para su ejecución, el estado de cumplimiento y las observaciones correspondientes." },
+          { codigo: "PI-I9-02", texto: "Plan de compra gradual de bibliografía, licencias y recursos educacionales (Su seguimiento corresponde a la Unidad Académica)", criterio: "Debe permitir identificar los recursos previstos, los períodos establecidos para su adquisición y los documentos que evidencien su adquisición." }
         ]
       }
     ];
@@ -2031,7 +2179,7 @@
             <td style="text-align:center;"><strong>${proc}</strong></td>
             <td style="text-align:center;"><strong>${listo}</strong></td>
             <td>
-              <button class="btn-outline btn-sm" onclick="irAIndicador(${ind.numero})">Revisar</button>
+              <button class="btn-outline btn-sm" onclick="irAIndicador(${ind.numero})">Inspectar</button>
             </td>
           </tr>
         `;
@@ -2082,11 +2230,20 @@
       `;
 
       document.getElementById("lista-guia-indicador").innerHTML = `
-        <div class="guide-box" style="background:var(--surface-alt); border-color:var(--border);">
+        <div class="guide-box" style="background:var(--surface-alt); border-color:var(--border); margin-bottom:10px;">
           <h4>Acciones recomendadas en la guía</h4>
           <ul>${ind.acciones.map(a => `<li>${a}</li>`).join("")}</ul>
-          <h4>Evidencias sugeridas</h4>
-          <ul>${ind.evidencias.map(ev => `<li><span class="mono">${ev.codigo}</span>: ${ev.texto}</li>`).join("")}</ul>
+        </div>
+        <div class="evidencias-guia-box">
+          <h4>Evidencias sugeridas en la guía</h4>
+          <ul class="evidencias-guia-lista">
+            ${ind.evidencias.map(ev => `
+              <li>
+                <span class="mono"><strong>${ev.codigo}</strong></span>: <strong>${ev.texto}</strong>
+                ${ev.criterio ? `<span class="evidencia-criterio-txt">Criterio: ${ev.criterio}</span>` : ""}
+              </li>
+            `).join("")}
+          </ul>
         </div>
       `;
 
@@ -2126,14 +2283,191 @@
     }
 
     function abrirModalDesdeAccionGuia(indicadorNumero, textoAccion) {
-      abrirModalActividad(null);
+      abrirModalActividad(null, { origen: "guia", accionGuia: textoAccion });
       const selInd = document.getElementById("act-indicador");
       selInd.value = String(indicadorNumero);
       onChangeIndicadorModal();
+      const idxAcc = (INDICADORES_GUIA.find(i => i.numero === Number(indicadorNumero))?.acciones || [])
+        .findIndex(a => normalizarTextoAccion(a) === normalizarTextoAccion(textoAccion));
+      if (idxAcc !== -1) {
+        document.getElementById("act-accion-guia").value = String(idxAcc);
+      }
       document.getElementById("act-titulo").value = textoAccion;
       const palabras = textoAccion.split(/\s+/).slice(0, 3).join("_");
       document.getElementById("act-desc-corta").value = limpiarSegmentoNombre(palabras) || "Accion_Guia";
       actualizarNombreSugeridoPdf();
+    }
+
+    let archivoPdfEvidenciaTemporal = null;
+
+    function abrirModalEvidencia(actividadIdPreseleccionada = null) {
+      const anio = getAnioSeleccionado();
+      if (anio?.cerrado) {
+        showToast("El año seleccionado está cerrado; no se pueden modificar evidencias.", "err");
+        return;
+      }
+      if (!puedeEditar()) {
+        showToast("Su rol no tiene permisos para gestionar evidencias.", "err");
+        return;
+      }
+
+      const actsContexto = getActividadesContexto();
+      if (!actsContexto.length) {
+        showToast("Primero asigne al menos una actividad a un responsable o rol antes de cargar evidencias.", "err");
+        return;
+      }
+
+      archivoPdfEvidenciaTemporal = null;
+      document.getElementById("ev-pdf-error-msg").classList.add("hidden");
+      document.getElementById("ev-pdf-file").value = "";
+
+      const selAct = document.getElementById("ev-sel-actividad");
+      selAct.innerHTML = actsContexto.map(a =>
+        `<option value="${a.id}">[${a.codigo || "SIN-COD"}] ${a.titulo} — Resp.: ${a.responsable || "Sin asignar"}</option>`
+      ).join("");
+
+      const targetId = actividadIdPreseleccionada || actsContexto[0].id;
+      selAct.value = targetId;
+      onChangeActividadEvidencia();
+      document.getElementById("modal-evidencia").classList.add("open");
+    }
+
+    function cerrarModalEvidencia() {
+      document.getElementById("modal-evidencia").classList.remove("open");
+    }
+
+    function onChangeActividadEvidencia() {
+      const actId = document.getElementById("ev-sel-actividad").value;
+      const act = state.actividades.find(a => a.id === actId);
+      if (!act) return;
+
+      const ind = INDICADORES_GUIA.find(i => i.numero === act.indicadorNumero);
+      document.getElementById("ev-actividad-id").value = act.id;
+      document.getElementById("ev-codigo-sugerido").value = act.codigo || calcularCodigoCorrelativo(act.indicadorNumero, act.id);
+      document.getElementById("ev-estado").value = act.estado || "pendiente";
+      document.getElementById("ev-notas").value = act.notas || "";
+      document.getElementById("ev-desc-corta").value = extraerDescripcionDeNombre(act.nombreArchivoPdf);
+
+      document.getElementById("ev-contexto-actividad").innerHTML = `
+        <div><strong>Indicador:</strong> ${ind ? obtenerEtiquetaSelectorIndicador(ind) : "Indicador " + act.indicadorNumero}</div>
+        <div><strong>Actividad asignada:</strong> ${act.titulo}</div>
+        <div><strong>Responsable asignado:</strong> ${act.responsable || "No asignado"} · <strong>Período/Entrega:</strong> ${act.fechaEntrega || "No definido"}</div>
+      `;
+
+      const anio = getAnioSeleccionado();
+      const plan = getPlanSeleccionado();
+      document.getElementById("modal-ev-context-hint").textContent = `Contexto: ${anio?.anio || 2026} · ${plan?.nombre || ""}`;
+      actualizarNombreSugeridoEvidencia();
+    }
+
+    function actualizarNombreSugeridoEvidencia() {
+      const codigo = document.getElementById("ev-codigo-sugerido").value || "CD-I1-01";
+      const anioNum = getAnioSeleccionado()?.anio || 2026;
+      let desc = limpiarSegmentoNombre(document.getElementById("ev-desc-corta").value);
+      if (!desc && archivoPdfEvidenciaTemporal) {
+        desc = limpiarSegmentoNombre(archivoPdfEvidenciaTemporal.name.replace(/\.pdf$/i, ""));
+      }
+      if (!desc) {
+        desc = "Evidencia";
+      }
+      document.getElementById("ev-nombre-archivo-final").value = `${codigo}_${desc}_${anioNum}.pdf`;
+    }
+
+    function procesarArchivoPdfEvidencia(file) {
+      const errBox = document.getElementById("ev-pdf-error-msg");
+      errBox.classList.add("hidden");
+      if (!file) return;
+
+      if (!esArchivoPdf(file)) {
+        archivoPdfEvidenciaTemporal = null;
+        document.getElementById("ev-pdf-file").value = "";
+        errBox.textContent =
+          `Restricción de formato (Guía Sistema Innovado - UJMD): "${file.name}" no es un archivo PDF. ` +
+          `Las evidencias deben presentarse exclusivamente en formato PDF (.pdf).`;
+        errBox.classList.remove("hidden");
+        showToast("Solo se permiten archivos en formato PDF.", "err");
+        return;
+      }
+
+      archivoPdfEvidenciaTemporal = file;
+      if (!document.getElementById("ev-desc-corta").value.trim()) {
+        document.getElementById("ev-desc-corta").value = limpiarSegmentoNombre(file.name.replace(/\.pdf$/i, ""));
+      }
+      actualizarNombreSugeridoEvidencia();
+      showToast(`PDF validado: ${file.name}. Revise y confirme el nombre sugerido.`, "ok");
+    }
+
+    (function initDropzoneEvidencia() {
+      const dz = document.getElementById("ev-pdf-dropzone");
+      if (!dz) return;
+      ["dragenter", "dragover"].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          dz.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          dz.classList.remove("dragover");
+        });
+      });
+      dz.addEventListener("drop", e => {
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+          procesarArchivoPdfEvidencia(files[0]);
+        }
+      });
+    })();
+
+    async function guardarEvidenciaExclusiva(e) {
+      e.preventDefault();
+      const anio = getAnioSeleccionado();
+      if (anio?.cerrado || !puedeEditar()) return;
+
+      const actId = document.getElementById("ev-actividad-id").value || document.getElementById("ev-sel-actividad").value;
+      const idx = state.actividades.findIndex(a => a.id === actId);
+      if (idx === -1) {
+        showToast("Seleccione una actividad asignada válida.", "err");
+        return;
+      }
+
+      let nombreFinal = document.getElementById("ev-nombre-archivo-final").value.trim();
+      if (nombreFinal && !/\.pdf$/i.test(nombreFinal)) {
+        nombreFinal = `${nombreFinal}.pdf`;
+      }
+
+      const estado = document.getElementById("ev-estado").value;
+      const notas = document.getElementById("ev-notas").value.trim();
+      const hoy = new Date().toISOString().slice(0, 10);
+
+      const actualizada = {
+        ...state.actividades[idx],
+        codigo: document.getElementById("ev-codigo-sugerido").value || state.actividades[idx].codigo,
+        nombreArchivoPdf: nombreFinal || state.actividades[idx].nombreArchivoPdf,
+        tamanoPdfKb: archivoPdfEvidenciaTemporal
+          ? Math.max(1, Math.round(archivoPdfEvidenciaTemporal.size / 1024))
+          : state.actividades[idx].tamanoPdfKb,
+        estado,
+        notas,
+        actualizadoEn: hoy
+      };
+
+      await guardarActividadSupa(actualizada, true);
+      state.actividades[idx] = actualizada;
+
+      if (archivoPdfEvidenciaTemporal && nombreFinal) {
+        const buffer = await archivoPdfEvidenciaTemporal.arrayBuffer();
+        state.pdfBinaries[actId] = {
+          fileName: nombreFinal,
+          buffer
+        };
+      }
+
+      guardarEstadoLocal();
+      cerrarModalEvidencia();
+      renderTodo();
+      showToast("Evidencia guardada y vinculada a la actividad asignada.", "ok");
     }
 
     function renderMatrizAccionesGuia(ind, acts, anio) {
@@ -2258,7 +2592,8 @@
 
       let html = `<div style="display:flex; gap:6px; flex-wrap:wrap;">`;
       if (puedeEd) {
-        html += `<button class="btn-outline btn-sm" onclick="abrirModalActividad('${act.id}')">Editar</button>`;
+        html += `<button class="btn-accent btn-sm" onclick="abrirModalEvidencia('${act.id}')">Evidencia</button>`;
+        html += `<button class="btn-outline btn-sm" onclick="abrirModalActividad('${act.id}')">Editar actividad</button>`;
       }
       if (puedeDel) {
         html += `<button class="btn-danger btn-sm" onclick="eliminarActividad('${act.id}')">Eliminar</button>`;
@@ -2273,7 +2608,11 @@
     // =========================================================================
     // MODAL DE ACTIVIDAD + VALIDACIÓN PDF + NOMENCLATURA SUGERIDA
     // =========================================================================
-    function abrirModalActividad(actividadId = null) {
+    function abrirModalActividadAdicional() {
+      abrirModalActividad(null, { origen: "adicional" });
+    }
+
+    function abrirModalActividad(actividadId = null, opciones = {}) {
       const anio = getAnioSeleccionado();
       if (anio?.cerrado) {
         showToast("El año seleccionado está cerrado; no se pueden agregar o editar actividades.", "err");
@@ -2284,14 +2623,27 @@
         return;
       }
 
+      const origen = opciones.origen || "adicional";
+      const accionGuiaTexto = opciones.accionGuia || "";
+
       archivoPdfTemporal = null;
       document.getElementById("pdf-error-msg").classList.add("hidden");
       document.getElementById("act-pdf-file").value = "";
+      document.getElementById("act-tipo-origen").value = origen;
+
+      const bannerOrigen = document.getElementById("banner-origen-actividad");
+      if (origen === "guia") {
+        bannerOrigen.classList.remove("hidden");
+        bannerOrigen.innerHTML = `<strong>Asignación de acción recomendada en la guía:</strong> Esta actividad se vincula directamente a una acción sugerida por la guía para asignarle responsable y seguimiento.`;
+      } else {
+        bannerOrigen.classList.remove("hidden");
+        bannerOrigen.innerHTML = `<strong>Actividad adicional (fuera de las acciones recomendadas en la guía):</strong> Registre aquí una actividad complementaria o específica de la carrera para asignarle responsable y luego gestionar su evidencia.`;
+      }
 
       const selInd = document.getElementById("act-indicador");
       const aplicables = getIndicadoresAplicables();
       selInd.innerHTML = aplicables
-        .map(i => `<option value="${i.numero}">${i.titulo} (${i.codigoCat}) — ${i.enunciado.slice(0, 55)}...</option>`)
+        .map(i => `<option value="${i.numero}">${obtenerEtiquetaSelectorIndicador(i)}</option>`)
         .join("");
 
       const selResp = document.getElementById("act-responsable");
@@ -2308,12 +2660,12 @@
       if (actividadId) {
         const act = state.actividades.find(a => a.id === actividadId);
         if (!act) return;
-        document.getElementById("modal-actividad-titulo").textContent = "Editar Actividad / Evidencia";
+        document.getElementById("modal-actividad-titulo").textContent = "Editar Actividad Asignada";
         document.getElementById("act-id").value = act.id;
         selInd.value = String(act.indicadorNumero);
         onChangeIndicadorModal();
-        document.getElementById("act-titulo").value = act.titulo;
-        document.getElementById("act-estado").value = act.estado;
+        document.getElementById("act-titulo").value = act.titulo || "";
+        document.getElementById("act-estado").value = act.estado || "pendiente";
         document.getElementById("act-responsable-texto").value = act.responsable || "";
         document.getElementById("act-fecha-entrega").value = act.fechaEntrega || "";
         document.getElementById("act-codigo-sugerido").value = act.codigo || calcularCodigoCorrelativo(act.indicadorNumero, act.id);
@@ -2321,17 +2673,22 @@
         document.getElementById("act-desc-corta").value = extraerDescripcionDeNombre(act.nombreArchivoPdf);
         document.getElementById("act-notas").value = act.notas || "";
       } else {
-        document.getElementById("modal-actividad-titulo").textContent = "Nueva Actividad / Evidencia";
+        document.getElementById("modal-actividad-titulo").textContent = origen === "guia"
+          ? "Asignar Acción Recomendada de la Guía"
+          : "Nueva Actividad Adicional para el Indicador";
         document.getElementById("act-id").value = "";
         const indActualDetalle = Number(document.getElementById("sel-indicador-detalle")?.value);
         if (indActualDetalle && aplicables.some(i => i.numero === indActualDetalle)) {
           selInd.value = String(indActualDetalle);
         }
         onChangeIndicadorModal();
+        document.getElementById("act-titulo").value = origen === "guia" ? accionGuiaTexto : "";
         document.getElementById("act-estado").value = "pendiente";
         document.getElementById("act-responsable-texto").value = "";
         document.getElementById("act-fecha-entrega").value = "";
-        document.getElementById("act-desc-corta").value = "";
+        document.getElementById("act-desc-corta").value = origen === "guia"
+          ? (limpiarSegmentoNombre(accionGuiaTexto.split(/\s+/).slice(0, 3).join("_")) || "Accion_Guia")
+          : "";
         document.getElementById("act-notas").value = "";
         actualizarNombreSugeridoPdf();
       }
