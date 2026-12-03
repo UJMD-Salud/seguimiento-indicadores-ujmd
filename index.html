@@ -699,7 +699,7 @@
           <div id="ficha-indicador" class="guide-box"></div>
           <div class="flex-between">
             <button class="btn-primary" id="btn-nueva-desde-ind" onclick="abrirModalActividadAdicional()">
-              + Nueva actividad adicional para este indicador
+              + Nueva actividad / evidencia para este indicador
             </button>
             <button class="btn-outline btn-sm" onclick="cambiarTab('tab-actividades')">Ir a tabla completa de evidencias →</button>
           </div>
@@ -714,28 +714,6 @@
         </div>
       </div>
 
-      <!-- Matriz de Seguimiento Directo por Acción Recomendada de la Guía -->
-      <div class="card">
-        <div class="card-header">
-          <h3>Matriz de Seguimiento Directo por Acción Recomendada (Guía)</h3>
-          <span class="hint">Cruza cada acción recomendada con actividades registradas, responsables y estado</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:60px;">#</th>
-                <th>Acción recomendada de la guía</th>
-                <th>Actividades vinculadas</th>
-                <th>Responsable(s)</th>
-                <th>Estado de avance</th>
-                <th>Asignar acción</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-matriz-acciones-guia"></tbody>
-          </table>
-        </div>
-      </div>
 
       <!-- Lista de Acciones / Actividades Asignadas al Indicador Seleccionado -->
       <div class="card">
@@ -1096,7 +1074,7 @@
         </div>
 
         <!-- Campos exclusivos para edición/actividad adicional fuera del flujo de asignación de acción recomendada -->
-        <div id="bloque-campos-edicion-adicional" class="hidden">
+        <div id="bloque-campos-edicion-adicional">
           <div class="grid-2">
             <div class="field">
               <label for="act-estado">Estado de la evidencia</label>
@@ -2317,7 +2295,6 @@
 
       const anio = getAnioSeleccionado();
       const acts = getActividadesContexto().filter(a => a.indicadorNumero === ind.numero);
-      renderMatrizAccionesGuia(ind, acts, anio);
       const tbody = document.getElementById("tbody-acciones-indicador");
 
       if (!acts.length) {
@@ -2531,55 +2508,6 @@
       showToast("Evidencia guardada y vinculada a la actividad asignada.", "ok");
     }
 
-    function renderMatrizAccionesGuia(ind, acts, anio) {
-      const tbodyMatriz = document.getElementById("tbody-matriz-acciones-guia");
-      if (!tbodyMatriz) return;
-      const editable = puedeEditar() && !anio?.cerrado;
-      const acciones = ind.acciones || [];
-
-      if (!acciones.length) {
-        tbodyMatriz.innerHTML = `<tr><td colspan="6" class="text-muted">No hay acciones recomendadas registradas para este indicador.</td></tr>`;
-        return;
-      }
-
-      tbodyMatriz.innerHTML = acciones.map((accionTexto, idx) => {
-        const normAccion = normalizarTextoAccion(accionTexto);
-        const vinculadas = acts.filter(a => {
-          const nGuia = normalizarTextoAccion(a.accionGuia);
-          const nTit = normalizarTextoAccion(a.titulo);
-          return (nGuia && nGuia === normAccion) || (nTit && (nTit === normAccion || nTit.includes(normAccion.slice(0, 35))));
-        });
-
-        const responsables = [...new Set(vinculadas.map(v => v.responsable).filter(Boolean))];
-        let estadoHtml = `<span class="status st-pendiente">Sin actividad</span>`;
-        if (vinculadas.length > 0) {
-          if (vinculadas.every(v => v.estado === "listo")) {
-            estadoHtml = `<span class="status st-listo">Listo</span>`;
-          } else if (vinculadas.some(v => v.estado === "en_proceso" || v.estado === "listo")) {
-            estadoHtml = `<span class="status st-en_proceso">En proceso</span>`;
-          } else {
-            estadoHtml = `<span class="status st-pendiente">Pendiente</span>`;
-          }
-        }
-
-        const textoEscapado = encodeURIComponent(accionTexto);
-        const btnHtml = editable
-          ? `<button type="button" class="btn-primary btn-sm" onclick="abrirModalDesdeAccionGuia(${ind.numero}, decodeURIComponent('${textoEscapado}'))">+ Asignar</button>`
-          : `<span class="hint">Solo consulta</span>`;
-
-        return `
-          <tr>
-            <td class="mono"><strong>A${idx + 1}</strong></td>
-            <td>${accionTexto}</td>
-            <td><strong>${vinculadas.length}</strong> registrada(s)</td>
-            <td>${responsables.length ? responsables.join(", ") : '<span class="text-muted">Sin asignar</span>'}</td>
-            <td>${estadoHtml}</td>
-            <td>${btnHtml}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
     function renderTablaActividades() {
       const anio = getAnioSeleccionado();
       const estadoFiltro = document.getElementById("filtro-estado-evidencia").value;
@@ -2773,7 +2701,7 @@
         inputFecha.type = "date";
         inputFecha.removeAttribute("placeholder");
 
-        bloqueEdicionAdicional.classList.add("hidden");
+        bloqueEdicionAdicional.classList.remove("hidden");
         btnGuardar.textContent = "Asignar actividad";
       } else {
         bannerOrigen.classList.remove("hidden");
@@ -3085,10 +3013,10 @@
           evidenciasSugeridas: evidenciasSugeridasLista,
           responsable,
           fechaEntrega,
-          nombreArchivoPdf: tipoOrigen === "guia" ? "" : (archivoPdfTemporal ? nombreFinal : (nombreFinal || "")),
-          tamanoPdfKb: tipoOrigen === "guia" ? 0 : (archivoPdfTemporal ? Math.max(1, Math.round(archivoPdfTemporal.size / 1024)) : 0),
-          estado: tipoOrigen === "guia" ? "pendiente" : estado,
-          notas: tipoOrigen === "guia" ? "" : notas,
+          nombreArchivoPdf: archivoPdfTemporal ? nombreFinal : (nombreFinal || ""),
+          tamanoPdfKb: archivoPdfTemporal ? Math.max(1, Math.round(archivoPdfTemporal.size / 1024)) : 0,
+          estado: estado || "pendiente",
+          notas: notas || ",
           actualizadoEn: hoy
         };
         const supaIdCreado = await guardarActividadSupa(nuevaActObj, false);
