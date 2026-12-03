@@ -246,6 +246,29 @@
       gap: 16px;
     }
 
+    /* Distribucion equilibrada para Modulo 2: selector compacto y panel de acciones/evidencias amplio */
+    .mod2-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 34%) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .mod2-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .mod2-col > .card {
+      margin-bottom: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (max-width: 920px) {
+      .mod2-grid { grid-template-columns: 1fr; }
+    }
+
     .regla-intervencion-box {
       margin-top: 14px;
       background: var(--primary-soft);
@@ -302,11 +325,11 @@
       border: 1px solid #2b6777;
       border-radius: 8px;
       padding: 12px 14px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .evidencias-guia-panel h4 { margin: 0 0 6px; font-size: 0.88rem; color: #1b4965; }
     .evidencias-guia-panel ul { margin: 4px 0 0 18px; padding: 0; font-size: 0.79rem; color: #16324f; }
-    .evidencias-guia-panel li { margin-bottom: 5px; }
+    .evidencias-guia-panel li { margin-bottom: 6px; }
     .ev-criterio-txt { display: block; font-size: 0.75rem; color: #3d5a80; margin-top: 2px; }
 
     /* Tables */
@@ -510,30 +533,37 @@
 
     <!-- MÓDULO 2: INDICADORES Y ACCIONES -->
     <section id="tab-indicadores" class="tab-panel hidden">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <h2>Selector de Indicador</h2>
-            <span class="hint">Indicadores aplicables según el tipo de intervención</span>
-          </div>
-          <div class="field">
-            <label for="sel-indicador-detalle">Indicador aplicable</label>
-            <select id="sel-indicador-detalle" onchange="renderDetalleIndicador()"></select>
-          </div>
-          <div id="ficha-indicador" class="guide-box"></div>
-          <div class="flex-between" style="margin-top:12px;">
-            <button id="btn-nueva-desde-ind" class="btn-primary" onclick="abrirModalEvidencia(null, getIndicadorActualNumero())">
-              + Nueva actividad / evidencia para este indicador
-            </button>
-            <button class="btn-outline btn-sm" onclick="cambiarTab('actividades')">Ir a tabla completa →</button>
+      <div class="mod2-grid">
+        <div class="mod2-col">
+          <div class="card">
+            <div>
+              <div class="card-header">
+                <h2>Selector de Indicador</h2>
+                <span class="hint">Indicadores aplicables según el tipo de intervención</span>
+              </div>
+              <div class="field">
+                <label for="sel-indicador-detalle">Indicador aplicable</label>
+                <select id="sel-indicador-detalle" onchange="renderDetalleIndicador()"></select>
+              </div>
+              <div id="ficha-indicador" class="guide-box"></div>
+            </div>
+            <div class="flex-between" style="margin-top:14px;">
+              <button id="btn-nueva-desde-ind" class="btn-primary" onclick="abrirModalEvidencia(null, getIndicadorActualNumero())">
+                + Nueva actividad / evidencia para este indicador
+              </button>
+              <button class="btn-outline btn-sm" onclick="cambiarTab('actividades')">Ir a tabla completa →</button>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h3>Acciones Recomendadas y Evidencias Sugeridas (Guía)</h3>
+        <div class="mod2-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Acciones Recomendadas y Evidencias Sugeridas (Guía)</h3>
+              <span class="hint">Redacción textual según la guía</span>
+            </div>
+            <div id="lista-guia-indicador"></div>
           </div>
-          <div id="lista-guia-indicador"></div>
         </div>
       </div>
 
@@ -841,14 +871,15 @@
         categoria: "Docencia",
         titulo: "Indicador de seguimiento 1",
         enunciado: "Existe evidencia de un mecanismo (reunión, foro, seminario, etc.) por medio del cual se analiza e informa de los detalles del contenido del plan de estudio con el personal docente.",
-        proposito: "Verificar que exista un mecanismo mediante el cual se analiza e informa al personal docente sobre los detalles del contenido del plan de estudio (incluyendo aspectos como la entrega del programa de asignatura y espacios de socialización).",
+        proposito: "Comprobar que la Unidad Académica cuenta con un mecanismo para informar y analizar con el personal docente los detalles del Plan de Estudio, así como su relación con la formación profesional y el perfil de egreso.",
         aplicaNueva: true,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Revisar y explicar los aspectos principales del Plan de Estudio en reuniones de planificación al inicio del ciclo académico.",
-          "Entregar oportunamente el programa de la asignatura a cada docente y verificar su comprensión y aplicación.",
-          "Realizar jornadas de inducción, talleres, foros u otros espacios de socialización para analizar detalles del Plan de Estudio con el personal docente, especialmente cuando se incorporan nuevos docentes o se implementa un plan de estudio."
+          "Revisar y explicar los aspectos principales del Plan de Estudio en las reuniones de planificación al inicio del ciclo.",
+          "Realizar jornadas de inducción, talleres, foros u otros espacios de socialización.",
+          "Proporcionar al personal docente el programa de las asignaturas que imparte, en formato impreso o digital, como parte de la información necesaria para la implementación del Plan de Estudio.",
+          "Aplicar este mecanismo cuando se implemente un nuevo Plan de Estudio o se incorpore nuevo personal docente."
         ],
         evidencias: [
           { codigo: "CD-I1-01", texto: "Agenda de la reunión", criterio: "Debe evidenciar la realización de la actividad y el abordaje del contenido del Plan de Estudio con el personal docente." },
@@ -883,14 +914,15 @@
         codigoCat: "CD",
         categoria: "Docencia",
         titulo: "Indicador de seguimiento 3",
-        enunciado: "Existe evidencia de la existencia de mecanismos (asignaturas, actividades prácticas, proyectos, etc.) que permitan al estudiantado establecer contacto con el entorno profesional relacionado con el campo de estudio.",
-        proposito: "Verificar que el estudiantado cuente con oportunidades efectivas de contacto con el entorno profesional a través de asignaturas, prácticas, proyectos u otras actividades vinculadas a su campo de estudio.",
+        enunciado: "Hay disponibilidad de información que permita establecer que el profesorado pone en contacto al estudiantado con el entorno de la profesión en la que se forma.",
+        proposito: "Evidenciar que existen mecanismos sistemáticos mediante los cuales el profesorado propicia el contacto del estudiantado con el entorno profesional durante el desarrollo de la carrera.",
         aplicaNueva: true,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Identificar las asignaturas y espacios curriculares que contemplan actividades de contacto con el entorno profesional.",
-          "Planificar y desarrollar actividades prácticas, visitas, proyectos o vinculaciones que acerquen al estudiantado al entorno profesional."
+          "Identificar las asignaturas del Plan de Estudio que incorporan actividades de vinculación con el entorno profesional y el ciclo académico en que se desarrollan.",
+          "Desarrollar, según la naturaleza de la carrera, visitas técnicas, conferencias con profesionales, proyectos integradores con entidades externas, prácticas clínicas, laboratorios, pasantías u otras actividades relacionadas con el ejercicio de la profesión.",
+          "Mantener información organizada que permita identificar las actividades realizadas, las asignaturas en las que se desarrollan y la participación del estudiantado."
         ],
         evidencias: [
           { codigo: "CD-I3-01", texto: "Matriz de planificación de actividades de contacto con el entorno profesional", criterio: "Debe identificar las asignaturas que permiten al estudiantado establecer contacto con el entorno profesional, el tipo de actividad y el ciclo académico en que se realizan." },
@@ -904,14 +936,14 @@
         codigoCat: "VE",
         categoria: "Vinculación con el entorno",
         titulo: "Indicador de seguimiento 4",
-        enunciado: "Existe evidencia de los procesos de vinculación desarrollados de manera periódica con actores sociales y económicos en los ámbitos de la carrera.",
-        proposito: "Evidenciar el desarrollo periódico de procesos de vinculación con actores sociales y económicos en los ámbitos propios de la carrera.",
+        enunciado: "Hay evidencia que demuestre que las IES desarrollan con cierta periodicidad procesos de vinculación con actores sociales y económicos en los ámbitos de la carrera.",
+        proposito: "Evidenciar que la Unidad Académica desarrolla procesos de vinculación de manera periódica con actores sociales y económicos relacionados con los ámbitos de la carrera.",
         aplicaNueva: true,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Desarrollar de manera periódica procesos de vinculación con actores sociales y económicos en los ámbitos de la carrera (vinculación social, investigación con actores externos y extensión o proyección social).",
-          "Registrar fechas, actores participantes y principales resultados o aportes de las actividades realizadas."
+          "Planificar y ejecutar actividades de vinculación con el entorno, proyección social o prácticas en articulación con actores sociales y económicos de los ámbitos de la carrera.",
+          "Documentar los procesos de vinculación periódica, participantes, fechas, resultados y aportes."
         ],
         evidencias: [
           { codigo: "VE-I4-01", texto: "Matriz de procesos de vinculación con actores sociales y económicos en los ámbitos de la carrera", criterio: "Debe evidenciar los procesos de vinculación desarrollados de manera periódica con actores sociales y económicos en los ámbitos de la carrera, incluyendo las actividades de vinculación social, investigación con actores externos y extensión o proyección social realizadas durante el período, así como las fechas, actores participantes y principales resultados o aportes." },
@@ -923,14 +955,14 @@
         codigoCat: "SG",
         categoria: "Seguimiento a graduados",
         titulo: "Indicador de seguimiento 5",
-        enunciado: "Existe evidencia de que la IES mantiene actualizados los datos de sus graduados.",
-        proposito: "Evidenciar que la Unidad Académica mantiene actualizada la información de contacto, trayectoria académica y laboral de sus graduados (aplica a carreras actualizadas y rediseñadas).",
+        enunciado: "Hay evidencia que las IES mantienen mecanismos para el seguimiento a graduados.",
+        proposito: "Evaluar la trayectoria académica y laboral de los graduados, su satisfacción con la formación recibida y sus aportes para la mejora y actualización de la carrera (aplica a carreras actualizadas o rediseñadas).",
         aplicaNueva: false,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Utilizar o elaborar instrumentos para recopilar y actualizar información de los graduados que faciliten el seguimiento de su trayectoria académica y laboral.",
-          "Mantener actualizado el registro de graduados indicando período de actualización y cantidad de registros actualizados, y realizar actividades de seguimiento."
+          "Elaborar y aplicar instrumentos para recopilar y actualizar información de graduados sobre su trayectoria académica y laboral.",
+          "Mantener actualizado el registro de graduados y sistematizar las actividades de seguimiento realizadas."
         ],
         evidencias: [
           { codigo: "SG-I5-01", texto: "Instrumento para recopilar información actualizada sobre graduados (Debe ser elaborado por la Unidad Académica)", criterio: "Debe permitir recopilar y actualizar información de los graduados que facilite el seguimiento de su trayectoria académica y laboral, indicando la fecha de actualización." },
@@ -943,14 +975,15 @@
         codigoCat: "SG",
         categoria: "Seguimiento a graduados",
         titulo: "Indicador de seguimiento 6",
-        enunciado: "Existe evidencia de mecanismos para evaluar la satisfacción de los graduados con respecto a la formación recibida.",
-        proposito: "Evidenciar la existencia y aplicación de mecanismos para conocer la percepción y satisfacción de los graduados sobre la formación recibida y su utilidad para el desempeño profesional.",
+        enunciado: "Existen evidencias de mecanismos que las IES implementan para conocer el grado de satisfacción de sus graduados.",
+        proposito: "Evidenciar que la Unidad Académica dispone de mecanismos para conocer el nivel de satisfacción de sus graduados con respecto a la formación recibida.",
         aplicaNueva: false,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Aplicar instrumentos de medición de satisfacción de graduados sobre la formación recibida y su utilidad para el desempeño profesional.",
-          "Sistematizar los resultados en una matriz e identificar aspectos para la mejora de la formación cuando corresponda."
+          "Aplicar encuestas de satisfacción a los graduados.",
+          "Realizar entrevistas, grupos focales u otros mecanismos de consulta.",
+          "Sistematizar y analizar los resultados obtenidos para identificar el nivel de satisfacción de los graduados con la formación recibida, así como sus principales fortalezas y aspectos por mejorar."
         ],
         evidencias: [
           { codigo: "SG-I6-01", texto: "Instrumento de medición de satisfacción de graduados (Debe ser elaborado por la Unidad Académica)", criterio: "Debe permitir recopilar la percepción de los graduados sobre la formación recibida y su utilidad para el desempeño profesional." },
@@ -962,17 +995,20 @@
         codigoCat: "SG",
         categoria: "Seguimiento a graduados",
         titulo: "Indicador de seguimiento 7",
-        enunciado: "Existe evidencia de acciones de mejora o ajustes derivados del seguimiento a graduados.",
-        proposito: "Evidenciar que los resultados del seguimiento a graduados se utilizan para definir e implementar acciones de mejora o ajustes pertinentes.",
+        enunciado: "Las IES disponen de procesos para retroalimentar la actualización de la carrera con la opinión de sus estudiantes activos y graduados.",
+        proposito: "Evidenciar que la Unidad Académica consulta la opinión de estudiantes activos y graduados e incorpora sus aportes en los procesos de actualización y mejora de la carrera.",
         aplicaNueva: false,
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Analizar los hallazgos del seguimiento a graduados y de satisfacción para identificar oportunidades o acciones de mejora.",
-          "Registrar y dar seguimiento a las acciones de mejora o ajustes acordados."
+          "Consultar a estudiantes activos y graduados sobre aspectos relacionados con la formación y la carrera.",
+          "Sistematizar y analizar las opiniones y propuestas recibidas.",
+          "Incorporar los resultados de estas consultas como insumo en los procesos de actualización o mejora de la carrera.",
+          "Documentar las decisiones o cambios realizados a partir de la retroalimentación recibida."
         ],
         evidencias: [
-          { codigo: "SG-I7-01", texto: "Matriz o registro de acciones de mejora derivadas del seguimiento a graduados", criterio: "Debe evidenciar las acciones de mejora o ajustes definidos a partir del seguimiento a graduados, su estado o período de atención y las evidencias de respaldo." }
+          { codigo: "SG-I7-01", texto: "Matriz de retroalimentación de estudiantes activos y graduados", criterio: "Debe presentar las opiniones, necesidades y propuestas de estudiantes activos y graduados recopiladas a partir de las consultas realizadas y documentadas, entre otras fuentes, en el Informe de análisis de contexto interno y externo elaborado por la DDSC, así como su relación con los aspectos de la carrera que requieren revisión o actualización." },
+          { codigo: "SG-I7-02", texto: "Matriz de incorporación de aportes a la actualización de la carrera", criterio: "Debe evidenciar cómo las opiniones, necesidades y propuestas de estudiantes activos y graduados fueron consideradas en las decisiones relacionadas con la actualización o rediseño de la carrera y, cuando corresponda, su incorporación en los cambios realizados." }
         ]
       },
       {
@@ -986,11 +1022,12 @@
         aplicaActualizada: true,
         aplicaRedisenada: true,
         acciones: [
-          "Designar formalmente a una persona o unidad responsable del seguimiento y aseguramiento de la ejecución del Plan de Implementación (carrera nueva) o de la programación de actividades (carrera actualizada o rediseñada).",
-          "Documentar la delegación y verificar la coordinación de las funciones de seguimiento."
+          "Designar formalmente a la persona responsable de dar seguimiento al Plan de Implementación o a la programación de actividades, según corresponda.",
+          "Comunicar a la Dirección de Desarrollo y Seguimiento Curricular la designación de la persona responsable, una vez notificada la aprobación del Plan de Estudio.",
+          "Mantener disponible la documentación que respalde la designación y las funciones asignadas."
         ],
         evidencias: [
-          { codigo: "PI-I8-01", texto: "Acuerdo, nota interna o designación formal de persona o unidad responsable del seguimiento", criterio: "Debe evidenciar la designación formal de la persona o unidad delegada para el seguimiento y aseguramiento de la ejecución del Plan de Implementación o programación de actividades del Plan de Estudio." }
+          { codigo: "PI-I8-01", texto: "Carta notificación de la(s) persona(s) responsable(s) del seguimiento", criterio: "Debe ser dirigida a la DDSC e identificar a la persona designada por la Unidad Académica para el seguimiento del Plan de Implementación (carrera nueva) o de la programación de actividades del Plan de Estudio (carrera actualizada o rediseñada), así como las funciones asignadas." }
         ]
       },
       {
