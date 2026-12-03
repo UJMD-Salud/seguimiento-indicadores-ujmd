@@ -508,6 +508,16 @@
       margin-top: 6px;
       font-size: 0.82rem;
     }
+    .readonly-info-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 9px 11px;
+      font-size: 0.85rem;
+      color: #1e293b;
+      line-height: 1.45;
+      user-select: text;
+    }
     .ficha-guia-detalle div {
       margin-bottom: 4px;
     }
@@ -1061,6 +1071,7 @@
           <div class="field">
             <label for="act-titulo">Descripción de la actividad / acción</label>
             <input id="act-titulo" type="text" required placeholder="Ej. Socialización del Plan de Estudio con docentes de la carrera" />
+            <div id="act-titulo-readonly" class="readonly-info-box hidden" aria-readonly="true"></div>
           </div>
 
           <div class="field">
@@ -1078,7 +1089,7 @@
               <input id="act-responsable-texto" type="text" class="mt-2" placeholder="Nombre del responsable asignado" required />
             </div>
             <div class="field">
-              <label for="act-fecha-entrega">Fecha o período de presentación / entrega</label>
+              <label for="act-fecha-entrega" id="lbl-act-fecha-entrega">Fecha o período de presentación / entrega</label>
               <input id="act-fecha-entrega" type="text" placeholder="Ej. 2026-05-15 o Ciclo I / Mayo 2026" />
             </div>
           </div>
@@ -2739,6 +2750,11 @@
       const bloqueEdicionAdicional = document.getElementById("bloque-campos-edicion-adicional");
       const btnGuardar = document.getElementById("btn-guardar-actividad");
 
+      const inputTitulo = document.getElementById("act-titulo");
+      const boxTituloReadonly = document.getElementById("act-titulo-readonly");
+      const lblFecha = document.getElementById("lbl-act-fecha-entrega");
+      const inputFecha = document.getElementById("act-fecha-entrega");
+
       if (origen === "guia") {
         bannerOrigen.classList.remove("hidden");
         bannerOrigen.innerHTML = `
@@ -2748,6 +2764,15 @@
             <div><strong>Acción recomendada de la guía:</strong> ${accionGuiaTexto}</div>
           </div>
         `;
+        inputTitulo.classList.add("hidden");
+        inputTitulo.removeAttribute("required");
+        boxTituloReadonly.classList.remove("hidden");
+        boxTituloReadonly.textContent = accionGuiaTexto;
+
+        lblFecha.textContent = "Fecha limite de entrega de evidencias";
+        inputFecha.type = "date";
+        inputFecha.removeAttribute("placeholder");
+
         bloqueEdicionAdicional.classList.add("hidden");
         btnGuardar.textContent = "Asignar actividad";
       } else {
@@ -2758,6 +2783,15 @@
             <div><strong>Indicador aplicable:</strong> ${etiquetaIndFijo}</div>
           </div>
         `;
+        inputTitulo.classList.remove("hidden");
+        inputTitulo.setAttribute("required", "required");
+        boxTituloReadonly.classList.add("hidden");
+        boxTituloReadonly.textContent = "";
+
+        lblFecha.textContent = "Fecha o período de presentación / entrega";
+        inputFecha.type = "text";
+        inputFecha.setAttribute("placeholder", "Ej. 2026-05-15 o Ciclo I / Mayo 2026");
+
         bloqueEdicionAdicional.classList.remove("hidden");
         btnGuardar.textContent = "Guardar actividad / evidencia";
       }
@@ -2795,9 +2829,23 @@
           : (act.evidenciaSugerida ? act.evidenciaSugerida.split(" | ").map(s => s.trim()) : []);
         renderChecklistEvidenciasGuia(act.indicadorNumero, prevEvs);
         document.getElementById("act-titulo").value = act.titulo || "";
+        if (act.accionGuia) {
+          inputTitulo.classList.add("hidden");
+          inputTitulo.removeAttribute("required");
+          boxTituloReadonly.classList.remove("hidden");
+          boxTituloReadonly.textContent = act.accionGuia;
+          lblFecha.textContent = "Fecha limite de entrega de evidencias";
+          inputFecha.type = "date";
+          inputFecha.removeAttribute("placeholder");
+        }
         document.getElementById("act-estado").value = act.estado || "pendiente";
         document.getElementById("act-responsable-texto").value = act.responsable || "";
-        document.getElementById("act-fecha-entrega").value = act.fechaEntrega || "";
+        const rawFecha = act.fechaEntrega || "";
+        if (inputFecha.type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(rawFecha)) {
+          inputFecha.value = "";
+        } else {
+          inputFecha.value = rawFecha;
+        }
         const codVal = act.codigo || calcularCodigoCorrelativo(act.indicadorNumero, act.id);
         const descVal = extraerDescripcionDeNombre(act.nombreArchivoPdf);
         const nomVal = act.nombreArchivoPdf || "";
@@ -2984,7 +3032,11 @@
       const idExistente = document.getElementById("act-id").value;
       const indicadorNumero = Number(document.getElementById("act-indicador").value);
       const codigo = document.getElementById("act-codigo-sugerido").value || calcularCodigoCorrelativo(indicadorNumero, idExistente);
-      const titulo = document.getElementById("act-titulo").value.trim();
+      const tipoOrigenTmp = document.getElementById("act-tipo-origen").value || "adicional";
+      const textoReadonlyTmp = (document.getElementById("act-titulo-readonly")?.textContent || "").trim();
+      const titulo = tipoOrigenTmp === "guia" && textoReadonlyTmp
+        ? textoReadonlyTmp
+        : document.getElementById("act-titulo").value.trim();
       const estado = document.getElementById("act-estado").value;
       const responsable = document.getElementById("act-responsable-texto").value.trim();
       const fechaEntrega = document.getElementById("act-fecha-entrega").value.trim();
