@@ -3,28 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistema de Seguimiento de Indicadores — UJMD</title>
+  <title>Sistema de Seguimiento de Indicadores — Planes de Estudio (UJMD)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
-      --border: #dce3ec;
-      --text: #162032;
-      --muted: #5a677d;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-muted: #475569;
       --primary: #0f3d6e;
-      --primary-hover: #0a2b4e;
-      --primary-soft: #e8f0f8;
-      --ok: #157347;
-      --ok-soft: #e6f4ec;
-      --warn: #9a6700;
-      --warn-soft: #fff8e6;
-      --err: #b42318;
-      --err-soft: #fef3f2;
+      --primary-hover: #09294b;
+      --primary-soft: #e0eefb;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
       --radius: 10px;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     body {
@@ -35,6 +39,10 @@
       line-height: 1.45;
     }
     .hidden { display: none !important; }
+    .mono { font-family: var(--mono); }
+    .text-muted { color: var(--text-muted); font-size: 0.85rem; }
+    .hint { color: var(--text-muted); font-size: 0.8rem; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 
     /* Topbar */
     .topbar {
@@ -46,23 +54,17 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.14);
     }
-    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
-    .brand-sub { font-size: 12px; opacity: 0.85; }
-    .session-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-    }
+    .brand-title { font-size: 1.05rem; font-weight: 700; }
+    .brand-sub { font-size: 0.78rem; opacity: 0.88; }
+    .session-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.85rem; }
     .role-pill {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 0.78rem;
       font-weight: 600;
     }
 
@@ -72,35 +74,31 @@
       border: 1px solid transparent;
       border-radius: 8px;
       padding: 8px 14px;
-      font-size: 13px;
+      font-size: 0.85rem;
       font-weight: 600;
       transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-light { background: #fff; color: var(--text); border-color: var(--border); }
-    .btn-light:hover:not(:disabled) { background: var(--surface-alt); }
-    .btn-outline-light {
-      background: transparent;
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.45);
-    }
-    .btn-outline-light:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.45); }
+    .btn-outline-light:hover:not(:disabled) { background: rgba(255,255,255,0.14); }
     .btn-ok { background: var(--ok); color: #fff; }
-    .btn-warn { background: #b57c00; color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
     .btn-danger { background: var(--err); color: #fff; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
     input, select, textarea {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 0.86rem;
       font-family: inherit;
       background: #fff;
       color: var(--text);
@@ -108,85 +106,41 @@
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 61, 110, 0.12);
+      box-shadow: 0 0 0 3px rgba(15,61,110,0.12);
     }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .field { margin-bottom: 12px; }
 
     /* Login */
     .login-wrap {
-      max-width: 440px;
-      margin: 48px auto;
+      max-width: 430px;
+      margin: 52px auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 26px;
       box-shadow: var(--shadow);
     }
-    .login-wrap h2 { margin: 0 0 6px; font-size: 20px; color: var(--primary); }
-    .login-wrap p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
-    .field { margin-bottom: 14px; }
+    .login-wrap h2 { margin: 0 0 6px; color: var(--primary); }
+    .login-wrap p { margin: 0 0 18px; color: var(--text-muted); font-size: 0.88rem; }
 
-    /* App Container */
-    .container { max-width: 1280px; margin: 18px auto; padding: 0 18px 40px; }
-
-    /* Context Bar */
-    .context-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-    .context-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      align-items: end;
-    }
-    .rule-banner {
-      margin-top: 14px;
-      background: var(--primary-soft);
-      border-left: 4px solid var(--primary);
-      padding: 10px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      color: var(--text);
-    }
-    .cycle-status-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-left: 6px;
-    }
-    .badge-open { background: var(--ok-soft); color: var(--ok); }
-    .badge-closed { background: var(--err-soft); color: var(--err); }
+    /* Main Container */
+    .container { max-width: 1320px; margin: 18px auto; padding: 0 18px 42px; }
 
     /* Tabs */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
     .tab-btn {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 9px 14px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 0.85rem;
       font-weight: 600;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Panels & Cards */
+    /* Cards & Grids */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -195,38 +149,87 @@
       box-shadow: var(--shadow);
       margin-bottom: 16px;
     }
-    .card h3 { margin: 0 0 12px; font-size: 16px; color: var(--primary); }
-    .kpi-grid {
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-header h2, .card-header h3 { margin: 0; font-size: 1.02rem; color: var(--primary); }
+
+    .kpi-grid-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
-    .kpi {
+    @media (max-width: 900px) { .kpi-grid-4 { grid-template-columns: repeat(2, minmax(160px, 1fr)); } }
+    @media (max-width: 540px) { .kpi-grid-4 { grid-template-columns: 1fr; } }
+
+    .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 14px 16px;
       box-shadow: var(--shadow);
     }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--primary); }
+    .kpi-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
 
-    /* Tables */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 9px 10px;
-      text-align: left;
-      vertical-align: top;
+    .context-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      align-items: end;
     }
-    th { background: var(--surface-alt); font-weight: 700; color: var(--muted); font-size: 12px; }
-    .status-pill {
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .alcance-box {
+      margin-top: 14px;
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+    .plan-info-line {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .cycle-pill {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .cycle-open { background: var(--ok-soft); color: var(--ok); }
+    .cycle-closed { background: var(--err-soft); color: var(--err); }
+
+    .cat-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
       font-weight: 700;
     }
     .st-pendiente { background: var(--warn-soft); color: var(--warn); }
@@ -234,51 +237,75 @@
     .st-listo { background: var(--ok-soft); color: var(--ok); }
     .st-bloqueado { background: var(--err-soft); color: var(--err); }
 
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 16px;
-    }
+    /* Guide & Evidence boxes */
     .guide-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
+      background: #eef5fc;
+      border: 1px solid #b6d4f2;
       border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 10px;
+      padding: 14px;
+      font-size: 0.86rem;
     }
-    .guide-box ul { margin: 6px 0 0 18px; padding: 0; }
-    .guide-box li { margin-bottom: 4px; font-size: 13px; }
+    .guide-box h4 { margin: 0 0 6px; font-size: 0.92rem; color: var(--primary); }
+    .guide-box ul { margin: 4px 0 10px 18px; padding: 0; }
+    .guide-box li { margin-bottom: 5px; }
 
+    .evidencias-guia-panel {
+      background: #eef4f7;
+      border: 1px solid #2b6777;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 8px;
+    }
+    .evidencias-guia-panel h4 { margin: 0 0 6px; font-size: 0.88rem; color: #1b4965; }
+    .evidencias-guia-panel ul { margin: 4px 0 0 18px; padding: 0; font-size: 0.79rem; color: #16324f; }
+    .evidencias-guia-panel li { margin-bottom: 5px; }
+    .ev-criterio-txt { display: block; font-size: 0.75rem; color: #3d5a80; margin-top: 2px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text-muted); font-size: 0.78rem; }
+
+    /* Dropzone */
     .dropzone {
-      border: 2px dashed #9fb3c8;
+      border: 2px dashed var(--border-strong);
       background: var(--surface-alt);
       border-radius: 8px;
       padding: 14px;
       text-align: center;
-      font-size: 13px;
-      color: var(--muted);
+      font-size: 0.84rem;
+      color: var(--text-muted);
       cursor: pointer;
     }
     .dropzone.dragover { border-color: var(--primary); background: var(--primary-soft); }
 
-    /* Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      display: flex;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 999;
     }
+    .modal-backdrop.open { display: flex; }
     .modal {
       background: #fff;
       border-radius: var(--radius);
-      max-width: 520px;
+      max-width: 580px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.25);
     }
     .modal h3 { margin: 0 0 10px; color: var(--primary); }
 
@@ -287,31 +314,30 @@
       position: fixed;
       right: 18px;
       bottom: 18px;
-      z-index: 1000;
+      z-index: 1200;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .toast {
-      background: #162032;
+      background: #0f172a;
       color: #fff;
       padding: 10px 14px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 0.84rem;
       box-shadow: var(--shadow);
-      max-width: 380px;
+      max-width: 390px;
     }
     .toast.ok { background: var(--ok); }
     .toast.err { background: var(--err); }
     .toast.info { background: var(--primary); }
-    .muted { color: var(--muted); font-size: 12px; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div>
-      <div class="brand-title">Sistema de Seguimiento de Indicadores — UJMD</div>
-      <div class="brand-sub">Eje principal: Año de gestión → Carrera / Plan de estudio → Categorías (1–4) → Indicadores (1–9)</div>
+      <div class="brand-title">Sistema de Seguimiento de Indicadores — Planes de Estudio (UJMD)</div>
+      <div class="brand-sub">Año de gestión → Carrera / Plan de estudio → Categorías (1–4) → Indicadores (1–9)</div>
     </div>
     <div class="session-bar">
       <span id="session-user" class="hidden"></span>
@@ -320,10 +346,10 @@
     </div>
   </header>
 
-  <!-- LOGIN VIEW -->
+  <!-- LOGIN -->
   <section id="login-view" class="login-wrap">
     <h2>Iniciar sesión</h2>
-    <p>Acceda con su correo institucional y contraseña registrados en el sistema.</p>
+    <p>Ingrese con su correo institucional y contraseña registrados en Supabase.</p>
     <form id="form-login" onsubmit="manejarLogin(event)">
       <div class="field">
         <label for="login-email">Correo institucional</label>
@@ -337,34 +363,8 @@
     </form>
   </section>
 
-  <!-- APP VIEW -->
+  <!-- APP -->
   <main id="app-view" class="container hidden">
-    <!-- Context Selector -->
-    <section class="context-card">
-      <div class="context-grid">
-        <div>
-          <label for="sel-anio">1. Año de gestión (Eje principal)</label>
-          <select id="sel-anio" onchange="onChangeAnio()"></select>
-        </div>
-        <div>
-          <label for="sel-plan">2. Carrera / Plan de estudio</label>
-          <select id="sel-plan" onchange="onChangePlan()"></select>
-        </div>
-        <div>
-          <label for="sel-categoria">3. Filtro por categoría (opcional)</label>
-          <select id="sel-categoria" onchange="renderTodo()">
-            <option value="todas">Todas las categorías aplicables</option>
-            <option value="CD">Categoría 1: Docencia (CD)</option>
-            <option value="VE">Categoría 2: Vinculación con el entorno (VE)</option>
-            <option value="SG">Categoría 3: Seguimiento a graduados (SG)</option>
-            <option value="PI">Categoría 4: Seguimiento al Plan / Programación (PI)</option>
-          </select>
-        </div>
-      </div>
-      <div id="rule-banner" class="rule-banner"></div>
-    </section>
-
-    <!-- Tabs -->
     <nav class="tabs" aria-label="Módulos del sistema">
       <button class="tab-btn active" data-tab="dashboard" onclick="cambiarTab('dashboard')">1. Dashboard y Contexto</button>
       <button class="tab-btn" data-tab="indicadores" onclick="cambiarTab('indicadores')">2. Indicadores y Acciones</button>
@@ -373,96 +373,143 @@
       <button id="tab-btn-admin" class="tab-btn hidden" data-tab="admin" onclick="cambiarTab('admin')">5. Administración y Usuarios</button>
     </nav>
 
-    <!-- TAB 1: DASHBOARD -->
+    <!-- MÓDULO 1: DASHBOARD Y CONTEXTO -->
     <section id="tab-dashboard" class="tab-panel">
-      <div class="kpi-grid">
-        <div class="kpi">
+      <div class="kpi-grid-4">
+        <div class="kpi-card">
           <div class="kpi-label">Indicadores aplicables</div>
           <div id="kpi-indicadores" class="kpi-val">0</div>
         </div>
-        <div class="kpi">
+        <div class="kpi-card">
           <div class="kpi-label">Evidencias / actividades</div>
           <div id="kpi-total" class="kpi-val">0</div>
         </div>
-        <div class="kpi">
+        <div class="kpi-card">
           <div class="kpi-label">Pendientes / En proceso</div>
           <div id="kpi-proceso" class="kpi-val">0</div>
         </div>
-        <div class="kpi">
+        <div class="kpi-card">
           <div class="kpi-label">Listas</div>
           <div id="kpi-listo" class="kpi-val">0</div>
         </div>
       </div>
 
       <div class="card">
-        <h3>Resumen de indicadores aplicables en el contexto seleccionado</h3>
+        <div class="card-header">
+          <h2>Contexto de seguimiento (Año de gestión y Carrera / Plan de estudio)</h2>
+        </div>
+        <div class="context-grid">
+          <div>
+            <label for="sel-anio">1. Año de gestión</label>
+            <select id="sel-anio" onchange="onChangeAnio()"></select>
+          </div>
+          <div>
+            <label for="sel-plan">2. Carrera / Plan de estudio</label>
+            <select id="sel-plan" onchange="onChangePlan()"></select>
+          </div>
+          <div>
+            <label for="sel-categoria">3. Filtro por categoría</label>
+            <select id="sel-categoria" onchange="renderTodo()">
+              <option value="todas">Todas las categorías aplicables</option>
+              <option value="CD">Categoría 1: Docencia (CD)</option>
+              <option value="VE">Categoría 2: Vinculación con el entorno (VE)</option>
+              <option value="SG">Categoría 3: Seguimiento a graduados (SG)</option>
+              <option value="PI">Categoría 4: Seguimiento al Plan / Programación (PI)</option>
+            </select>
+          </div>
+        </div>
+        <div id="alcance-box" class="alcance-box"></div>
+        <div id="plan-info-line" class="plan-info-line"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Resumen de Cumplimiento por Indicador (Año y Carrera Seleccionados)</h3>
+          <span class="hint">Seleccione <strong>Inspeccionar</strong> para abrir el detalle del indicador</span>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Indicador</th>
-                <th>Categoría</th>
-                <th>Instrumento de referencia</th>
-                <th>Total</th>
-                <th>Pendiente</th>
-                <th>En proceso</th>
-                <th>Listo</th>
-                <th>Acción</th>
+                <th rowspan="2">Categoría</th>
+                <th rowspan="2">Indicador</th>
+                <th rowspan="2">Instrumento de referencia</th>
+                <th rowspan="2">Actividades / Acciones</th>
+                <th rowspan="2">Responsables</th>
+                <th colspan="3" style="text-align:center; border-bottom:1px solid var(--border-strong);">Estado de las evidencias asociadas</th>
+                <th rowspan="2">Acción</th>
+              </tr>
+              <tr>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9;">Pendiente</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9;">En proceso</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9;">Listo</th>
               </tr>
             </thead>
-            <tbody id="tbody-dashboard"></tbody>
+            <tbody id="tbody-resumen-indicadores"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: INDICADORES Y ACCIONES -->
+    <!-- MÓDULO 2: INDICADORES Y ACCIONES -->
     <section id="tab-indicadores" class="tab-panel hidden">
-      <div class="two-col">
+      <div class="grid-2">
         <div class="card">
-          <h3>Selector de indicador aplicable</h3>
+          <div class="card-header">
+            <h2>Selector de Indicador</h2>
+            <span class="hint">Indicadores aplicables según el tipo de intervención</span>
+          </div>
           <div class="field">
-            <label for="sel-indicador-detalle">Indicador</label>
+            <label for="sel-indicador-detalle">Indicador aplicable</label>
             <select id="sel-indicador-detalle" onchange="renderDetalleIndicador()"></select>
           </div>
-          <div id="detalle-indicador-info" class="guide-box"></div>
+          <div id="ficha-indicador" class="guide-box"></div>
+          <div class="flex-between" style="margin-top:12px;">
+            <button id="btn-nueva-desde-ind" class="btn-primary" onclick="abrirModalEvidencia(null, getIndicadorActualNumero())">
+              + Nueva actividad / evidencia para este indicador
+            </button>
+            <button class="btn-outline btn-sm" onclick="cambiarTab('actividades')">Ir a tabla completa →</button>
+          </div>
         </div>
 
         <div class="card">
-          <h3>Acciones recomendadas y evidencias de referencia</h3>
-          <div id="guia-indicador-box"></div>
+          <div class="card-header">
+            <h3>Acciones Recomendadas y Evidencias Sugeridas (Guía)</h3>
+          </div>
+          <div id="lista-guia-indicador"></div>
         </div>
       </div>
 
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <h3 style="margin:0;">Evidencias registradas para este indicador</h3>
-          <button id="btn-nueva-en-indicador" class="btn-primary btn-sm" onclick="abrirModalEvidencia(null, getIndicadorActualNumero())">+ Nueva evidencia</button>
+        <div class="card-header">
+          <h3>Acciones Registradas, Responsables Asignados y Estado de Evidencias</h3>
+          <span class="hint">Estados operativos: <strong>Pendiente</strong> · <strong>En proceso</strong> · <strong>Listo</strong></span>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Código</th>
-                <th>Actividad / Evidencia</th>
-                <th>Responsable</th>
-                <th>Fecha</th>
-                <th>Archivo PDF</th>
+                <th>Acción / Actividad</th>
+                <th>Responsable asignado</th>
+                <th>Fecha / Período entrega</th>
+                <th>Evidencia PDF</th>
                 <th>Estado</th>
-                <th>Acciones</th>
+                <th>Actualizado</th>
+                <th>Operaciones</th>
               </tr>
             </thead>
-            <tbody id="tbody-indicador-evidencias"></tbody>
+            <tbody id="tbody-acciones-indicador"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: ACTIVIDADES Y EVIDENCIAS -->
+    <!-- MÓDULO 3: ACTIVIDADES Y EVIDENCIAS -->
     <section id="tab-actividades" class="tab-panel hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <h3 style="margin:0;">Registro y seguimiento de actividades / evidencias</h3>
+        <div class="card-header">
+          <h3>Registro y Seguimiento de Actividades / Evidencias</h3>
           <button id="btn-nueva-actividad" class="btn-primary" onclick="abrirModalEvidencia(null)">+ Nueva actividad / evidencia</button>
         </div>
         <div class="table-wrap">
@@ -474,8 +521,9 @@
                 <th>Actividad / Evidencia</th>
                 <th>Responsable</th>
                 <th>Fecha</th>
-                <th>PDF</th>
+                <th>Archivo PDF</th>
                 <th>Estado</th>
+                <th>Actualizado</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -485,24 +533,26 @@
       </div>
     </section>
 
-    <!-- TAB 4: EXPORTACIÓN Y REMISIÓN -->
+    <!-- MÓDULO 4: EXPORTACIÓN Y REMISIÓN -->
     <section id="tab-exportacion" class="tab-panel hidden">
       <div class="card">
-        <h3>Exportación estructurada para remisión y Google Drive</h3>
-        <p class="muted">Genera la estructura jerárquica por Año / Carrera / Categoría / Indicador con índice de evidencias (.ZIP) y reporte de control (.CSV).</p>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div class="card-header">
+          <h3>Exportación Estructurada para Remisión y Google Drive</h3>
+        </div>
+        <p class="text-muted">Genera la estructura jerárquica por Año / Carrera / Categoría / Indicador con índice de evidencias (.ZIP) y reporte de control (.CSV).</p>
+        <div class="flex-between" style="justify-content:flex-start; margin-bottom:14px;">
           <button id="btn-export-zip" class="btn-primary" onclick="exportarEstructuraZip()">Exportar estructura (.ZIP)</button>
-          <button id="btn-export-csv" class="btn-light" onclick="exportarIndiceCsv()">Exportar control (.CSV)</button>
+          <button id="btn-export-csv" class="btn-outline" onclick="exportarIndiceCsv()">Exportar control (.CSV)</button>
         </div>
         <div id="export-preview" class="guide-box"></div>
       </div>
     </section>
 
-    <!-- TAB 5: ADMINISTRACIÓN Y USUARIOS -->
+    <!-- MÓDULO 5: ADMINISTRACIÓN Y USUARIOS -->
     <section id="tab-admin" class="tab-panel hidden">
-      <div class="two-col">
+      <div class="grid-2">
         <div class="card">
-          <h3>Gestión de años de gestión</h3>
+          <div class="card-header"><h3>Gestión de años de gestión</h3></div>
           <form id="form-nuevo-anio" onsubmit="crearAnioGestion(event)">
             <div class="field">
               <label for="nuevo-anio-num">Año (ej. 2026, 2027)</label>
@@ -517,7 +567,7 @@
         </div>
 
         <div class="card">
-          <h3>Creación de intervenciones por año de gestión</h3>
+          <div class="card-header"><h3>Creación de intervenciones por año de gestión</h3></div>
           <form id="form-nueva-intervencion" onsubmit="crearIntervencionAnio(event)">
             <div class="field">
               <label for="interv-anio-sel">Año de gestión asociado</label>
@@ -540,7 +590,7 @@
       </div>
 
       <div class="card">
-        <h3>Estado de años de gestión</h3>
+        <div class="card-header"><h3>Estado de años de gestión</h3></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -557,7 +607,7 @@
       </div>
 
       <div class="card">
-        <h3>Intervenciones registradas</h3>
+        <div class="card-header"><h3>Intervenciones registradas</h3></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -574,8 +624,8 @@
       </div>
 
       <div class="card">
-        <h3>Solicitar alta de usuario y gestión de equipo (conectado a Supabase)</h3>
-        <p class="muted">El formulario envía una solicitud formal de alta para que el mantenedor/administrador cree la cuenta en Supabase Auth y asigne su perfil en <code>perfiles_roles</code>. La tabla inferior refleja los usuarios registrados en Supabase y permite bloquear/desbloquear su acceso en cualquier equipo.</p>
+        <div class="card-header"><h3>Solicitar alta de usuario y gestión de equipo (conectado a Supabase)</h3></div>
+        <p class="text-muted">El formulario envía una solicitud formal de alta a <code>solicitudes_mantenimiento_usuarios</code> para que el mantenedor/administrador cree la cuenta en Supabase Auth y asigne su perfil en <code>perfiles_roles</code>. La tabla inferior refleja los perfiles en Supabase y permite bloquear/desbloquear su acceso desde cualquier equipo.</p>
         <form id="form-solicitud-alta" onsubmit="enviarSolicitudAltaUsuario(event)" style="margin-bottom:16px;">
           <div class="context-grid">
             <div>
@@ -618,7 +668,7 @@
       </div>
 
       <div class="card">
-        <h3>Solicitudes registradas para mantenimiento en Supabase (Altas / Contraseña / Baja)</h3>
+        <div class="card-header"><h3>Solicitudes registradas para mantenimiento en Supabase (Altas / Contraseña / Baja)</h3></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -639,7 +689,7 @@
   </main>
 
   <!-- MODAL EVIDENCIA -->
-  <div id="modal-evidencia" class="modal-backdrop hidden">
+  <div id="modal-evidencia" class="modal-backdrop">
     <div class="modal">
       <h3 id="modal-evidencia-titulo">Nueva actividad / evidencia</h3>
       <form id="form-evidencia" onsubmit="guardarEvidencia(event)">
@@ -656,7 +706,7 @@
           <label for="ev-titulo">Actividad / Evidencia</label>
           <input id="ev-titulo" type="text" required placeholder="Descripción de la actividad o evidencia" />
         </div>
-        <div class="two-col" style="gap:10px;">
+        <div class="grid-2" style="gap:10px;">
           <div class="field">
             <label for="ev-responsable">Responsable</label>
             <input id="ev-responsable" type="text" placeholder="Nombre del responsable" />
@@ -680,14 +730,14 @@
             Arrastre un archivo <strong>.pdf</strong> aquí o haga clic para seleccionar
           </div>
           <input id="ev-pdf-file" type="file" accept="application/pdf,.pdf" class="hidden" onchange="onSeleccionarPdf(this.files[0])" />
-          <div id="ev-pdf-info" class="muted" style="margin-top:6px;"></div>
+          <div id="ev-pdf-info" class="hint" style="margin-top:6px;"></div>
         </div>
         <div class="field">
           <label for="ev-notas">Notas técnicas</label>
           <textarea id="ev-notas" rows="2" placeholder="Observaciones o notas de avance"></textarea>
         </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-          <button type="button" class="btn-light" onclick="cerrarModalEvidencia()">Cancelar</button>
+        <div class="flex-between" style="justify-content:flex-end; margin-top:14px;">
+          <button type="button" class="btn-outline" onclick="cerrarModalEvidencia()">Cancelar</button>
           <button type="submit" class="btn-primary">Guardar</button>
         </div>
       </form>
@@ -695,20 +745,20 @@
   </div>
 
   <!-- MODAL SOLICITUD MANTENIMIENTO -->
-  <div id="modal-solicitud" class="modal-backdrop hidden">
+  <div id="modal-solicitud" class="modal-backdrop">
     <div class="modal">
       <h3 id="modal-solicitud-titulo">Registrar solicitud para Supabase</h3>
       <form id="form-solicitud" onsubmit="confirmarSolicitudMantenimiento(event)">
         <input type="hidden" id="sol-tipo" />
         <input type="hidden" id="sol-correo" />
         <input type="hidden" id="sol-perfil-id" />
-        <p id="sol-descripcion" class="muted"></p>
+        <p id="sol-descripcion" class="text-muted"></p>
         <div class="field">
           <label for="sol-motivo">Motivo / detalle para mantenimiento</label>
           <textarea id="sol-motivo" rows="3" required placeholder="Indique el motivo de la solicitud..."></textarea>
         </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-          <button type="button" class="btn-light" onclick="cerrarModalSolicitud()">Cancelar</button>
+        <div class="flex-between" style="justify-content:flex-end; margin-top:12px;">
+          <button type="button" class="btn-outline" onclick="cerrarModalSolicitud()">Cancelar</button>
           <button type="submit" class="btn-primary">Registrar solicitud</button>
         </div>
       </form>
@@ -720,23 +770,182 @@
   <script>
     const SUPABASE_URL = window.SUPABASE_URL || "https://xpprfdklskqtcetcujik.supabase.co";
     const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_obiRy69VUT4xPlKLmMpKbA_DRa5Ffht";
-    const STORAGE_KEY = "ujmd_sistema_innovado_state_v1";
+    const STORAGE_KEY = "ujmd_sistema_seguimiento_state_v6";
 
     let supabaseClient = null;
     if (window.supabase && SUPABASE_URL.startsWith("http") && !SUPABASE_URL.includes("TU-PROYECTO")) {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
-    const CATALOGO_INDICADORES = [
-      { numero: 1, codigoCat: "CD", categoria: "Docencia", titulo: "Indicador 1 — Planificación y desarrollo curricular", aplicaNueva: true, aplicaActualizada: true, aplicaRedisenada: true, acciones: ["Socializar y aplicar el plan de estudios vigente en las asignaturas del ciclo.", "Verificar coherencia entre sílabos, metodologías y evaluaciones."], evidencias: ["Agenda de reunión y acta de socialización docente", "Sílabos actualizados del ciclo"] },
-      { numero: 2, codigoCat: "CD", categoria: "Docencia", titulo: "Indicador 2 — Desempeño docente y acompañamiento académico", aplicaNueva: true, aplicaActualizada: true, aplicaRedisenada: true, acciones: ["Dar seguimiento a la tutoría, asesoría y evaluación del aprendizaje estudiantil."], evidencias: ["Reporte de seguimiento académico y tutorías"] },
-      { numero: 3, codigoCat: "CD", categoria: "Docencia", titulo: "Indicador 3 — Recursos bibliográficos, tecnológicos y laboratorios", aplicaNueva: true, aplicaActualizada: true, aplicaRedisenada: true, acciones: ["Verificar disponibilidad de recursos bibliográficos, plataformas y espacios prácticos."], evidencias: ["Inventario o constancia de recursos y laboratorios"] },
-      { numero: 4, codigoCat: "VE", categoria: "Vinculación con el entorno", titulo: "Indicador 4 — Proyección social, prácticas y vinculación externa", aplicaNueva: true, aplicaActualizada: true, aplicaRedisenada: true, acciones: ["Registrar actividades de vinculación con el entorno, convenios o prácticas."], evidencias: ["Memoria o informe de actividad de vinculación"] },
-      { numero: 5, codigoCat: "SG", categoria: "Seguimiento a graduados", titulo: "Indicador 5 — Inserción y desempeño laboral de graduados", aplicaNueva: false, aplicaActualizada: true, aplicaRedisenada: true, acciones: ["Recolectar y analizar información de empleabilidad de graduados."], evidencias: ["Informe de seguimiento a graduados"] },
-      { numero: 6, codigoCat: "SG", categoria: "Seguimiento a graduados", titulo: "Indicador 6 — Retroalimentación de graduados y empleadores", aplicaNueva: false, aplicaActualizada: true, aplicaRedisenada: true, acciones: ["Aplicar encuestas o consultas a graduados y empleadores."], evidencias: ["Resultados de consulta a graduados / empleadores"] },
-      { numero: 7, codigoCat: "SG", categoria: "Seguimiento a graduados", titulo: "Indicador 7 — Mejoras derivadas del seguimiento a graduados", aplicaNueva: false, aplicaActualizada: true, aplicaRedisenada: true, acciones: ["Documentar acciones de mejora curricular basadas en graduados."], evidencias: ["Matriz de mejoras derivadas de graduados"] },
-      { numero: 8, codigoCat: "PI", categoria: "Seguimiento al Plan / Programación", titulo: "Indicador 8 — Avance de ejecución del Plan / Programación", aplicaNueva: true, aplicaActualizada: true, aplicaRedisenada: true, acciones: ["Monitorear el cumplimiento de metas del instrumento de referencia."], evidencias: ["Reporte de avance del Plan de Implementación / Programación"] },
-      { numero: 9, codigoCat: "PI", categoria: "Seguimiento al Plan / Programación", titulo: "Indicador 9 — Ajustes, cierres y remisión de evidencias", aplicaNueva: true, aplicaActualizada: true, aplicaRedisenada: true, acciones: ["Consolidar evidencias validadas y preparar remisión anual."], evidencias: ["Acta de cierre o consolidado de evidencias"] }
+    const INDICADORES_GUIA = [
+      {
+        numero: 1,
+        codigoCat: "CD",
+        categoria: "Docencia",
+        titulo: "Indicador de seguimiento 1",
+        enunciado: "Existencia de evidencia de un mecanismo para analizar e informar detalles del contenido del plan de estudio al personal docente, incluyendo aspectos como la entrega del programa de asignatura y espacios de socialización.",
+        proposito: "Verificar que el cuerpo docente conozca el enfoque, estructura, contenidos y lineamientos del plan de estudio vigente y de sus asignaturas antes o durante el desarrollo del ciclo académico.",
+        aplicaNueva: true,
+        aplicaActualizada: true,
+        aplicaRedisenada: true,
+        acciones: [
+          "Convocar y realizar reuniones de socialización del plan de estudio y lineamientos académicos con el personal docente.",
+          "Entregar y revisar los programas de asignatura / sílabos y acuerdos de evaluación de cada ciclo."
+        ],
+        evidencias: [
+          { codigo: "CD-I1-01", texto: "Agenda de reunión de socialización o análisis del plan de estudio.", criterio: "Evidencia la convocatoria y los temas abordados con el personal docente." },
+          { codigo: "CD-I1-02", texto: "Lista de asistencia de docentes participantes.", criterio: "Acredita la participación del personal académico convocado." },
+          { codigo: "CD-I1-03", texto: "Presentación utilizada o lineamientos compartidos durante la sesión.", criterio: "Demuestra los contenidos y criterios comunicados al equipo docente." },
+          { codigo: "CD-I1-04", texto: "Constancia o registro de entrega de programas de asignatura y evidencias de soporte.", criterio: "Respalda la distribución oportuna de los programas a los docentes." }
+        ]
+      },
+      {
+        numero: 2,
+        codigoCat: "CD",
+        categoria: "Docencia",
+        titulo: "Indicador de seguimiento 2",
+        enunciado: "Existencia de evidencia sobre el seguimiento al desempeño docente, acompañamiento académico y evaluación del proceso de enseñanza-aprendizaje.",
+        proposito: "Constatar que la unidad académica realiza seguimiento sistemático al desarrollo de las clases, tutorías, asesorías y desempeño del profesorado.",
+        aplicaNueva: true,
+        aplicaActualizada: true,
+        aplicaRedisenada: true,
+        acciones: [
+          "Ejecutar procesos de acompañamiento, observación o seguimiento académico al desempeño docente.",
+          "Consolidar reportes de tutoría, asesoría estudiantil y retroalimentación del ciclo."
+        ],
+        evidencias: [
+          { codigo: "CD-I2-01", texto: "Instrumento o ficha de seguimiento / acompañamiento docente aplicada.", criterio: "Muestra los criterios observados y la retroalimentación brindada." },
+          { codigo: "CD-I2-02", texto: "Informe o consolidado de seguimiento académico y tutorías estudiantiles.", criterio: "Evidencia el monitoreo continuo del desarrollo académico del ciclo." }
+        ]
+      },
+      {
+        numero: 3,
+        codigoCat: "CD",
+        categoria: "Docencia",
+        titulo: "Indicador de seguimiento 3",
+        enunciado: "Existencia de evidencia sobre la disponibilidad y gestión de recursos bibliográficos, tecnológicos, laboratorios y espacios de práctica necesarios para el plan de estudio.",
+        proposito: "Verificar que los estudiantes y docentes cuenten con los recursos físicos, digitales y de práctica requeridos para el desarrollo curricular.",
+        aplicaNueva: true,
+        aplicaActualizada: true,
+        aplicaRedisenada: true,
+        acciones: [
+          "Verificar la disponibilidad y operatividad de bibliografía, recursos digitales, equipos y laboratorios.",
+          "Registrar gestiones o asignaciones de espacios prácticos para las asignaturas del plan."
+        ],
+        evidencias: [
+          { codigo: "CD-I3-01", texto: "Inventario, reporte de recursos o constancia de disponibilidad de laboratorios/plataformas.", criterio: "Demuestra la existencia y pertinencia de los recursos para las asignaturas." },
+          { codigo: "CD-I3-02", texto: "Acta o registro de coordinación de recursos bibliográficos y tecnológicos.", criterio: "Acredita la gestión institucional para garantizar el acceso a los recursos." }
+        ]
+      },
+      {
+        numero: 4,
+        codigoCat: "VE",
+        categoria: "Vinculación con el entorno",
+        titulo: "Indicador de seguimiento 4",
+        enunciado: "Existencia de evidencia de actividades de vinculación con el entorno, proyección social, prácticas profesionales o articulación con sectores externos.",
+        proposito: "Constatar que el plan de estudios promueve la interacción de los estudiantes y docentes con el entorno social, comunitario, productivo o profesional.",
+        aplicaNueva: true,
+        aplicaActualizada: true,
+        aplicaRedisenada: true,
+        acciones: [
+          "Planificar y ejecutar actividades de vinculación con el entorno, proyección social o prácticas.",
+          "Documentar resultados, participación y acuerdos o convenios vinculados al plan."
+        ],
+        evidencias: [
+          { codigo: "VE-I4-01", texto: "Informe o memoria de actividad de vinculación con el entorno / proyección social.", criterio: "Evidencia la ejecución de la actividad, participantes y relación con la carrera." },
+          { codigo: "VE-I4-02", texto: "Registro de asistencia, fotografías o constancias de apoyo de la actividad.", criterio: "Respalda el desarrollo efectivo de la vinculación reportada." }
+        ]
+      },
+      {
+        numero: 5,
+        codigoCat: "SG",
+        categoria: "Seguimiento a graduados",
+        titulo: "Indicador de seguimiento 5",
+        enunciado: "Existencia de evidencia sobre el seguimiento a graduados y su inserción o desempeño laboral en correspondencia con el perfil del plan de estudio.",
+        proposito: "Conocer la situación laboral y el desempeño profesional de los graduados en carreras actualizadas o rediseñadas.",
+        aplicaNueva: false,
+        aplicaActualizada: true,
+        aplicaRedisenada: true,
+        acciones: [
+          "Actualizar el directorio y aplicar mecanismos de seguimiento laboral a graduados.",
+          "Analizar los datos de inserción y correspondencia con el perfil de egreso."
+        ],
+        evidencias: [
+          { codigo: "SG-I5-01", texto: "Informe o reporte de seguimiento laboral a graduados.", criterio: "Presenta los hallazgos sobre empleabilidad y desempeño de los graduados." }
+        ]
+      },
+      {
+        numero: 6,
+        codigoCat: "SG",
+        categoria: "Seguimiento a graduados",
+        titulo: "Indicador de seguimiento 6",
+        enunciado: "Existencia de evidencia sobre la retroalimentación obtenida de graduados y empleadores respecto a la formación recibida y las competencias del plan.",
+        proposito: "Recoger percepciones de graduados y empleadores sobre la pertinencia y calidad de la formación académica.",
+        aplicaNueva: false,
+        aplicaActualizada: true,
+        aplicaRedisenada: true,
+        acciones: [
+          "Aplicar encuestas, entrevistas o consultas a graduados y empleadores.",
+          "Sistematizar los resultados y observaciones obtenidas."
+        ],
+        evidencias: [
+          { codigo: "SG-I6-01", texto: "Resultados o síntesis de consulta a graduados y/o empleadores.", criterio: "Evidencia la recolección y análisis de retroalimentación externa." }
+        ]
+      },
+      {
+        numero: 7,
+        codigoCat: "SG",
+        categoria: "Seguimiento a graduados",
+        titulo: "Indicador de seguimiento 7",
+        enunciado: "Existencia de evidencia sobre acciones de mejora o ajustes curriculares y académicos derivados del seguimiento a graduados y empleadores.",
+        proposito: "Verificar que la información del seguimiento a graduados se traduzca en decisiones o mejoras concretas.",
+        aplicaNueva: false,
+        aplicaActualizada: true,
+        aplicaRedisenada: true,
+        acciones: [
+          "Definir acciones de mejora a partir de los resultados del seguimiento a graduados.",
+          "Dar seguimiento a la implementación de dichas mejoras."
+        ],
+        evidencias: [
+          { codigo: "SG-I7-01", texto: "Matriz o acta de acuerdos de mejora derivados del seguimiento a graduados.", criterio: "Demuestra el vínculo entre los hallazgos de graduados y las acciones propuestas." }
+        ]
+      },
+      {
+        numero: 8,
+        codigoCat: "PI",
+        categoria: "Seguimiento al Plan / Programación",
+        titulo: "Indicador de seguimiento 8",
+        enunciado: "Existencia de evidencia sobre el grado de avance y cumplimiento de las acciones previstas en el Plan de Implementación (carreras nuevas) o en la Programación de actividades (actualización y rediseño).",
+        proposito: "Monitorear el cumplimiento oportuno de los compromisos y actividades planificadas en el instrumento de referencia correspondiente.",
+        aplicaNueva: true,
+        aplicaActualizada: true,
+        aplicaRedisenada: true,
+        acciones: [
+          "Revisar el avance de metas y actividades del Plan de Implementación o Programación de actividades.",
+          "Registrar el nivel de cumplimiento y justificaciones de ajustes o reprogramaciones."
+        ],
+        evidencias: [
+          { codigo: "PI-I8-01", texto: "Reporte de avance del Plan de Implementación o Programación de actividades.", criterio: "Refleja el estado de cumplimiento de las acciones previstas en el período." }
+        ]
+      },
+      {
+        numero: 9,
+        codigoCat: "PI",
+        categoria: "Seguimiento al Plan / Programación",
+        titulo: "Indicador de seguimiento 9",
+        enunciado: "Existencia de evidencia sobre la consolidación, revisión y remisión organizada de las evidencias de seguimiento correspondientes al período evaluado.",
+        proposito: "Asegurar que las evidencias estén completas, clasificadas y listas para revisión institucional o remisión conforme a la guía.",
+        aplicaNueva: true,
+        aplicaActualizada: true,
+        aplicaRedisenada: true,
+        acciones: [
+          "Verificar la integridad, nomenclatura en PDF y organización de las evidencias por categoría e indicador.",
+          "Elaborar el consolidado o acta de cierre/remisión del período de seguimiento."
+        ],
+        evidencias: [
+          { codigo: "PI-I9-01", texto: "Consolidado, matriz de control o acta de cierre/remisión de evidencias.", criterio: "Acredita la revisión y organización final de las evidencias del período." }
+        ]
+      }
     ];
 
     const ESTADO_INICIAL = {
@@ -801,15 +1010,14 @@
 
     function guardarRespaldoLocal() {
       try {
-        const copia = {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
           selectedAnioId: state.selectedAnioId,
           selectedPlanId: state.selectedPlanId,
           anios: state.anios,
           planes: state.planes,
           seguimientoCiclo: state.seguimientoCiclo,
           actividades: state.actividades
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(copia));
+        }));
       } catch (_) {}
     }
 
@@ -817,13 +1025,13 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.anios)) state.anios = parsed.anios;
-        if (Array.isArray(parsed.planes)) state.planes = parsed.planes;
-        if (Array.isArray(parsed.seguimientoCiclo)) state.seguimientoCiclo = parsed.seguimientoCiclo;
-        if (Array.isArray(parsed.actividades)) state.actividades = parsed.actividades;
-        if (parsed.selectedAnioId) state.selectedAnioId = parsed.selectedAnioId;
-        if (parsed.selectedPlanId) state.selectedPlanId = parsed.selectedPlanId;
+        const p = JSON.parse(raw);
+        if (Array.isArray(p.anios)) state.anios = p.anios;
+        if (Array.isArray(p.planes)) state.planes = p.planes;
+        if (Array.isArray(p.seguimientoCiclo)) state.seguimientoCiclo = p.seguimientoCiclo;
+        if (Array.isArray(p.actividades)) state.actividades = p.actividades;
+        if (p.selectedAnioId) state.selectedAnioId = p.selectedAnioId;
+        if (p.selectedPlanId) state.selectedPlanId = p.selectedPlanId;
       } catch (_) {}
     }
 
@@ -831,18 +1039,15 @@
       e.preventDefault();
       const email = document.getElementById("login-email").value.trim().toLowerCase();
       const password = document.getElementById("login-password").value;
-
       if (!supabaseClient) {
         showToast("Supabase no está configurado en el archivo.", "err");
         return;
       }
-
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error || !data?.user) {
         showToast(`Error al iniciar sesión: ${error?.message || "Credenciales inválidas"}`, "err");
         return;
       }
-
       await resolverSesionAutenticada(data.user);
     }
 
@@ -859,13 +1064,11 @@
         await supabaseClient.auth.signOut();
         return;
       }
-
       if (!perfil || perfil.activo === false) {
         showToast("Su perfil no está activo en el sistema.", "err");
         await supabaseClient.auth.signOut();
         return;
       }
-
       if (perfil.bloqueado === true) {
         showToast("Su usuario se encuentra BLOQUEADO por administración. Contacte al administrador.", "err");
         await supabaseClient.auth.signOut();
@@ -879,14 +1082,11 @@
         nombre: perfil.nombre_completo || user.email,
         rol: rolObj?.codigo || "usuario_estandar"
       };
-
       await activarVistaApp();
     }
 
     async function cerrarSesion() {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
-      }
+      if (supabaseClient) await supabaseClient.auth.signOut();
       state.sessionUser = null;
       document.getElementById("app-view").classList.add("hidden");
       document.getElementById("btn-logout").classList.add("hidden");
@@ -924,7 +1124,6 @@
     async function sincronizarTodoDesdeSupabase() {
       if (!supabaseClient) return;
 
-      // 1. Ciclos
       const { data: ciclos, error: errCiclos } = await supabaseClient
         .from("ciclos_seguimiento")
         .select("*")
@@ -945,7 +1144,6 @@
         });
       }
 
-      // 2. Planes de estudio
       const { data: planes, error: errPlanes } = await supabaseClient
         .from("planes_estudio")
         .select("*")
@@ -962,7 +1160,6 @@
         }));
       }
 
-      // 3. Seguimiento plan ciclo (si existe)
       const { data: segRows, error: errSeg } = await supabaseClient
         .from("seguimiento_plan_ciclo")
         .select("id, plan_estudio_id, ciclo_id, estado_ciclo");
@@ -976,7 +1173,6 @@
         }));
       }
 
-      // 4. Catálogo para mapear UUID -> numero_indicador
       const mapaCat = {};
       const { data: catRows } = await supabaseClient
         .from("indicadores_catalogo")
@@ -985,7 +1181,6 @@
         catRows.forEach(r => { mapaCat[String(r.id)] = Number(r.numero_indicador); });
       }
 
-      // 5. Actividades y evidencias
       const { data: acts, error: errActs } = await supabaseClient
         .from("actividades_evidencias")
         .select("*")
@@ -1004,9 +1199,7 @@
             planId: planMatch?.id || state.planes[0]?.id || "",
             indicadorNumero: indNum,
             codigo: a.codigo_evidencia || "",
-            accionGuia: a.accion_guia || "",
             titulo: a.actividad_evidencia || "",
-            evidenciaSugerida: a.tipo_evidencia_guia || "",
             responsable: a.responsable_nombre || "",
             fechaEntrega: a.fecha_meta ? String(a.fecha_meta).slice(0, 10) : (a.fecha_entrega || ""),
             nombreArchivoPdf: a.nombre_archivo_pdf || a.url_evidencia_drive || "",
@@ -1019,7 +1212,6 @@
         });
       }
 
-      // 6. Si es admin/diseñador, cargar usuarios reales de perfiles_roles y solicitudes
       if (esRolAdmin()) {
         await sincronizarUsuariosYSolicitudesSupabase();
       }
@@ -1030,7 +1222,6 @@
       if (!state.planes.some(p => p.id === state.selectedPlanId)) {
         state.selectedPlanId = state.planes[0]?.id || "";
       }
-
       guardarRespaldoLocal();
     }
 
@@ -1087,9 +1278,9 @@
     }
 
     function getIndicadoresAplicables(plan) {
-      if (!plan) return CATALOGO_INDICADORES;
+      if (!plan) return INDICADORES_GUIA;
       const t = plan.intervencion;
-      return CATALOGO_INDICADORES.filter(ind => {
+      return INDICADORES_GUIA.filter(ind => {
         if (t === "nueva") return ind.aplicaNueva;
         if (t === "redisenada") return ind.aplicaRedisenada;
         return ind.aplicaActualizada;
@@ -1099,8 +1290,8 @@
     function getInstrumentoReferencia(plan) {
       if (!plan) return "Plan de Implementación / Programación de actividades";
       return plan.intervencion === "nueva"
-        ? "Plan de Implementación (Carrera nueva)"
-        : "Programación de actividades (Actualización y rediseño de carrera)";
+        ? "Plan de Implementación"
+        : "Programación de actividades";
     }
 
     function poblarSelectoresBase() {
@@ -1151,7 +1342,7 @@
       }
     }
 
-    async function onChangeAnio() {
+    function onChangeAnio() {
       state.selectedAnioId = document.getElementById("sel-anio").value;
       const planesAnio = getPlanesDelAnio(state.selectedAnioId);
       state.selectedPlanId = planesAnio[0]?.id || "";
@@ -1159,7 +1350,7 @@
       renderTodo();
     }
 
-    async function onChangePlan() {
+    function onChangePlan() {
       state.selectedPlanId = document.getElementById("sel-plan").value;
       renderTodo();
     }
@@ -1179,25 +1370,30 @@
       const plan = getPlanSeleccionado();
       const catFiltro = document.getElementById("sel-categoria").value;
 
-      const banner = document.getElementById("rule-banner");
+      const alcanceBox = document.getElementById("alcance-box");
+      const planLine = document.getElementById("plan-info-line");
+
       if (!anio || !plan) {
-        banner.innerHTML = `<strong>Contexto incompleto:</strong> Registre o seleccione un <strong>Año de gestión</strong> y una <strong>Carrera / Plan de estudio</strong> para visualizar indicadores y evidencias.`;
+        alcanceBox.innerHTML = `<strong>Contexto incompleto:</strong> Seleccione o registre un <strong>Año de gestión</strong> y una <strong>Carrera / Plan de estudio</strong>.`;
+        planLine.textContent = "";
       } else {
-        const badgeClass = anio.cerrado ? "badge-closed" : "badge-open";
-        const badgeText = anio.cerrado ? "CERRADO" : "ABIERTO";
-        const tipoLabel = plan.intervencion === "nueva" ? "Carrera nueva" : "Actualización y rediseño de carrera";
+        const badgeCls = anio.cerrado ? "cycle-closed" : "cycle-open";
+        const badgeTxt = anio.cerrado ? "CERRADO" : "ABIERTO";
+        const tipoTxt = plan.intervencion === "nueva" ? "Carrera nueva" : "Actualización y rediseño de carrera";
         const inst = getInstrumentoReferencia(plan);
-        const aplicables = getIndicadoresAplicables(plan).map(i => i.numero);
-        banner.innerHTML = `
+        const nums = getIndicadoresAplicables(plan).map(i => i.numero);
+        alcanceBox.innerHTML = `
           <div>
-            <strong>Año:</strong> ${anio.anio} — ${anio.etiqueta}
-            <span class="cycle-status-badge ${badgeClass}">${badgeText}</span>
-            | <strong>Intervención:</strong> ${tipoLabel}
+            <strong>Año de gestión:</strong> ${anio.anio} — ${anio.etiqueta}
+            <span class="cycle-pill ${badgeCls}">${badgeTxt}</span>
+            | <strong>Tipo de intervención:</strong> ${tipoTxt}
           </div>
           <div style="margin-top:4px;">
-            <strong>Regla de intervención aplicada:</strong> Indicadores vigentes <strong>${aplicables.join(", ")}</strong>, tomando como instrumento base <strong>${inst}</strong>.
+            <strong>Indicadores aplicables:</strong> <strong>${nums.join(", ")}</strong> |
+            <strong>Instrumento de referencia:</strong> <strong>${inst}</strong>
           </div>
         `;
+        planLine.textContent = `Plan activo: ${plan.nombre} (${plan.codigo}) · Unidad: ${plan.facultad}`;
       }
 
       const aplicablesList = getIndicadoresAplicables(plan).filter(i => catFiltro === "todas" || i.codigoCat === catFiltro);
@@ -1206,8 +1402,8 @@
         (!plan || String(a.planId) === String(plan.id))
       );
 
-      const numsAplicables = new Set(aplicablesList.map(i => i.numero));
-      const evidenciasFiltradas = evidenciasContexto.filter(a => numsAplicables.has(Number(a.indicadorNumero)));
+      const numsSet = new Set(aplicablesList.map(i => i.numero));
+      const evidenciasFiltradas = evidenciasContexto.filter(a => numsSet.has(Number(a.indicadorNumero)));
 
       const totalListo = evidenciasFiltradas.filter(e => e.estado === "listo").length;
       const totalProceso = evidenciasFiltradas.filter(e => e.estado !== "listo").length;
@@ -1217,40 +1413,40 @@
       document.getElementById("kpi-proceso").textContent = String(totalProceso);
       document.getElementById("kpi-listo").textContent = String(totalListo);
 
-      // Dashboard table
-      const tbodyDash = document.getElementById("tbody-dashboard");
-      tbodyDash.innerHTML = "";
-      if (aplicablesList.length === 0) {
-        tbodyDash.innerHTML = `<tr><td colspan="8" class="muted">No hay indicadores aplicables para el filtro actual.</td></tr>`;
+      const tbodyRes = document.getElementById("tbody-resumen-indicadores");
+      tbodyRes.innerHTML = "";
+      if (!aplicablesList.length) {
+        tbodyRes.innerHTML = `<tr><td colspan="8" class="text-muted">No hay indicadores aplicables para el filtro actual.</td></tr>`;
       } else {
         aplicablesList.forEach(ind => {
           const rowsInd = evidenciasContexto.filter(e => Number(e.indicadorNumero) === ind.numero);
           const cPend = rowsInd.filter(r => r.estado === "pendiente").length;
           const cProc = rowsInd.filter(r => r.estado === "en_proceso").length;
           const cListo = rowsInd.filter(r => r.estado === "listo").length;
+          const respList = [...new Set(rowsInd.map(r => r.responsable).filter(Boolean))];
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td><strong>Indicador ${ind.numero}</strong><br><span class="muted">${ind.titulo}</span></td>
-            <td>${ind.categoria} (${ind.codigoCat})</td>
+            <td><span class="cat-pill">${ind.codigoCat}</span> ${ind.categoria}</td>
+            <td><strong>${ind.titulo}</strong></td>
             <td>${getInstrumentoReferencia(plan)}</td>
             <td><strong>${rowsInd.length}</strong></td>
-            <td>${cPend}</td>
-            <td>${cProc}</td>
-            <td>${cListo}</td>
-            <td><button class="btn-light btn-sm" onclick="irAIndicador(${ind.numero})">Ver detalle</button></td>
+            <td>${respList.length ? respList.join(", ") : '<span class="text-muted">—</span>'}</td>
+            <td style="text-align:center;">${cPend}</td>
+            <td style="text-align:center;">${cProc}</td>
+            <td style="text-align:center;">${cListo}</td>
+            <td><button class="btn-outline btn-sm" onclick="irAIndicador(${ind.numero})">Inspeccionar</button></td>
           `;
-          tbodyDash.appendChild(tr);
+          tbodyRes.appendChild(tr);
         });
       }
 
-      // Selector de indicadores en Tab 2
       const selInd = document.getElementById("sel-indicador-detalle");
       const prevInd = Number(selInd.value);
       selInd.innerHTML = "";
       aplicablesList.forEach(ind => {
         const opt = document.createElement("option");
         opt.value = String(ind.numero);
-        opt.textContent = `Indicador ${ind.numero} — ${ind.categoria}`;
+        opt.textContent = `${ind.titulo} — ${ind.categoria} (${ind.codigoCat})`;
         if (ind.numero === prevInd) opt.selected = true;
         selInd.appendChild(opt);
       });
@@ -1259,9 +1455,9 @@
       renderTablaActividades(evidenciasFiltradas);
       renderExportPreview(anio, plan, evidenciasFiltradas);
 
-      const bloqueadoPorCiclo = !anio || !plan || anio.cerrado || !puedeEditar();
-      document.getElementById("btn-nueva-actividad").disabled = bloqueadoPorCiclo;
-      document.getElementById("btn-nueva-en-indicador").disabled = bloqueadoPorCiclo;
+      const bloqueado = !anio || !plan || anio.cerrado || !puedeEditar();
+      document.getElementById("btn-nueva-actividad").disabled = bloqueado;
+      document.getElementById("btn-nueva-desde-ind").disabled = bloqueado;
     }
 
     function irAIndicador(num) {
@@ -1272,29 +1468,38 @@
     }
 
     function getIndicadorActualNumero() {
-      const val = Number(document.getElementById("sel-indicador-detalle").value);
-      return val || 1;
+      return Number(document.getElementById("sel-indicador-detalle").value) || 1;
     }
 
     function renderDetalleIndicador() {
       const plan = getPlanSeleccionado();
       const anio = getAnioSeleccionado();
       const num = getIndicadorActualNumero();
-      const ind = CATALOGO_INDICADORES.find(i => i.numero === num) || CATALOGO_INDICADORES[0];
+      const ind = INDICADORES_GUIA.find(i => i.numero === num) || INDICADORES_GUIA[0];
+      if (!ind) return;
 
-      document.getElementById("detalle-indicador-info").innerHTML = `
-        <div><strong>Indicador ${ind.numero}:</strong> ${ind.titulo}</div>
-        <div class="muted" style="margin-top:4px;">Categoría: ${ind.categoria} (${ind.codigoCat}) | Instrumento: ${getInstrumentoReferencia(plan)}</div>
+      document.getElementById("ficha-indicador").innerHTML = `
+        <h4>${ind.titulo} · <span class="cat-pill">${ind.codigoCat}</span> ${ind.categoria}</h4>
+        <p style="margin:4px 0 6px;"><strong>Enunciado:</strong> ${ind.enunciado}</p>
+        <p style="margin:0 0 6px;"><strong>¿Qué busca?</strong> ${ind.proposito}</p>
+        <p style="margin:0;"><strong>Instrumento de referencia:</strong> ${getInstrumentoReferencia(plan)}</p>
       `;
 
-      document.getElementById("guia-indicador-box").innerHTML = `
-        <div class="guide-box">
-          <strong>Acciones recomendadas</strong>
+      document.getElementById("lista-guia-indicador").innerHTML = `
+        <div class="guide-box" style="background:var(--surface-alt); border-color:var(--border);">
+          <h4>Acciones recomendadas en la guía</h4>
           <ul>${ind.acciones.map(a => `<li>${a}</li>`).join("")}</ul>
         </div>
-        <div class="guide-box">
-          <strong>Evidencias sugeridas</strong>
-          <ul>${ind.evidencias.map(ev => `<li>${ev}</li>`).join("")}</ul>
+        <div class="evidencias-guia-panel">
+          <h4>Evidencias sugeridas y criterios (Guía)</h4>
+          <ul>
+            ${ind.evidencias.map(ev => `
+              <li>
+                <span class="mono"><strong>${ev.codigo}</strong></span>: ${ev.texto}
+                <span class="ev-criterio-txt">Criterio: ${ev.criterio}</span>
+              </li>
+            `).join("")}
+          </ul>
         </div>
       `;
 
@@ -1304,71 +1509,70 @@
         Number(e.indicadorNumero) === ind.numero
       );
 
-      const tbody = document.getElementById("tbody-indicador-evidencias");
-      tbody.innerHTML = "";
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="muted">No hay evidencias registradas para este indicador en el contexto actual.</td></tr>`;
+      const tbody = document.getElementById("tbody-acciones-indicador");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-muted">No hay acciones o evidencias registradas para este indicador en el contexto actual.</td></tr>`;
         return;
       }
 
-      rows.forEach(r => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><code>${r.codigo || "-"}</code></td>
-          <td><strong>${r.titulo}</strong><br><span class="muted">${r.notas || ""}</span></td>
-          <td>${r.responsable || "-"}</td>
-          <td>${r.fechaEntrega || "-"}</td>
-          <td>${r.nombreArchivoPdf || "Sin PDF"}</td>
-          <td><span class="status-pill st-${r.estado}">${r.estado.replace("_", " ")}</span></td>
+      tbody.innerHTML = rows.map(act => `
+        <tr>
+          <td class="mono"><strong>${act.codigo || "—"}</strong></td>
           <td>
-            <button class="btn-light btn-sm" onclick="abrirModalEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
-            <button class="btn-danger btn-sm" onclick="eliminarEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Eliminar</button>
+            <strong>${act.titulo}</strong>
+            ${act.notas ? `<div class="hint">${act.notas}</div>` : ""}
           </td>
-        `;
-        tbody.appendChild(tr);
-      });
+          <td>${act.responsable || '<span class="text-muted">No asignado</span>'}</td>
+          <td>${act.fechaEntrega || '<span class="text-muted">No definida</span>'}</td>
+          <td>${act.nombreArchivoPdf ? `<span class="mono">${act.nombreArchivoPdf}</span>` : '<span class="text-muted">Sin PDF</span>'}</td>
+          <td><span class="badge st-${act.estado}">${act.estado.replace("_", " ")}</span></td>
+          <td class="mono">${act.actualizadoEn || "—"}</td>
+          <td>
+            <button class="btn-outline btn-sm" onclick="abrirModalEvidencia('${act.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
+            <button class="btn-danger btn-sm" onclick="eliminarEvidencia('${act.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Eliminar</button>
+          </td>
+        </tr>
+      `).join("");
     }
 
     function renderTablaActividades(lista) {
       const anio = getAnioSeleccionado();
       const tbody = document.getElementById("tbody-actividades");
-      tbody.innerHTML = "";
-      if (lista.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="muted">No hay actividades o evidencias registradas para este año y carrera.</td></tr>`;
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-muted">No hay actividades o evidencias registradas para este año y carrera.</td></tr>`;
         return;
       }
 
-      lista.forEach(r => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
+      tbody.innerHTML = lista.map(r => `
+        <tr>
           <td>Indicador ${r.indicadorNumero}</td>
-          <td><code>${r.codigo || "-"}</code></td>
+          <td class="mono"><strong>${r.codigo || "—"}</strong></td>
           <td><strong>${r.titulo}</strong></td>
-          <td>${r.responsable || "-"}</td>
-          <td>${r.fechaEntrega || "-"}</td>
-          <td>${r.nombreArchivoPdf || "Sin PDF"}</td>
-          <td><span class="status-pill st-${r.estado}">${r.estado.replace("_", " ")}</span></td>
+          <td>${r.responsable || "—"}</td>
+          <td>${r.fechaEntrega || "—"}</td>
+          <td>${r.nombreArchivoPdf ? `<span class="mono">${r.nombreArchivoPdf}</span>` : "Sin PDF"}</td>
+          <td><span class="badge st-${r.estado}">${r.estado.replace("_", " ")}</span></td>
+          <td class="mono">${r.actualizadoEn || "—"}</td>
           <td>
-            <button class="btn-light btn-sm" onclick="abrirModalEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
+            <button class="btn-outline btn-sm" onclick="abrirModalEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
             <button class="btn-danger btn-sm" onclick="eliminarEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Eliminar</button>
           </td>
-        `;
-        tbody.appendChild(tr);
-      });
+        </tr>
+      `).join("");
     }
 
     function sugerirCodigoEvidencia() {
       const plan = getPlanSeleccionado();
       const anio = getAnioSeleccionado();
       const num = Number(document.getElementById("ev-indicador").value) || 1;
-      const ind = CATALOGO_INDICADORES.find(i => i.numero === num) || CATALOGO_INDICADORES[0];
+      const ind = INDICADORES_GUIA.find(i => i.numero === num) || INDICADORES_GUIA[0];
       const existentes = state.actividades.filter(a =>
         (!anio || String(a.anioId) === String(anio.id)) &&
         (!plan || String(a.planId) === String(plan.id)) &&
         Number(a.indicadorNumero) === num
       ).length;
-      const correlativo = String(existentes + 1).padStart(2, "0");
-      document.getElementById("ev-codigo").value = `${ind.codigoCat}-I${num}-${correlativo}`;
+      const corr = String(existentes + 1).padStart(2, "0");
+      document.getElementById("ev-codigo").value = `${ind.codigoCat}-I${num}-${corr}`;
     }
 
     function abrirModalEvidencia(id = null, indicadorForzado = null) {
@@ -1393,7 +1597,7 @@
       aplicables.forEach(i => {
         const opt = document.createElement("option");
         opt.value = String(i.numero);
-        opt.textContent = `Indicador ${i.numero} — ${i.categoria}`;
+        opt.textContent = `${i.titulo} — ${i.categoria} (${i.codigoCat})`;
         selInd.appendChild(opt);
       });
 
@@ -1424,11 +1628,11 @@
         sugerirCodigoEvidencia();
       }
 
-      document.getElementById("modal-evidencia").classList.remove("hidden");
+      document.getElementById("modal-evidencia").classList.add("open");
     }
 
     function cerrarModalEvidencia() {
-      document.getElementById("modal-evidencia").classList.add("hidden");
+      document.getElementById("modal-evidencia").classList.remove("open");
     }
 
     function onSeleccionarPdf(file) {
@@ -1446,7 +1650,6 @@
     async function guardarEvidencia(e) {
       e.preventDefault();
       if (!puedeEditar() || !supabaseClient) return;
-
       const anio = getAnioSeleccionado();
       const plan = getPlanSeleccionado();
       if (!anio || !plan || anio.cerrado) return;
@@ -1474,7 +1677,6 @@
       let nombrePdf = "";
       let rutaStorage = "";
       let tamanoKb = 0;
-
       if (idExistente) {
         const prev = state.actividades.find(a => a.id === idExistente);
         nombrePdf = prev?.nombreArchivoPdf || "";
@@ -1509,31 +1711,20 @@
       };
 
       if (idExistente) {
-        const { error } = await supabaseClient
-          .from("actividades_evidencias")
-          .update(payload)
-          .eq("id", idExistente);
+        const { error } = await supabaseClient.from("actividades_evidencias").update(payload).eq("id", idExistente);
         if (error) {
           showToast(`Error al actualizar evidencia: ${error.message}`, "err");
           return;
         }
-        if (archivoPdfTemporal) {
-          state.pdfBinaries[idExistente] = await archivoPdfTemporal.arrayBuffer();
-        }
+        if (archivoPdfTemporal) state.pdfBinaries[idExistente] = await archivoPdfTemporal.arrayBuffer();
         showToast("Evidencia actualizada en Supabase.", "ok");
       } else {
-        const { data: inserted, error } = await supabaseClient
-          .from("actividades_evidencias")
-          .insert(payload)
-          .select()
-          .maybeSingle();
+        const { data: inserted, error } = await supabaseClient.from("actividades_evidencias").insert(payload).select().maybeSingle();
         if (error) {
           showToast(`Error al guardar evidencia: ${error.message}`, "err");
           return;
         }
-        if (inserted?.id && archivoPdfTemporal) {
-          state.pdfBinaries[String(inserted.id)] = await archivoPdfTemporal.arrayBuffer();
-        }
+        if (inserted?.id && archivoPdfTemporal) state.pdfBinaries[String(inserted.id)] = await archivoPdfTemporal.arrayBuffer();
         showToast("Evidencia guardada en Supabase.", "ok");
       }
 
@@ -1550,17 +1741,11 @@
         return;
       }
       if (!confirm("¿Desea eliminar esta actividad / evidencia?")) return;
-
-      const { error } = await supabaseClient
-        .from("actividades_evidencias")
-        .delete()
-        .eq("id", id);
-
+      const { error } = await supabaseClient.from("actividades_evidencias").delete().eq("id", id);
       if (error) {
         showToast(`Error al eliminar en Supabase: ${error.message}`, "err");
         return;
       }
-
       delete state.pdfBinaries[id];
       showToast("Evidencia eliminada de Supabase.", "info");
       await sincronizarTodoDesdeSupabase();
@@ -1568,7 +1753,7 @@
     }
 
     // =========================================================================
-    // MÓDULO 5: ADMINISTRACIÓN (AÑOS, INTERVENCIONES, USUARIOS Y SOLICITUDES)
+    // MÓDULO 5: ADMINISTRACIÓN Y USUARIOS (SUPABASE)
     // =========================================================================
     async function crearAnioGestion(e) {
       e.preventDefault();
@@ -1577,19 +1762,15 @@
       const etiqueta = document.getElementById("nuevo-anio-etiqueta").value.trim();
       if (!anioNum || !etiqueta) return;
 
-      const { error } = await supabaseClient
-        .from("ciclos_seguimiento")
-        .insert({
-          anio: anioNum,
-          etiqueta_ciclo: etiqueta,
-          activo: true
-        });
-
+      const { error } = await supabaseClient.from("ciclos_seguimiento").insert({
+        anio: anioNum,
+        etiqueta_ciclo: etiqueta,
+        activo: true
+      });
       if (error) {
         showToast(`Error al crear ciclo en Supabase: ${error.message}`, "err");
         return;
       }
-
       document.getElementById("form-nuevo-anio").reset();
       showToast(`Año de gestión ${anioNum} creado en Supabase.`, "ok");
       await sincronizarTodoDesdeSupabase();
@@ -1605,16 +1786,11 @@
       const nuevoCerrado = !anio.cerrado;
       if (!confirm(`¿Desea ${nuevoCerrado ? "cerrar" : "reabrir"} el año de gestión ${anio.anio}?`)) return;
 
-      const { error } = await supabaseClient
-        .from("ciclos_seguimiento")
-        .update({ activo: !nuevoCerrado })
-        .eq("id", anio.id);
-
+      const { error } = await supabaseClient.from("ciclos_seguimiento").update({ activo: !nuevoCerrado }).eq("id", anio.id);
       if (error) {
         showToast(`Error al actualizar estado del ciclo: ${error.message}`, "err");
         return;
       }
-
       showToast(`Año ${anio.anio} marcado como ${nuevoCerrado ? "CERRADO" : "ABIERTO"}.`, "info");
       await sincronizarTodoDesdeSupabase();
       poblarSelectoresBase();
@@ -1625,7 +1801,6 @@
     async function crearIntervencionAnio(e) {
       e.preventDefault();
       if (!esRolAdmin() || !supabaseClient) return;
-
       const anioId = document.getElementById("interv-anio-sel").value;
       const nombreCarrera = document.getElementById("interv-carrera-nombre").value.trim();
       const tipoOpc = document.getElementById("interv-tipo-opcion").value;
@@ -1649,20 +1824,13 @@
         showToast(`Error al registrar intervención: ${errPlan.message}`, "err");
         return;
       }
-
       if (planInsertado?.id && anioObj?.id) {
-        const { error: errSeg } = await supabaseClient
-          .from("seguimiento_plan_ciclo")
-          .insert({
-            plan_estudio_id: planInsertado.id,
-            ciclo_id: anioObj.id,
-            estado_ciclo: "en_desarrollo"
-          });
-        if (errSeg) {
-          showToast(`Plan creado, pero aviso al vincular ciclo: ${errSeg.message}`, "err");
-        }
+        await supabaseClient.from("seguimiento_plan_ciclo").insert({
+          plan_estudio_id: planInsertado.id,
+          ciclo_id: anioObj.id,
+          estado_ciclo: "en_desarrollo"
+        });
       }
-
       document.getElementById("form-nueva-intervencion").reset();
       showToast("Intervención registrada en Supabase.", "ok");
       await sincronizarTodoDesdeSupabase();
@@ -1679,21 +1847,18 @@
       const correo = document.getElementById("sol-alta-correo").value.trim().toLowerCase();
       const nombre = document.getElementById("sol-alta-nombre").value.trim();
       const rolSolicitado = document.getElementById("sol-alta-rol").value;
-
       if (!correo || !nombre) return;
 
-      const { error } = await supabaseClient
-        .from("solicitudes_mantenimiento_usuarios")
-        .insert({
-          tipo_solicitud: "alta_usuario",
-          correo_afectado: correo,
-          nombre_completo: nombre,
-          rol_solicitado: rolSolicitado,
-          motivo: `Solicitud de creación de cuenta y perfil con rol ${etiquetaRol(rolSolicitado)}.`,
-          estado: "pendiente",
-          solicitado_por_correo: state.sessionUser?.email || null,
-          solicitado_por_user_id: state.sessionUser?.id || null
-        });
+      const { error } = await supabaseClient.from("solicitudes_mantenimiento_usuarios").insert({
+        tipo_solicitud: "alta_usuario",
+        correo_afectado: correo,
+        nombre_completo: nombre,
+        rol_solicitado: rolSolicitado,
+        motivo: `Solicitud de creación de cuenta y perfil con rol ${etiquetaRol(rolSolicitado)}.`,
+        estado: "pendiente",
+        solicitado_por_correo: state.sessionUser?.email || null,
+        solicitado_por_user_id: state.sessionUser?.id || null
+      });
 
       if (error) {
         showToast(`Error al registrar solicitud de alta: ${error.message}`, "err");
@@ -1710,8 +1875,8 @@
       if (!esRolAdmin() || !supabaseClient) return;
       const perfil = state.usuariosSupabase.find(u => u.id === perfilId);
       if (!perfil) return;
-
       const nuevoBloqueado = !perfil.bloqueado;
+
       const { error } = await supabaseClient
         .from("perfiles_roles")
         .update({ bloqueado: nuevoBloqueado })
@@ -1721,7 +1886,6 @@
         showToast(`Error al actualizar bloqueo en Supabase: ${error.message}`, "err");
         return;
       }
-
       showToast(`Usuario ${perfil.correo} ${nuevoBloqueado ? "BLOQUEADO" : "HABILITADO"} en Supabase.`, "info");
       await sincronizarUsuariosYSolicitudesSupabase();
       renderUsuariosAdmin();
@@ -1740,39 +1904,33 @@
         tipo === "cambio_clave"
           ? "Quedará registrada como solicitud pendiente para ejecución en Supabase Auth."
           : "Se bloqueará el acceso de inmediato y se registrará la solicitud de baja definitiva en Supabase.";
-      document.getElementById("modal-solicitud").classList.remove("hidden");
+      document.getElementById("modal-solicitud").classList.add("open");
     }
 
     function cerrarModalSolicitud() {
-      document.getElementById("modal-solicitud").classList.add("hidden");
+      document.getElementById("modal-solicitud").classList.remove("open");
     }
 
     async function confirmarSolicitudMantenimiento(e) {
       e.preventDefault();
       if (!esRolAdmin() || !supabaseClient) return;
-
       const tipo = document.getElementById("sol-tipo").value;
       const correo = document.getElementById("sol-correo").value;
       const perfilId = document.getElementById("sol-perfil-id").value;
       const motivo = document.getElementById("sol-motivo").value.trim();
 
       if (tipo === "baja_cuenta" && perfilId) {
-        await supabaseClient
-          .from("perfiles_roles")
-          .update({ bloqueado: true })
-          .eq("id", perfilId);
+        await supabaseClient.from("perfiles_roles").update({ bloqueado: true }).eq("id", perfilId);
       }
 
-      const { error } = await supabaseClient
-        .from("solicitudes_mantenimiento_usuarios")
-        .insert({
-          tipo_solicitud: tipo,
-          correo_afectado: correo,
-          motivo,
-          estado: "pendiente",
-          solicitado_por_correo: state.sessionUser?.email || null,
-          solicitado_por_user_id: state.sessionUser?.id || null
-        });
+      const { error } = await supabaseClient.from("solicitudes_mantenimiento_usuarios").insert({
+        tipo_solicitud: tipo,
+        correo_afectado: correo,
+        motivo,
+        estado: "pendiente",
+        solicitado_por_correo: state.sessionUser?.email || null,
+        solicitado_por_user_id: state.sessionUser?.id || null
+      });
 
       if (error) {
         showToast(`Error al guardar solicitud: ${error.message}`, "err");
@@ -1801,7 +1959,6 @@
         showToast(`Error al marcar solicitud: ${error.message}`, "err");
         return;
       }
-
       showToast("Solicitud marcada como atendida.", "ok");
       await sincronizarUsuariosYSolicitudesSupabase();
       renderSolicitudesAdmin();
@@ -1809,41 +1966,33 @@
 
     function renderAdmin() {
       const tbodyAnios = document.getElementById("tbody-anios-admin");
-      tbodyAnios.innerHTML = "";
-      if (state.anios.length === 0) {
-        tbodyAnios.innerHTML = `<tr><td colspan="4" class="muted">No hay años registrados.</td></tr>`;
-      } else {
-        state.anios.forEach(a => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
+      tbodyAnios.innerHTML = !state.anios.length
+        ? `<tr><td colspan="4" class="text-muted">No hay años registrados.</td></tr>`
+        : state.anios.map(a => `
+          <tr>
             <td><strong>${a.anio}</strong></td>
             <td>${a.etiqueta}</td>
-            <td><span class="status-pill ${a.cerrado ? "st-bloqueado" : "st-listo"}">${a.cerrado ? "Cerrado" : "Abierto"}</span></td>
-            <td><button class="btn-light btn-sm" onclick="toggleCerrarAnio('${a.id}')">${a.cerrado ? "Reabrir" : "Cerrar año"}</button></td>
-          `;
-          tbodyAnios.appendChild(tr);
-        });
-      }
+            <td><span class="badge ${a.cerrado ? "st-bloqueado" : "st-listo"}">${a.cerrado ? "Cerrado" : "Abierto"}</span></td>
+            <td><button class="btn-outline btn-sm" onclick="toggleCerrarAnio('${a.id}')">${a.cerrado ? "Reabrir" : "Cerrar año"}</button></td>
+          </tr>
+        `).join("");
 
       const tbodyInt = document.getElementById("tbody-intervenciones-admin");
-      tbodyInt.innerHTML = "";
-      if (state.planes.length === 0) {
-        tbodyInt.innerHTML = `<tr><td colspan="4" class="muted">No hay intervenciones registradas.</td></tr>`;
-      } else {
-        state.planes.forEach(p => {
-          const vinculo = state.seguimientoCiclo.find(s => String(s.planId) === String(p.id));
-          const anioObj = state.anios.find(a => String(a.id) === String(vinculo?.cicloId || p.anioId || ""));
+      tbodyInt.innerHTML = !state.planes.length
+        ? `<tr><td colspan="4" class="text-muted">No hay intervenciones registradas.</td></tr>`
+        : state.planes.map(p => {
+          const vinc = state.seguimientoCiclo.find(s => String(s.planId) === String(p.id));
+          const anioObj = state.anios.find(a => String(a.id) === String(vinc?.cicloId || p.anioId || ""));
           const tipoTxt = p.intervencion === "nueva" ? "Carrera nueva" : "Actualización y rediseño de carrera";
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td><code>${p.codigo}</code></td>
-            <td><strong>${p.nombre}</strong></td>
-            <td>${tipoTxt}</td>
-            <td>${anioObj ? `${anioObj.anio} — ${anioObj.etiqueta}` : "General"}</td>
+          return `
+            <tr>
+              <td class="mono"><code>${p.codigo}</code></td>
+              <td><strong>${p.nombre}</strong></td>
+              <td>${tipoTxt}</td>
+              <td>${anioObj ? `${anioObj.anio} — ${anioObj.etiqueta}` : "General"}</td>
+            </tr>
           `;
-          tbodyInt.appendChild(tr);
-        });
-      }
+        }).join("");
 
       renderUsuariosAdmin();
       renderSolicitudesAdmin();
@@ -1851,68 +2000,58 @@
 
     function renderUsuariosAdmin() {
       const tbody = document.getElementById("tbody-usuarios-admin");
-      tbody.innerHTML = "";
-      if (!state.usuariosSupabase || state.usuariosSupabase.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="muted">No se encontraron perfiles en Supabase.</td></tr>`;
+      if (!state.usuariosSupabase?.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-muted">No se encontraron perfiles en Supabase.</td></tr>`;
         return;
       }
-
-      state.usuariosSupabase.forEach(u => {
-        const tr = document.createElement("tr");
-        const estadoTxt = u.bloqueado ? "Bloqueado" : "Habilitado";
-        const estadoCls = u.bloqueado ? "st-bloqueado" : "st-listo";
-        tr.innerHTML = `
+      tbody.innerHTML = state.usuariosSupabase.map(u => `
+        <tr>
           <td><strong>${u.nombre}</strong></td>
           <td>${u.correo}</td>
           <td>${u.rolNombre}</td>
-          <td><span class="status-pill ${estadoCls}">${estadoTxt}</span></td>
+          <td><span class="badge ${u.bloqueado ? "st-bloqueado" : "st-listo"}">${u.bloqueado ? "Bloqueado" : "Habilitado"}</span></td>
           <td>
-            <button class="btn-light btn-sm" onclick="toggleBloqueoPerfil('${u.id}')">${u.bloqueado ? "Desbloquear" : "Bloquear"}</button>
+            <button class="btn-outline btn-sm" onclick="toggleBloqueoPerfil('${u.id}')">${u.bloqueado ? "Desbloquear" : "Bloquear"}</button>
             <button class="btn-warn btn-sm" onclick="abrirModalSolicitud('cambio_clave', '${u.correo}', '${u.id}')">Solicitar cambio clave</button>
             <button class="btn-danger btn-sm" onclick="abrirModalSolicitud('baja_cuenta', '${u.correo}', '${u.id}')">Solicitar baja Supabase</button>
           </td>
-        `;
-        tbody.appendChild(tr);
-      });
+        </tr>
+      `).join("");
     }
 
     function renderSolicitudesAdmin() {
       const tbody = document.getElementById("tbody-solicitudes-admin");
-      tbody.innerHTML = "";
-      if (!state.solicitudesSupabase || state.solicitudesSupabase.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="muted">No hay solicitudes registradas para mantenimiento en Supabase.</td></tr>`;
+      if (!state.solicitudesSupabase?.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-muted">No hay solicitudes registradas para mantenimiento en Supabase.</td></tr>`;
         return;
       }
-
-      const tiposEtiqueta = {
+      const tipos = {
         alta_usuario: "Alta de usuario",
         cambio_clave: "Cambio de clave",
         baja_cuenta: "Baja en Supabase"
       };
-
-      state.solicitudesSupabase.forEach(s => {
-        const fecha = s.creado_en ? String(s.creado_en).slice(0, 10) : "-";
+      tbody.innerHTML = state.solicitudesSupabase.map(s => {
+        const fecha = s.creado_en ? String(s.creado_en).slice(0, 10) : "—";
         const detalle = [
           s.nombre_completo ? `Nombre: ${s.nombre_completo}` : "",
           s.rol_solicitado ? `Rol: ${etiquetaRol(s.rol_solicitado)}` : "",
           s.motivo || ""
         ].filter(Boolean).join(" | ");
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${fecha}</td>
-          <td><strong>${tiposEtiqueta[s.tipo_solicitud] || s.tipo_solicitud}</strong></td>
-          <td>${s.correo_afectado}</td>
-          <td>${detalle || "-"}</td>
-          <td><span class="status-pill ${s.estado === "atendida" ? "st-listo" : "st-pendiente"}">${s.estado}</span></td>
-          <td>
-            ${s.estado !== "atendida"
-              ? `<button class="btn-ok btn-sm" onclick="marcarSolicitudAtendida('${s.id}')">Marcar atendida</button>`
-              : `<span class="muted">Atendida</span>`}
-          </td>
+        return `
+          <tr>
+            <td class="mono">${fecha}</td>
+            <td><strong>${tipos[s.tipo_solicitud] || s.tipo_solicitud}</strong></td>
+            <td>${s.correo_afectado}</td>
+            <td>${detalle || "—"}</td>
+            <td><span class="badge ${s.estado === "atendida" ? "st-listo" : "st-pendiente"}">${s.estado}</span></td>
+            <td>
+              ${s.estado !== "atendida"
+                ? `<button class="btn-ok btn-sm" onclick="marcarSolicitudAtendida('${s.id}')">Marcar atendida</button>`
+                : `<span class="text-muted">Atendida</span>`}
+            </td>
+          </tr>
         `;
-        tbody.appendChild(tr);
-      });
+      }).join("");
     }
 
     // =========================================================================
@@ -1921,13 +2060,14 @@
     function renderExportPreview(anio, plan, evidencias) {
       const box = document.getElementById("export-preview");
       if (!anio || !plan) {
-        box.innerHTML = `<span class="muted">Seleccione un año de gestión y una carrera para previsualizar la exportación.</span>`;
+        box.innerHTML = `<span class="text-muted">Seleccione un año de gestión y una carrera para previsualizar la exportación.</span>`;
         return;
       }
       const conPdf = evidencias.filter(e => e.nombreArchivoPdf).length;
       box.innerHTML = `
-        <div><strong>Carpeta raíz:</strong> <code>${anio.anio}_${anio.etiqueta.replace(/\s+/g, "_")}/${plan.nombre.replace(/\s+/g, "_")}</code></div>
-        <div class="muted" style="margin-top:4px;">Evidencias incluidas: <strong>${evidencias.length}</strong> | Con referencia PDF: <strong>${conPdf}</strong></div>`;
+        <div><strong>Carpeta raíz:</strong> <span class="mono">${anio.anio}_${anio.etiqueta.replace(/\s+/g, "_")}/${plan.nombre.replace(/\s+/g, "_")}</span></div>
+        <div class="hint" style="margin-top:4px;">Evidencias incluidas: <strong>${evidencias.length}</strong> | Con referencia PDF: <strong>${conPdf}</strong></div>
+      `;
     }
 
     function exportarIndiceCsv() {
@@ -1955,7 +2095,7 @@
         lines.push(vals.join(","));
       });
 
-      const blob = new Blob([lines.join("")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1990,7 +2130,7 @@
       ];
 
       for (const r of rows) {
-        const ind = CATALOGO_INDICADORES.find(i => i.numero === Number(r.indicadorNumero)) || CATALOGO_INDICADORES[0];
+        const ind = INDICADORES_GUIA.find(i => i.numero === Number(r.indicadorNumero)) || INDICADORES_GUIA[0];
         const subDir = `${baseFolder}/${ind.codigoCat}_Categoria_${ind.categoria.replace(/[^\w\-]+/g, "_")}/Indicador_${r.indicadorNumero}`;
         indiceLines.push(`[Indicador ${r.indicadorNumero}] ${r.codigo || ""} - ${r.titulo} | Estado: ${r.estado} | PDF: ${r.nombreArchivoPdf || "No adjunto"}`);
 
@@ -2009,14 +2149,14 @@
         }
 
         if (r.nombreArchivoPdf && !binarioAgregado) {
-          zip.file(`${subDir}/${r.nombreArchivoPdf}.referencia.txt`, `Evidencia: ${r.titulo}
-Código: ${r.codigo || ""}
-Archivo declarado: ${r.nombreArchivoPdf}
-Nota: Sin binario en sesión/storage al momento de exportar.`);
+          zip.file(
+            `${subDir}/${r.nombreArchivoPdf}.referencia.txt`,
+            `Evidencia: ${r.titulo}\nCódigo: ${r.codigo || ""}\nArchivo declarado: ${r.nombreArchivoPdf}\nNota: Sin binario en sesión/storage al momento de exportar.`
+          );
         }
       }
 
-      zip.file(`${baseFolder}/INDICE_EVIDENCIAS_${anio.anio}.txt`, indiceLines.join(""));
+      zip.file(`${baseFolder}/INDICE_EVIDENCIAS_${anio.anio}.txt`, indiceLines.join("\n"));
       const content = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(content);
       const a = document.createElement("a");
@@ -2027,7 +2167,6 @@ Nota: Sin binario en sesión/storage al momento de exportar.`);
       showToast("Paquete .ZIP generado.", "ok");
     }
 
-    // Boot
     (async function boot() {
       cargarRespaldoLocal();
       if (supabaseClient) {
