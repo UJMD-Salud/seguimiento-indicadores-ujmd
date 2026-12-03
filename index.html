@@ -230,6 +230,20 @@
       grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 16px;
     }
+    .grid-2-indicadores {
+      display: grid;
+      grid-template-columns: minmax(290px, 0.34fr) minmax(420px, 0.66fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .grid-2-indicadores > .card {
+      margin-bottom: 0;
+    }
+    @media (max-width: 900px) {
+      .grid-2-indicadores {
+        grid-template-columns: 1fr;
+      }
+    }
 
     /* KPIs */
     .kpi {
@@ -613,7 +627,7 @@
     <!-- PESTAÑA 2: INDICADORES, ACCIONES RECOMENDADAS Y ASIGNACIÓN -->
     <!-- ========================================================== -->
     <section id="tab-indicadores" class="tab-panel hidden">
-      <div class="grid-2">
+      <div class="grid-2-indicadores">
         <!-- Selector y Ficha del Indicador -->
         <div class="card">
           <div class="card-header">
