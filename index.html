@@ -1927,8 +1927,7 @@
       const conPdf = evidencias.filter(e => e.nombreArchivoPdf).length;
       box.innerHTML = `
         <div><strong>Carpeta raíz:</strong> <code>${anio.anio}_${anio.etiqueta.replace(/\s+/g, "_")}/${plan.nombre.replace(/\s+/g, "_")}</code></div>
-        <div class="muted" style="margin-top:4px;">Evidencias incluidas: <strong>${evidencias.length}</strong> | Con referencia PDF: <strong>${conPdf}</strong></div>
-      `;
+        <div class="muted" style="margin-top:4px;">Evidencias incluidas: <strong>${evidencias.length}</strong> | Con referencia PDF: <strong>${conPdf}</strong></div>`;
     }
 
     function exportarIndiceCsv() {
@@ -1956,8 +1955,7 @@
         lines.push(vals.join(","));
       });
 
-      const blob = new Blob([lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([lines.join("")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -2018,8 +2016,7 @@ Nota: Sin binario en sesión/storage al momento de exportar.`);
         }
       }
 
-      zip.file(`${baseFolder}/INDICE_EVIDENCIAS_${anio.anio}.txt`, indiceLines.join("
-"));
+      zip.file(`${baseFolder}/INDICE_EVIDENCIAS_${anio.anio}.txt`, indiceLines.join(""));
       const content = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(content);
       const a = document.createElement("a");
