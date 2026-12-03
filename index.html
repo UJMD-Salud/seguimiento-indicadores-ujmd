@@ -1995,13 +1995,11 @@
       const esAdmin = u.rol === "admin_informacion" || u.rol === "disenador_sistema";
       document.getElementById("tab-btn-admin").classList.toggle("hidden", !esAdmin);
 
-      poblarSelectoresBase();
-      renderTodo();
-
-      try {
+    try {
         await sincronizarTodoDesdeSupabase();
         poblarSelectoresBase();
         renderTodo();
+        renderAdmin();
       } catch (err) {
         console.warn("Sincronización remota con advertencia:", err);
       }
@@ -2128,17 +2126,27 @@
       selPlan.value = state.selectedPlanId;
     }
 
-    function onChangeAnio() {
-      state.selectedAnioId = document.getElementById("sel-anio").value;
-      guardarEstadoLocal();
-      renderTodo();
-    }
+async function onChangeAnio() {
+  state.selectedAnioId = document.getElementById("sel-anio").value;
+  if (typeof sincronizarPlanesSupa === "function") {
+    await sincronizarPlanesSupa();
+  }
+  if (typeof sincronizarActividadesSupa === "function") {
+    await sincronizarActividadesSupa();
+  }
+  guardarEstadoLocal();
+  poblarSelectoresBase();
+  renderTodo();
+}
 
-    function onChangePlan() {
-      state.selectedPlanId = document.getElementById("sel-plan").value;
-      guardarEstadoLocal();
-      renderTodo();
-    }
+ async function onChangePlan() {
+  state.selectedPlanId = document.getElementById("sel-plan").value;
+  if (typeof sincronizarActividadesSupa === "function") {
+    await sincronizarActividadesSupa();
+  }
+  guardarEstadoLocal();
+  renderTodo();
+}
 
     function renderTodo() {
       const anio = getAnioSeleccionado();
