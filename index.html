@@ -140,6 +140,81 @@
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    /* Context pills & KPIs */
+    .context-pills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .ctx-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctx-pill strong { color: var(--primary); font-weight: 700; }
+    .ctx-status-open {
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+    }
+    .ctx-status-closed {
+      background: var(--err-soft);
+      color: var(--err);
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) { .kpi-grid-4 { grid-template-columns: repeat(2, minmax(160px, 1fr)); } }
+    @media (max-width: 540px) { .kpi-grid-4 { grid-template-columns: 1fr; } }
+
+    .kpi-card-v1 {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label-v1 {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .kpi-val-v1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 4px;
+      line-height: 1.15;
+    }
+    .kpi-val-primary { color: var(--primary); }
+    .kpi-val-warn { color: var(--warn); }
+    .kpi-val-ok { color: var(--ok); }
+    .kpi-sub-v1 {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
     /* Cards & Grids */
     .card {
       background: var(--surface);
@@ -159,30 +234,11 @@
     }
     .card-header h2, .card-header h3 { margin: 0; font-size: 1.02rem; color: var(--primary); }
 
-    .kpi-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 900px) { .kpi-grid-4 { grid-template-columns: repeat(2, minmax(160px, 1fr)); } }
-    @media (max-width: 540px) { .kpi-grid-4 { grid-template-columns: 1fr; } }
-
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-    }
-    .kpi-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
-    .kpi-val { font-size: 1.55rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
-
     .context-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
-      align-items: end;
+      align-items: start;
     }
     .grid-2 {
       display: grid;
@@ -190,30 +246,22 @@
       gap: 16px;
     }
 
-    .alcance-box {
+    .regla-intervencion-box {
       margin-top: 14px;
       background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
       border-left: 4px solid var(--primary);
-      padding: 12px 14px;
-      border-radius: 6px;
-      font-size: 0.86rem;
-    }
-    .plan-info-line {
-      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
       font-size: 0.84rem;
+      color: var(--text);
+    }
+    .ind-desc-sub {
+      font-size: 0.78rem;
       color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.35;
     }
-
-    .cycle-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      margin-left: 6px;
-    }
-    .cycle-open { background: var(--ok-soft); color: var(--ok); }
-    .cycle-closed { background: var(--err-soft); color: var(--err); }
 
     .cat-pill {
       display: inline-block;
@@ -336,8 +384,8 @@
 <body>
   <header class="topbar">
     <div>
-      <div class="brand-title">Sistema de Seguimiento de Indicadores — Planes de Estudio (UJMD)</div>
-      <div class="brand-sub">Año de gestión → Carrera / Plan de estudio → Categorías (1–4) → Indicadores (1–9)</div>
+      <div class="brand-title">Sistema de Seguimiento de Indicadores — Sistema Innovado (UJMD)</div>
+      <div class="brand-sub">Gestión de actividades, responsables, evidencias PDF y exportación anual por carrera (DNES-MINEDUCYT)</div>
     </div>
     <div class="session-bar">
       <span id="session-user" class="hidden"></span>
@@ -365,50 +413,36 @@
 
   <!-- APP -->
   <main id="app-view" class="container hidden">
+    <div id="context-pills-bar" class="context-pills-bar"></div>
+
     <nav class="tabs" aria-label="Módulos del sistema">
       <button class="tab-btn active" data-tab="dashboard" onclick="cambiarTab('dashboard')">1. Dashboard y Contexto</button>
       <button class="tab-btn" data-tab="indicadores" onclick="cambiarTab('indicadores')">2. Indicadores y Acciones</button>
-      <button class="tab-btn" data-tab="actividades" onclick="cambiarTab('actividades')">3. Actividades y Evidencias</button>
+      <button class="tab-btn" data-tab="actividades" onclick="cambiarTab('actividades')">3. Actividades y Evidencias (PDF)</button>
       <button class="tab-btn" data-tab="exportacion" onclick="cambiarTab('exportacion')">4. Exportación y Remisión</button>
       <button id="tab-btn-admin" class="tab-btn hidden" data-tab="admin" onclick="cambiarTab('admin')">5. Administración y Usuarios</button>
     </nav>
 
     <!-- MÓDULO 1: DASHBOARD Y CONTEXTO -->
     <section id="tab-dashboard" class="tab-panel">
-      <div class="kpi-grid-4">
-        <div class="kpi-card">
-          <div class="kpi-label">Indicadores aplicables</div>
-          <div id="kpi-indicadores" class="kpi-val">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Evidencias / actividades</div>
-          <div id="kpi-total" class="kpi-val">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Pendientes / En proceso</div>
-          <div id="kpi-proceso" class="kpi-val">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Listas</div>
-          <div id="kpi-listo" class="kpi-val">0</div>
-        </div>
-      </div>
-
       <div class="card">
-        <div class="card-header">
-          <h2>Contexto de seguimiento (Año de gestión y Carrera / Plan de estudio)</h2>
+        <div class="card-header" style="margin-bottom:14px;">
+          <h2>Selección de Año de Gestión y Carrera / Plan de Estudio</h2>
+          <span class="hint">Jerarquía: <strong>Año de gestión → Carrera → Categorías (1–4) → Indicadores (1–9)</strong></span>
         </div>
         <div class="context-grid">
           <div>
-            <label for="sel-anio">1. Año de gestión</label>
+            <label for="sel-anio">1. Año de gestión (Eje principal)</label>
             <select id="sel-anio" onchange="onChangeAnio()"></select>
+            <div id="anio-sub-hint" class="hint" style="margin-top:4px;"></div>
           </div>
           <div>
             <label for="sel-plan">2. Carrera / Plan de estudio</label>
             <select id="sel-plan" onchange="onChangePlan()"></select>
+            <div id="plan-info-line" class="hint" style="margin-top:4px;"></div>
           </div>
           <div>
-            <label for="sel-categoria">3. Filtro por categoría</label>
+            <label for="sel-categoria">3. Filtro por categoría (opcional)</label>
             <select id="sel-categoria" onchange="renderTodo()">
               <option value="todas">Todas las categorías aplicables</option>
               <option value="CD">Categoría 1: Docencia (CD)</option>
@@ -416,10 +450,33 @@
               <option value="SG">Categoría 3: Seguimiento a graduados (SG)</option>
               <option value="PI">Categoría 4: Seguimiento al Plan / Programación (PI)</option>
             </select>
+            <div class="hint" style="margin-top:4px;">Filtra indicadores, acciones y evidencias en las vistas.</div>
           </div>
         </div>
-        <div id="alcance-box" class="alcance-box"></div>
-        <div id="plan-info-line" class="plan-info-line"></div>
+        <div id="alcance-box" class="regla-intervencion-box"></div>
+      </div>
+
+      <div class="kpi-grid-4">
+        <div class="kpi-card-v1">
+          <div class="kpi-label-v1">INDICADORES APLICABLES</div>
+          <div id="kpi-indicadores" class="kpi-val-v1 kpi-val-primary">0</div>
+          <div id="kpi-indicadores-sub" class="kpi-sub-v1">Según tipo de intervención</div>
+        </div>
+        <div class="kpi-card-v1">
+          <div class="kpi-label-v1">PENDIENTE</div>
+          <div id="kpi-pendiente" class="kpi-val-v1 kpi-val-warn">0</div>
+          <div class="kpi-sub-v1">Sin evidencia cargada aún</div>
+        </div>
+        <div class="kpi-card-v1">
+          <div class="kpi-label-v1">EN PROCESO</div>
+          <div id="kpi-proceso" class="kpi-val-v1 kpi-val-primary">0</div>
+          <div class="kpi-sub-v1">Evidencia parcial o por actualizar</div>
+        </div>
+        <div class="kpi-card-v1">
+          <div class="kpi-label-v1">LISTO</div>
+          <div id="kpi-listo" class="kpi-val-v1 kpi-val-ok">0</div>
+          <div class="kpi-sub-v1">Evidencia definitiva cargada</div>
+        </div>
       </div>
 
       <div class="card">
@@ -431,13 +488,13 @@
           <table>
             <thead>
               <tr>
-                <th rowspan="2">Categoría</th>
-                <th rowspan="2">Indicador</th>
-                <th rowspan="2">Instrumento de referencia</th>
-                <th rowspan="2">Actividades / Acciones</th>
-                <th rowspan="2">Responsables</th>
-                <th colspan="3" style="text-align:center; border-bottom:1px solid var(--border-strong);">Estado de las evidencias asociadas</th>
-                <th rowspan="2">Acción</th>
+                <th rowspan="2">CATEGORÍA</th>
+                <th rowspan="2">INDICADOR</th>
+                <th rowspan="2">INSTRUMENTO DE REFERENCIA</th>
+                <th rowspan="2">ACTIVIDADES / ACCIONES</th>
+                <th rowspan="2">RESPONSABLES</th>
+                <th colspan="3" style="text-align:center; border-bottom:1px solid var(--border-strong);">ESTADO DE LAS EVIDENCIAS ASOCIADAS</th>
+                <th rowspan="2">ACCIÓN</th>
               </tr>
               <tr>
                 <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9;">Pendiente</th>
@@ -645,7 +702,7 @@
                 <option value="disenador_sistema">Diseñador / Mantenedor del Sistema</option>
               </select>
             </div>
-            <div>
+            <div style="padding-top:20px;">
               <button type="submit" class="btn-primary" style="width:100%;">Solicitar alta de usuario</button>
             </div>
           </div>
@@ -1089,6 +1146,7 @@
       if (supabaseClient) await supabaseClient.auth.signOut();
       state.sessionUser = null;
       document.getElementById("app-view").classList.add("hidden");
+      document.getElementById("context-pills-bar").innerHTML = "";
       document.getElementById("btn-logout").classList.add("hidden");
       document.getElementById("session-user").classList.add("hidden");
       document.getElementById("session-role").classList.add("hidden");
@@ -1370,33 +1428,48 @@
       const plan = getPlanSeleccionado();
       const catFiltro = document.getElementById("sel-categoria").value;
 
+      const pillsBar = document.getElementById("context-pills-bar");
       const alcanceBox = document.getElementById("alcance-box");
       const planLine = document.getElementById("plan-info-line");
+      const anioHint = document.getElementById("anio-sub-hint");
+
+      const aplicablesAll = getIndicadoresAplicables(plan);
+      const numsAllStr = aplicablesAll.map(i => i.numero).join(", ");
+      const tipoTxt = !plan
+        ? "Sin definir"
+        : (plan.intervencion === "nueva"
+            ? `Carrera Nueva (Indicadores ${numsAllStr})`
+            : `Actualización y Rediseño (Indicadores ${numsAllStr})`);
+      const inst = getInstrumentoReferencia(plan);
+      const instDet = !plan
+        ? inst
+        : (plan.intervencion === "nueva" ? `${inst} (Carrera nueva)` : `${inst} (Actualización y rediseño)`);
 
       if (!anio || !plan) {
+        pillsBar.innerHTML = `<span class="ctx-pill"><strong>Contexto:</strong> Seleccione un año de gestión y una carrera</span>`;
         alcanceBox.innerHTML = `<strong>Contexto incompleto:</strong> Seleccione o registre un <strong>Año de gestión</strong> y una <strong>Carrera / Plan de estudio</strong>.`;
         planLine.textContent = "";
+        anioHint.textContent = "";
       } else {
-        const badgeCls = anio.cerrado ? "cycle-closed" : "cycle-open";
-        const badgeTxt = anio.cerrado ? "CERRADO" : "ABIERTO";
-        const tipoTxt = plan.intervencion === "nueva" ? "Carrera nueva" : "Actualización y rediseño de carrera";
-        const inst = getInstrumentoReferencia(plan);
-        const nums = getIndicadoresAplicables(plan).map(i => i.numero);
-        alcanceBox.innerHTML = `
-          <div>
-            <strong>Año de gestión:</strong> ${anio.anio} — ${anio.etiqueta}
-            <span class="cycle-pill ${badgeCls}">${badgeTxt}</span>
-            | <strong>Tipo de intervención:</strong> ${tipoTxt}
-          </div>
-          <div style="margin-top:4px;">
-            <strong>Indicadores aplicables:</strong> <strong>${nums.join(", ")}</strong> |
-            <strong>Instrumento de referencia:</strong> <strong>${inst}</strong>
-          </div>
+        const estadoBadgeHtml = anio.cerrado
+          ? `<span class="ctx-status-closed">[CERRADO]</span>`
+          : `<span class="ctx-status-open">[ABIERTO]</span>`;
+        pillsBar.innerHTML = `
+          <span class="ctx-pill"><strong>Año de gestión:</strong> ${anio.anio} (${anio.etiqueta}) ${estadoBadgeHtml}</span>
+          <span class="ctx-pill"><strong>Carrera / Plan:</strong> ${plan.nombre}</span>
+          <span class="ctx-pill"><strong>Intervención:</strong> ${tipoTxt}</span>
+          <span class="ctx-pill"><strong>Instrumento base:</strong> ${instDet}</span>
         `;
-        planLine.textContent = `Plan activo: ${plan.nombre} (${plan.codigo}) · Unidad: ${plan.facultad}`;
+        anioHint.textContent = anio.cerrado
+          ? "Año cerrado: consulta habilitada; registro y edición bloqueados."
+          : "Año abierto: registro, edición y carga de evidencias PDF habilitadas.";
+        planLine.textContent = `${plan.facultad} · Código: ${plan.codigo}`;
+        alcanceBox.innerHTML = `
+          <strong>Regla de intervención aplicada:</strong> Para <strong>${plan.nombre}</strong> (${plan.intervencion === "nueva" ? "Carrera Nueva" : "Actualización y Rediseño"}), los indicadores vigentes son <strong>${numsAllStr}</strong>, tomando como instrumento base el <strong>${instDet}</strong>.
+        `;
       }
 
-      const aplicablesList = getIndicadoresAplicables(plan).filter(i => catFiltro === "todas" || i.codigoCat === catFiltro);
+      const aplicablesList = aplicablesAll.filter(i => catFiltro === "todas" || i.codigoCat === catFiltro);
       const evidenciasContexto = state.actividades.filter(a =>
         (!anio || String(a.anioId) === String(anio.id)) &&
         (!plan || String(a.planId) === String(plan.id))
@@ -1405,12 +1478,16 @@
       const numsSet = new Set(aplicablesList.map(i => i.numero));
       const evidenciasFiltradas = evidenciasContexto.filter(a => numsSet.has(Number(a.indicadorNumero)));
 
+      const totalPend = evidenciasFiltradas.filter(e => e.estado === "pendiente").length;
+      const totalProc = evidenciasFiltradas.filter(e => e.estado === "en_proceso").length;
       const totalListo = evidenciasFiltradas.filter(e => e.estado === "listo").length;
-      const totalProceso = evidenciasFiltradas.filter(e => e.estado !== "listo").length;
 
       document.getElementById("kpi-indicadores").textContent = String(aplicablesList.length);
-      document.getElementById("kpi-total").textContent = String(evidenciasFiltradas.length);
-      document.getElementById("kpi-proceso").textContent = String(totalProceso);
+      document.getElementById("kpi-indicadores-sub").textContent = plan
+        ? (plan.intervencion === "nueva" ? "Según tipo de intervención" : "Actualización y rediseño")
+        : "Según tipo de intervención";
+      document.getElementById("kpi-pendiente").textContent = String(totalPend);
+      document.getElementById("kpi-proceso").textContent = String(totalProc);
       document.getElementById("kpi-listo").textContent = String(totalListo);
 
       const tbodyRes = document.getElementById("tbody-resumen-indicadores");
@@ -1427,10 +1504,13 @@
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td><span class="cat-pill">${ind.codigoCat}</span> ${ind.categoria}</td>
-            <td><strong>${ind.titulo}</strong></td>
-            <td>${getInstrumentoReferencia(plan)}</td>
-            <td><strong>${rowsInd.length}</strong></td>
-            <td>${respList.length ? respList.join(", ") : '<span class="text-muted">—</span>'}</td>
+            <td>
+              <strong>${ind.titulo}</strong>
+              <div class="ind-desc-sub">${ind.enunciado}</div>
+            </td>
+            <td>${instDet}</td>
+            <td><strong>${rowsInd.length}</strong> acción(es)</td>
+            <td>${respList.length ? respList.join(", ") : '<span class="text-muted">Sin asignar</span>'}</td>
             <td style="text-align:center;">${cPend}</td>
             <td style="text-align:center;">${cProc}</td>
             <td style="text-align:center;">${cListo}</td>
