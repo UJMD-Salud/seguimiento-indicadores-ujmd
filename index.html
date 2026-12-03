@@ -530,21 +530,23 @@
       <div class="card">
         <div class="card-header">
           <h3>Resumen de Cumplimiento por Indicador (Año y Carrera Seleccionados)</h3>
-          <button class="btn-outline btn-sm" onclick="cambiarTab('tab-indicadores')">Ver detalle de acciones por indicador →</button>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Categoría</th>
-                <th>Indicador</th>
-                <th>Instrumento de referencia</th>
-                <th>Actividades / Acciones</th>
-                <th>Responsables</th>
-                <th>Pendiente</th>
-                <th>En proceso</th>
-                <th>Listo</th>
-                <th>Acción</th>
+                <th rowspan="2">Categoría</th>
+                <th rowspan="2">Indicador</th>
+                <th rowspan="2">Instrumento de referencia</th>
+                <th rowspan="2">Actividades / Acciones</th>
+                <th rowspan="2">Responsables</th>
+                <th colspan="3" style="text-align:center; border-bottom:1px solid var(--border-strong);">Estado de las evidencias asociadas</th>
+                <th rowspan="2">Acción</th>
+              </tr>
+              <tr>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9;">Pendiente</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9;">En proceso</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9;">Listo</th>
               </tr>
             </thead>
             <tbody id="tbody-resumen-indicadores"></tbody>
@@ -2025,9 +2027,9 @@
             <td><span class="hint">${inst}</span></td>
             <td><strong>${items.length}</strong> acción(es)</td>
             <td>${responsables.length ? responsables.join(", ") : '<span class="text-muted">Sin asignar</span>'}</td>
-            <td><strong>${pend}</strong></td>
-            <td><strong>${proc}</strong></td>
-            <td><strong>${listo}</strong></td>
+            <td style="text-align:center;"><strong>${pend}</strong></td>
+            <td style="text-align:center;"><strong>${proc}</strong></td>
+            <td style="text-align:center;"><strong>${listo}</strong></td>
             <td>
               <button class="btn-outline btn-sm" onclick="irAIndicador(${ind.numero})">Inspectar</button>
             </td>
