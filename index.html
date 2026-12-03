@@ -531,6 +531,64 @@
     .mt-2 { margin-top: 8px; }
     .mt-3 { margin-top: 12px; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  
+    .badge-vinculo-multiple {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+    .accion-vinculo-chip {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.76rem;
+      margin: 2px 0;
+      line-height: 1.3;
+    }
+    .acciones-multiselect-box {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .subvista-toggle-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .agrupacion-accion-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+    }
+    .agrupacion-accion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
   </style>
 </head>
 <body>
@@ -715,20 +773,29 @@
       </div>
 
 
-      <!-- Lista de Acciones / Actividades Asignadas al Indicador Seleccionado -->
+      <!-- Evidencias Registradas y Consulta por Acción Recomendada -->
       <div class="card">
         <div class="card-header">
-          <h3>Acciones Registradas, Responsables Asignados y Estado de Evidencias</h3>
-          <span class="hint">Estados operativos: <strong>Pendiente</strong> · <strong>En proceso</strong> · <strong>Listo</strong></span>
+          <div>
+            <h3>Evidencias Registradas y Vinculación con Acciones Recomendadas</h3>
+            <span class="hint">Cada registro corresponde a una evidencia (ej. agendas distintas para distintos propósitos) con su código, correlativo y acción(es) vinculada(s).</span>
+          </div>
+          <div class="subvista-toggle-bar">
+            <button type="button" class="btn-primary btn-sm" id="btn-vista-por-evidencia" onclick="cambiarSubvistaIndicador('evidencias')">Vista por Evidencia</button>
+            <button type="button" class="btn-outline btn-sm" id="btn-vista-por-accion" onclick="cambiarSubvistaIndicador('por_accion')">Agrupado por Acción Recomendada</button>
+            <button type="button" class="btn-accent btn-sm" onclick="abrirModalActividadAdicional()">+ Nueva evidencia</button>
+          </div>
         </div>
-        <div class="table-wrap">
+        <div id="contenedor-vista-por-accion" class="hidden"></div>
+        <div id="contenedor-vista-por-evidencia" class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Código</th>
-                <th>Acción / Actividad</th>
-                <th>Responsable asignado</th>
-                <th>Fecha / Período entrega</th>
+                <th>Evidencia y propósito</th>
+                <th>Acción(es) recomendada(s) vinculada(s)</th>
+                <th>Responsable</th>
+                <th>Fecha entrega</th>
                 <th>Evidencia PDF</th>
                 <th>Estado</th>
                 <th>Actualizado</th>
@@ -1044,31 +1111,53 @@
 
         <div id="banner-origen-actividad" class="banner-adicional hidden"></div>
 
-        <!-- Campos de asignación de actividad (sin campos exclusivos de gestión de evidencia) -->
+        <!-- Campos de registro de Evidencia y vinculación a Acción(es) Recomendada(s) -->
         <div id="bloque-campos-asignacion">
+          <div class="grid-2">
+            <div class="field">
+              <label for="act-tipo-evidencia-guia">Tipo de evidencia base (Guía del indicador)</label>
+              <select id="act-tipo-evidencia-guia" onchange="onChangeTipoEvidenciaGuia()"></select>
+              <div class="hint">El código asigna automáticamente el correlativo siguiente (ej. <code>CD-I1-01</code>, <code>CD-I1-02</code>...) para cada nuevo registro.</div>
+            </div>
+            <div class="field">
+              <label for="act-codigo-correlativo-ev">Código de evidencia generado (correlativo)</label>
+              <input id="act-codigo-correlativo-ev" type="text" class="mono" readonly />
+              <div class="hint">Identifica de forma única esta evidencia concreta dentro del indicador y año.</div>
+            </div>
+          </div>
+
           <div class="field">
-            <label for="act-titulo">Descripción de la actividad / acción</label>
-            <input id="act-titulo" type="text" required placeholder="Ej. Socialización del Plan de Estudio con docentes de la carrera" />
+            <label for="act-titulo">Asunto / Propósito específico de esta evidencia (ej. agenda para reunión inicial vs. jornada de inducción)</label>
+            <input id="act-titulo" type="text" required placeholder="Ej. Agenda de reunión — Planificación inicio de ciclo con docentes" />
             <div id="act-titulo-readonly" class="readonly-info-box hidden" aria-readonly="true"></div>
           </div>
 
           <div class="field">
-            <label>Evidencia / Criterio sugerido (Guía) — Selección múltiple</label>
-            <div id="act-evidencias-multiselect" class="evidencias-multiselect-box" role="group" aria-label="Evidencias o criterios sugeridos de la guía"></div>
-            <div class="hint">Seleccione una o más evidencias/criterios sugeridos que puede generar esta acción.</div>
+            <label>Acción(es) recomendada(s) del indicador vinculada(s) — Puede seleccionar una o varias</label>
+            <div id="act-acciones-multiselect" class="acciones-multiselect-box" role="group" aria-label="Acciones recomendadas vinculadas a la evidencia"></div>
+            <div class="hint">Si vincula más de una acción recomendada, el sistema marcará explícitamente esa vinculación múltiple.</div>
+          </div>
+
+          <div class="field">
+            <label for="act-accion-libre">Acción o actividad adicional / personalizada (opcional, si no está en la guía)</label>
+            <input id="act-accion-libre" type="text" placeholder="Escriba aquí si la evidencia respalda una actividad adicional no listada en la guía" />
+          </div>
+
+          <div class="field" style="display:none;">
+            <div id="act-evidencias-multiselect" class="evidencias-multiselect-box"></div>
           </div>
 
           <div class="grid-2">
             <div class="field">
-              <label for="act-responsable">Responsable asignado</label>
+              <label for="act-responsable">Responsable de la evidencia (quien la genera y sube el PDF)</label>
               <select id="act-responsable" onchange="onChangeResponsableSelect()">
                 <option value="">-- Seleccionar o escribir responsable --</option>
               </select>
-              <input id="act-responsable-texto" type="text" class="mt-2" placeholder="Nombre del responsable asignado" required />
+              <input id="act-responsable-texto" type="text" class="mt-2" placeholder="Nombre del responsable de la evidencia" required />
             </div>
             <div class="field">
-              <label for="act-fecha-entrega" id="lbl-act-fecha-entrega">Fecha o período de presentación / entrega</label>
-              <input id="act-fecha-entrega" type="text" placeholder="Ej. 2026-05-15 o Ciclo I / Mayo 2026" />
+              <label for="act-fecha-entrega" id="lbl-act-fecha-entrega">Fecha de entrega / realización de la evidencia</label>
+              <input id="act-fecha-entrega" type="date" />
             </div>
           </div>
         </div>
@@ -2260,6 +2349,122 @@
       }
     }
 
+    let subvistaIndicadorActual = "evidencias";
+
+    function cambiarSubvistaIndicador(modo) {
+      subvistaIndicadorActual = modo === "por_accion" ? "por_accion" : "evidencias";
+      const btnEv = document.getElementById("btn-vista-por-evidencia");
+      const btnAcc = document.getElementById("btn-vista-por-accion");
+      const boxEv = document.getElementById("contenedor-vista-por-evidencia");
+      const boxAcc = document.getElementById("contenedor-vista-por-accion");
+
+      if (btnEv && btnAcc) {
+        btnEv.className = subvistaIndicadorActual === "evidencias" ? "btn-primary btn-sm" : "btn-outline btn-sm";
+        btnAcc.className = subvistaIndicadorActual === "por_accion" ? "btn-primary btn-sm" : "btn-outline btn-sm";
+      }
+      if (boxEv && boxAcc) {
+        boxEv.classList.toggle("hidden", subvistaIndicadorActual === "por_accion");
+        boxAcc.classList.toggle("hidden", subvistaIndicadorActual !== "por_accion");
+      }
+      renderDetalleIndicador();
+    }
+
+    function obtenerAccionesVinculadasDeRegistro(act) {
+      if (!act) return [];
+      if (Array.isArray(act.accionesVinculadas) && act.accionesVinculadas.length > 0) {
+        return act.accionesVinculadas.map(x => String(x).trim()).filter(Boolean);
+      }
+      const lista = [];
+      if (act.accionGuia && String(act.accionGuia).trim()) {
+        lista.push(String(act.accionGuia).trim());
+      }
+      if (act.accionAdicional && String(act.accionAdicional).trim()) {
+        lista.push(String(act.accionAdicional).trim());
+      }
+      if (!lista.length && act.titulo) {
+        lista.push(String(act.titulo).trim());
+      }
+      return [...new Set(lista)];
+    }
+
+    function renderAgrupacionPorAccionRecomendada(ind, acts) {
+      const cont = document.getElementById("contenedor-vista-por-accion");
+      if (!cont) return;
+
+      const gruposMap = new Map();
+      (ind.acciones || []).forEach(accTexto => {
+        gruposMap.set(accTexto, { accion: accTexto, esGuia: true, evidencias: [] });
+      });
+
+      acts.forEach(act => {
+        const vinculadas = obtenerAccionesVinculadasDeRegistro(act);
+        vinculadas.forEach(accTexto => {
+          if (!gruposMap.has(accTexto)) {
+            gruposMap.set(accTexto, { accion: accTexto, esGuia: false, evidencias: [] });
+          }
+          gruposMap.get(accTexto).evidencias.push(act);
+        });
+      });
+
+      const grupos = Array.from(gruposMap.values());
+      cont.innerHTML = grupos.map((grp, idx) => {
+        const itemsHtml = grp.evidencias.length
+          ? `<div class="table-wrap"><table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Evidencia / Propósito</th>
+                  <th>Vinculación</th>
+                  <th>Responsable</th>
+                  <th>Fecha entrega</th>
+                  <th>Estado</th>
+                  <th>Actualizado</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${grp.evidencias.map(evAct => {
+                  const totalVinculos = obtenerAccionesVinculadasDeRegistro(evAct).length;
+                  const tipoEvLabel = evAct.tipoEvidenciaGuia || evAct.evidenciaSugerida || "";
+                  return `
+                    <tr>
+                      <td class="mono"><strong>${evAct.codigo || "—"}</strong></td>
+                      <td>
+                        <strong>${evAct.titulo}</strong>
+                        ${tipoEvLabel ? `<div class="hint">Tipo: ${tipoEvLabel}</div>` : ""}
+                      </td>
+                      <td>
+                        ${totalVinculos > 1
+                          ? `<span class="badge-vinculo-multiple">Compartida en ${totalVinculos} acciones</span>`
+                          : `<span class="hint">1 acción vinculada</span>`}
+                      </td>
+                      <td>${evAct.responsable || '<span class="text-muted">No asignado</span>'}</td>
+                      <td>${evAct.fechaEntrega || '<span class="text-muted">No definida</span>'}</td>
+                      <td>${badgeEstado(evAct.estado)}</td>
+                      <td class="mono">${evAct.actualizadoEn || "—"}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table></div>`
+          : `<div class="hint">Sin evidencias asociadas aún a esta acción recomendada.</div>`;
+
+        return `
+          <div class="agrupacion-accion-card">
+            <div class="agrupacion-accion-header">
+              <div>
+                <span class="cat-pill">${grp.esGuia ? `Acción de Guía #${idx + 1}` : "Acción Adicional"}</span>
+                <div style="font-weight:700; margin-top:4px; color:var(--text);">${grp.accion}</div>
+              </div>
+              <span class="badge-role" style="background:var(--primary-soft); color:var(--primary); border-color:#bfd4ec;">
+                ${grp.evidencias.length} evidencia(s) asociada(s)
+              </span>
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderDetalleIndicador() {
       const num = Number(document.getElementById("sel-indicador-detalle").value);
       const ind = getIndicadoresAplicables().find(i => i.numero === num) || getIndicadoresAplicables()[0];
@@ -2295,32 +2500,45 @@
 
       const anio = getAnioSeleccionado();
       const acts = getActividadesContexto().filter(a => a.indicadorNumero === ind.numero);
-      const tbody = document.getElementById("tbody-acciones-indicador");
 
+      renderAgrupacionPorAccionRecomendada(ind, acts);
+
+      const tbody = document.getElementById("tbody-acciones-indicador");
       if (!acts.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-muted">No hay acciones asignadas para este indicador en ${anio.anio}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-muted">No hay evidencias registradas para este indicador en ${anio.anio}.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = acts.map(act => `
-        <tr>
-          <td class="mono"><strong>${act.codigo || "—"}</strong></td>
-          <td>
-            <strong>${act.titulo}</strong>
-            ${act.evidenciaSugerida ? `<div class="hint">Evidencia: ${act.evidenciaSugerida}</div>` : ""}
-          </td>
-          <td>${act.responsable || '<span class="text-muted">No asignado</span>'}</td>
-          <td>${act.fechaEntrega || '<span class="text-muted">No definida</span>'}</td>
-          <td>
-            ${act.nombreArchivoPdf
-              ? `<span class="mono">${act.nombreArchivoPdf}</span>`
-              : `<span class="text-muted">Sin PDF cargado</span>`}
-          </td>
-          <td>${badgeEstado(act.estado)}</td>
-          <td class="mono">${act.actualizadoEn || "—"}</td>
-          <td>${renderBotonesFila(act)}</td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = acts.map(act => {
+        const vinculadas = obtenerAccionesVinculadasDeRegistro(act);
+        const multiple = vinculadas.length > 1;
+        const tipoEvLabel = act.tipoEvidenciaGuia || act.evidenciaSugerida || "";
+        return `
+          <tr>
+            <td class="mono"><strong>${act.codigo || "—"}</strong></td>
+            <td>
+              <strong>${act.titulo}</strong>
+              ${tipoEvLabel ? `<div class="hint">Tipo de evidencia: ${tipoEvLabel}</div>` : ""}
+              ${multiple ? `<span class="badge-vinculo-multiple">Vinculada a ${vinculadas.length} acciones recomendadas</span>` : ""}
+            </td>
+            <td>
+              ${vinculadas.length
+                ? vinculadas.map(v => `<div class="accion-vinculo-chip">${v}</div>`).join("")
+                : '<span class="text-muted">Sin acción vinculada</span>'}
+            </td>
+            <td>${act.responsable || '<span class="text-muted">No asignado</span>'}</td>
+            <td>${act.fechaEntrega || '<span class="text-muted">No definida</span>'}</td>
+            <td>
+              ${act.nombreArchivoPdf
+                ? `<span class="mono">${act.nombreArchivoPdf}</span>`
+                : `<span class="text-muted">Sin PDF cargado</span>`}
+            </td>
+            <td>${badgeEstado(act.estado)}</td>
+            <td class="mono">${act.actualizadoEn || "—"}</td>
+            <td>${renderBotonesFila(act)}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function normalizarTextoAccion(t) {
@@ -2784,6 +3002,12 @@
         document.getElementById("act-nombre-archivo-final").value = nomVal;
         document.getElementById("act-nombre-archivo-visible").value = nomVal;
         document.getElementById("act-notas").value = act.notas || "";
+        const prevAccs = obtenerAccionesVinculadasDeRegistro(act);
+        renderChecklistAccionesGuia(act.indicadorNumero, prevAccs);
+        document.getElementById("act-accion-libre").value = act.accionAdicional || "";
+        poblarSelectTipoEvidenciaGuia(act.indicadorNumero, act.tipoEvidenciaGuia || act.evidenciaSugerida || "");
+        const corrEl = document.getElementById("act-codigo-correlativo-ev");
+        if (corrEl) corrEl.value = codVal;
       } else {
         document.getElementById("modal-actividad-titulo").textContent = origen === "guia"
           ? "Asignar Acción Recomendada de la Guía"
@@ -2801,7 +3025,14 @@
         document.getElementById("act-desc-corta").value = descSug;
         document.getElementById("act-desc-corta-visible").value = descSug;
         document.getElementById("act-notas").value = "";
-        actualizarNombreSugeridoPdf();
+        document.getElementById("act-accion-libre").value = "";
+        const preAcc = accionGuiaTexto ? [accionGuiaTexto] : [];
+        renderChecklistAccionesGuia(indPredeterminado, preAcc);
+        poblarSelectTipoEvidenciaGuia(indPredeterminado, "");
+        onChangeTipoEvidenciaGuia();
+        if (origen === "guia" && accionGuiaTexto) {
+          document.getElementById("act-titulo").value = "";
+        }
       }
 
       document.getElementById("modal-actividad").classList.add("open");
@@ -2834,11 +3065,12 @@
       }
     }
 
-    function calcularCodigoCorrelativo(indicadorNumero, excludeId = null) {
+    function calcularCodigoCorrelativo(indicadorNumero, excludeId = null, codigoBaseGuia = null) {
       const ind = INDICADORES_GUIA.find(i => i.numero === Number(indicadorNumero));
       const anio = getAnioSeleccionado();
       const plan = getPlanSeleccionado();
       const cat = ind?.codigoCat || "CD";
+      const base = codigoBaseGuia || `${cat}-I${indicadorNumero}`;
 
       const existentes = state.actividades.filter(a =>
         a.anioId === anio?.id &&
@@ -2847,8 +3079,92 @@
         a.id !== excludeId
       );
 
-      const correlativo = String(existentes.length + 1).padStart(2, "0");
-      return `${cat}-I${indicadorNumero}-${correlativo}`;
+      let maxNum = 0;
+      existentes.forEach(item => {
+        const cod = String(item.codigo || "");
+        const match = cod.match(/-(\d{1,3})$/);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+        }
+      });
+
+      const correlativo = String(Math.max(maxNum + 1, existentes.length + 1)).padStart(2, "0");
+      return `${base}-${correlativo}`;
+    }
+
+    function poblarSelectTipoEvidenciaGuia(indicadorNumero, valorSeleccionado = "") {
+      const sel = document.getElementById("act-tipo-evidencia-guia");
+      if (!sel) return;
+      const ind = INDICADORES_GUIA.find(i => i.numero === Number(indicadorNumero));
+      const basePrefijo = `${ind?.codigoCat || "CD"}-I${indicadorNumero}`;
+      const opciones = (ind?.evidencias || []).map((ev, i) => ({
+        value: ev.texto,
+        label: `${ev.codigo}: ${ev.texto}`,
+        baseCode: `${basePrefijo}`
+      }));
+      opciones.push({
+        value: "Evidencia adicional / soporte complementario",
+        label: `${basePrefijo}-EXTRA: Evidencia adicional / soporte complementario`,
+        baseCode: basePrefijo
+      });
+      sel.innerHTML = opciones.map(op =>
+        `<option value="${op.value.replace(/"/g, "&quot;")}" data-base-code="${op.baseCode}">${op.label}</option>`
+      ).join("");
+      if (valorSeleccionado) {
+        const existe = Array.from(sel.options).some(o => o.value === valorSeleccionado);
+        if (existe) sel.value = valorSeleccionado;
+      }
+    }
+
+    function renderChecklistAccionesGuia(indicadorNumero, seleccionadas = []) {
+      const cont = document.getElementById("act-acciones-multiselect");
+      if (!cont) return;
+      const ind = INDICADORES_GUIA.find(i => i.numero === Number(indicadorNumero));
+      const acciones = ind?.acciones || [];
+      const setSel = new Set((seleccionadas || []).map(s => String(s).trim().toLowerCase()));
+      cont.innerHTML = acciones.map((acc, idx) => {
+        const checked = setSel.has(acc.toLowerCase()) ? "checked" : "";
+        return `
+          <label class="evidencia-check-item" for="chk-acc-guia-${idx}">
+            <input id="chk-acc-guia-${idx}" type="checkbox" name="act_accion_guia_chk" value="${acc.replace(/"/g, "&quot;")}" ${checked} />
+            <span><strong>Acción ${idx + 1}:</strong> ${acc}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function getAccionesSeleccionadasModal() {
+      const checks = Array.from(document.querySelectorAll('#act-acciones-multiselect input[type="checkbox"]:checked'));
+      const lista = checks.map(c => c.value.trim()).filter(Boolean);
+      const libre = (document.getElementById("act-accion-libre")?.value || "").trim();
+      if (libre && !lista.some(x => x.toLowerCase() === libre.toLowerCase())) {
+        lista.push(libre);
+      }
+      return lista;
+    }
+
+    function onChangeTipoEvidenciaGuia() {
+      const sel = document.getElementById("act-tipo-evidencia-guia");
+      const num = Number(document.getElementById("act-indicador").value);
+      const idEdit = document.getElementById("act-id").value;
+      const baseCode = sel?.selectedOptions?.[0]?.dataset?.baseCode || null;
+      const cod = idEdit
+        ? (state.actividades.find(a => a.id === idEdit)?.codigo || calcularCodigoCorrelativo(num, idEdit, baseCode))
+        : calcularCodigoCorrelativo(num, null, baseCode);
+
+      document.getElementById("act-codigo-sugerido").value = cod;
+      const codCorrelEl = document.getElementById("act-codigo-correlativo-ev");
+      if (codCorrelEl) codCorrelEl.value = cod;
+      const codVis = document.getElementById("act-codigo-visible");
+      if (codVis) codVis.value = cod;
+
+      const evTxt = sel?.value || "Evidencia";
+      const descCorta = limpiarSegmentoNombre(evTxt.split("(")[0].trim().split(/\s+/).slice(0, 3).join("_")) || "Evidencia";
+      document.getElementById("act-desc-corta").value = descCorta;
+      const descVis = document.getElementById("act-desc-corta-visible");
+      if (descVis) descVis.value = descCorta;
+      actualizarNombreSugeridoPdf();
     }
 
     function limpiarSegmentoNombre(str) {
@@ -2971,9 +3287,13 @@
       const notas = document.getElementById("act-notas").value.trim();
 
       const tipoOrigen = document.getElementById("act-tipo-origen").value || "adicional";
+      const tipoEvidenciaGuia = document.getElementById("act-tipo-evidencia-guia")?.value || "";
+      const accionesVinculadas = getAccionesSeleccionadasModal();
+      const accionLibreTxt = (document.getElementById("act-accion-libre")?.value || "").trim();
       const seleccionadasEv = getEvidenciasSeleccionadasModal();
-      const evidenciaSugerida = seleccionadasEv.map(e => e.etiqueta).join(" | ");
-      const evidenciasSugeridasLista = seleccionadasEv.map(e => e.etiqueta);
+      const evidenciaSugerida = tipoEvidenciaGuia || seleccionadasEv.map(e => e.etiqueta).join(" | ");
+      const evidenciasSugeridasLista = tipoEvidenciaGuia ? [tipoEvidenciaGuia] : seleccionadasEv.map(e => e.etiqueta);
+      const accionPrincipalVinculada = accionesVinculadas[0] || (tipoOrigen === "guia" ? titulo : "");
 
       const hoy = new Date().toISOString().slice(0, 10);
 
@@ -2985,6 +3305,10 @@
             ...state.actividades[idx],
             indicadorNumero,
             codigo,
+            accionGuia: accionPrincipalVinculada,
+            accionAdicional: accionLibreTxt,
+            accionesVinculadas: accionesVinculadas.length ? accionesVinculadas : state.actividades[idx].accionesVinculadas || [],
+            tipoEvidenciaGuia: tipoEvidenciaGuia || state.actividades[idx].tipoEvidenciaGuia || "",
             titulo,
             evidenciaSugerida: evidenciaSugerida || state.actividades[idx].evidenciaSugerida,
             evidenciasSugeridas: evidenciasSugeridasLista.length ? evidenciasSugeridasLista : state.actividades[idx].evidenciasSugeridas,
@@ -3007,7 +3331,10 @@
           planId: plan.id,
           indicadorNumero,
           codigo,
-          accionGuia: tipoOrigen === "guia" ? titulo : "",
+          accionGuia: accionPrincipalVinculada,
+          accionAdicional: accionLibreTxt,
+          accionesVinculadas,
+          tipoEvidenciaGuia,
           titulo,
           evidenciaSugerida,
           evidenciasSugeridas: evidenciasSugeridasLista,
