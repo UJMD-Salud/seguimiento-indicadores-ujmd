@@ -44,7 +44,6 @@
     .hint { color: var(--text-muted); font-size: 0.8rem; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 
-    /* Topbar */
     .topbar {
       background: var(--primary);
       color: #fff;
@@ -68,7 +67,6 @@
       font-weight: 600;
     }
 
-    /* Buttons & Inputs */
     button, .btn {
       cursor: pointer;
       border: 1px solid transparent;
@@ -111,7 +109,6 @@
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
     .field { margin-bottom: 12px; }
 
-    /* Login */
     .login-wrap {
       max-width: 430px;
       margin: 52px auto;
@@ -124,10 +121,8 @@
     .login-wrap h2 { margin: 0 0 6px; color: var(--primary); }
     .login-wrap p { margin: 0 0 18px; color: var(--text-muted); font-size: 0.88rem; }
 
-    /* Main Container */
     .container { max-width: 1320px; margin: 18px auto; padding: 0 18px 42px; }
 
-    /* Tabs */
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
     .tab-btn {
       background: var(--surface);
@@ -140,7 +135,6 @@
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Context pills & KPIs */
     .context-pills-bar {
       display: flex;
       flex-wrap: wrap;
@@ -215,7 +209,6 @@
       margin-top: 4px;
     }
 
-    /* Cards & Grids */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -285,7 +278,6 @@
     .st-listo { background: var(--ok-soft); color: var(--ok); }
     .st-bloqueado { background: var(--err-soft); color: var(--err); }
 
-    /* Guide & Evidence boxes */
     .guide-box {
       background: #eef5fc;
       border: 1px solid #b6d4f2;
@@ -309,7 +301,6 @@
     .evidencias-guia-panel li { margin-bottom: 5px; }
     .ev-criterio-txt { display: block; font-size: 0.75rem; color: #3d5a80; margin-top: 2px; }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td {
@@ -320,7 +311,6 @@
     }
     th { background: var(--surface-alt); font-weight: 700; color: var(--text-muted); font-size: 0.78rem; }
 
-    /* Dropzone */
     .dropzone {
       border: 2px dashed var(--border-strong);
       background: var(--surface-alt);
@@ -333,7 +323,6 @@
     }
     .dropzone.dragover { border-color: var(--primary); background: var(--primary-soft); }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -357,7 +346,6 @@
     }
     .modal h3 { margin: 0 0 10px; color: var(--primary); }
 
-    /* Toast */
     .toast-wrap {
       position: fixed;
       right: 18px;
@@ -394,7 +382,6 @@
     </div>
   </header>
 
-  <!-- LOGIN -->
   <section id="login-view" class="login-wrap">
     <h2>Iniciar sesión</h2>
     <p>Ingrese con su correo institucional y contraseña registrados en Supabase.</p>
@@ -411,7 +398,6 @@
     </form>
   </section>
 
-  <!-- APP -->
   <main id="app-view" class="container hidden">
     <div id="context-pills-bar" class="context-pills-bar"></div>
 
@@ -423,7 +409,6 @@
       <button id="tab-btn-admin" class="tab-btn hidden" data-tab="admin" onclick="cambiarTab('admin')">5. Administración y Usuarios</button>
     </nav>
 
-    <!-- MÓDULO 1: DASHBOARD Y CONTEXTO -->
     <section id="tab-dashboard" class="tab-panel">
       <div class="card">
         <div class="card-header" style="margin-bottom:14px;">
@@ -508,7 +493,6 @@
       </div>
     </section>
 
-    <!-- MÓDULO 2: INDICADORES Y ACCIONES (EJE EN LA EVIDENCIA) -->
     <section id="tab-indicadores" class="tab-panel hidden">
       <div class="grid-2">
         <div class="card">
@@ -562,7 +546,6 @@
       </div>
     </section>
 
-    <!-- MÓDULO 3: ACTIVIDADES Y EVIDENCIAS -->
     <section id="tab-actividades" class="tab-panel hidden">
       <div class="card">
         <div class="card-header">
@@ -590,7 +573,6 @@
       </div>
     </section>
 
-    <!-- MÓDULO 4: EXPORTACIÓN Y REMISIÓN -->
     <section id="tab-exportacion" class="tab-panel hidden">
       <div class="card">
         <div class="card-header">
@@ -605,7 +587,6 @@
       </div>
     </section>
 
-    <!-- MÓDULO 5: ADMINISTRACIÓN Y USUARIOS -->
     <section id="tab-admin" class="tab-panel hidden">
       <div class="grid-2">
         <div class="card">
@@ -745,7 +726,6 @@
     </section>
   </main>
 
-  <!-- MODAL EVIDENCIA (EJE EN LA EVIDENCIA) -->
   <div id="modal-evidencia" class="modal-backdrop">
     <div class="modal">
       <h3 id="modal-evidencia-titulo">Nueva evidencia</h3>
@@ -801,7 +781,6 @@
     </div>
   </div>
 
-  <!-- MODAL SOLICITUD MANTENIMIENTO -->
   <div id="modal-solicitud" class="modal-backdrop">
     <div class="modal">
       <h3 id="modal-solicitud-titulo">Registrar solicitud para Supabase</h3>
@@ -2272,8 +2251,7 @@
         lines.push(vals.join(","));
       });
 
-      const blob = new Blob([lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -2329,16 +2307,12 @@
         if (r.nombreArchivoPdf && !binarioAgregado) {
           zip.file(
             `${subDir}/${r.nombreArchivoPdf}.referencia.txt`,
-            `Evidencia: ${r.titulo}
-Código: ${r.codigo || ""}
-Archivo declarado: ${r.nombreArchivoPdf}
-Nota: Sin binario en sesión/storage al momento de exportar.`
+            `Evidencia: ${r.titulo}\nCódigo: ${r.codigo || ""}\nArchivo declarado: ${r.nombreArchivoPdf}\nNota: Sin binario en sesión/storage al momento de exportar.`
           );
         }
       }
 
-      zip.file(`${baseFolder}/INDICE_EVIDENCIAS_${anio.anio}.txt`, indiceLines.join("
-"));
+      zip.file(`${baseFolder}/INDICE_EVIDENCIAS_${anio.anio}.txt`, indiceLines.join("\n"));
       const content = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(content);
       const a = document.createElement("a");
