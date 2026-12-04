@@ -239,6 +239,21 @@
       gap: 16px;
     }
 
+    #tab-indicadores .grid-2 {
+      align-items: start;
+    }
+
+    #tab-indicadores .grid-2 .card {
+      height: fit-content;
+    }
+
+@media (min-width: 780px) {
+  #tab-indicadores .grid-2 {
+    grid-template-columns: minmax(320px, 0.95fr) minmax(360px, 1.05fr);
+    align-items: start;
+  }
+}
+
     .regla-intervencion-box {
       margin-top: 14px;
       background: var(--primary-soft);
