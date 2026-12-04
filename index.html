@@ -410,8 +410,57 @@
 #tab-actividades .col-evidencia-compact {
   max-width: 280px;
 }
-    
-  </style>
+    .table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.table-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.table-toolbar input,
+.table-toolbar select {
+  width: auto;
+  min-width: 140px;
+  padding: 5px 8px;
+  font-size: 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.table-toolbar input {
+  min-width: 210px;
+}
+
+.btn-filter-pending.active {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+  color: var(--warn);
+  font-weight: 700;
+}
+
+th.sortable-th {
+  cursor: pointer;
+  user-select: none;
+}
+
+th.sortable-th:hover {
+  background: #e2e8f0;
+}
+      </style>
 </head>
 <body>
   <header class="topbar">
@@ -513,6 +562,38 @@
           <h3>Resumen de Cumplimiento por Indicador (Año y Carrera Seleccionados)</h3>
           <span class="hint">Seleccione <strong>Inspeccionar</strong> para abrir el detalle del indicador</span>
         </div>
+        <div class="table-toolbar" data-table-key="resumen">
+  <div class="table-toolbar-group">
+    <button type="button" class="btn-outline btn-sm btn-filter-pending" onclick="toggleFiltroPendientes('resumen')">
+      Con pendientes
+    </button>
+    <select id="filter-estado-resumen" onchange="actualizarControlTabla('resumen', 'estado', this.value)">
+      <option value="">Todos los indicadores</option>
+      <option value="pendiente">Con evidencias pendientes</option>
+      <option value="en_proceso">Con evidencias en proceso</option>
+      <option value="listo">Con evidencias listas</option>
+    </select>
+    <input
+      type="text"
+      id="filter-texto-resumen"
+      placeholder="Buscar categoría, indicador o responsable..."
+      oninput="actualizarControlTabla('resumen', 'texto', this.value)"
+    />
+  </div>
+  <div class="table-toolbar-group">
+    <select id="sort-campo-resumen" onchange="actualizarControlTabla('resumen', 'sortField', this.value)">
+      <option value="">Ordenar por...</option>
+      <option value="numero">N.º de indicador</option>
+      <option value="categoria">Categoría</option>
+      <option value="pendientes">Pendientes</option>
+      <option value="proceso">En proceso</option>
+      <option value="listo">Listo</option>
+    </select>
+    <button type="button" class="btn-outline btn-sm" id="sort-dir-resumen" onclick="alternarDireccionOrden('resumen')">
+      Asc ↑
+    </button>
+  </div>
+</div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -569,6 +650,38 @@
           <h3>Acciones Registradas, Responsables Asignados y Estado de Evidencias</h3>
           <span class="hint">Estados operativos: <strong>Pendiente</strong> · <strong>En proceso</strong> · <strong>Listo</strong></span>
         </div>
+        <div class="table-toolbar" data-table-key="indicador">
+  <div class="table-toolbar-group">
+    <button type="button" class="btn-outline btn-sm btn-filter-pending" onclick="toggleFiltroPendientes('indicador')">
+      Solo pendientes
+    </button>
+    <select id="filter-estado-indicador" onchange="actualizarControlTabla('indicador', 'estado', this.value)">
+      <option value="">Todos los estados</option>
+      <option value="pendiente">Pendiente</option>
+      <option value="en_proceso">En proceso</option>
+      <option value="listo">Listo</option>
+    </select>
+    <input
+      type="text"
+      id="filter-texto-indicador"
+      placeholder="Buscar código, acción, responsable o PDF..."
+      oninput="actualizarControlTabla('indicador', 'texto', this.value)"
+    />
+  </div>
+  <div class="table-toolbar-group">
+    <select id="sort-campo-indicador" onchange="actualizarControlTabla('indicador', 'sortField', this.value)">
+      <option value="">Ordenar por...</option>
+      <option value="codigo">Código</option>
+      <option value="estado">Estado (Pendientes primero)</option>
+      <option value="fechaEntrega">Fecha límite de presentación</option>
+      <option value="actualizadoEn">Actualizado</option>
+      <option value="responsable">Responsable asignado</option>
+    </select>
+    <button type="button" class="btn-outline btn-sm" id="sort-dir-indicador" onclick="alternarDireccionOrden('indicador')">
+      Asc ↑
+    </button>
+  </div>
+</div>                
         <div class="table-wrap">
           <table>
             <thead>
@@ -1604,30 +1717,54 @@
       const tbodyRes = document.getElementById("tbody-resumen-indicadores");
       tbodyRes.innerHTML = "";
       if (!aplicablesList.length) {
-        tbodyRes.innerHTML = `<tr><td colspan="7" class="text-muted">No hay indicadores aplicables para el filtro actual.</td></tr>`;
+        tbodyRes.innerHTML = `<tr><td colspan="8" class="text-muted">No hay indicadores aplicables para el filtro actual.</td></tr>`;
       } else {
-        aplicablesList.forEach(ind => {
+        const filasResumen = aplicablesList.map(ind => {
           const rowsInd = evidenciasContexto.filter(e => Number(e.indicadorNumero) === ind.numero);
           const cPend = rowsInd.filter(r => r.estado === "pendiente").length;
           const cProc = rowsInd.filter(r => r.estado === "en_proceso").length;
           const cListo = rowsInd.filter(r => r.estado === "listo").length;
           const respList = [...new Set(rowsInd.map(r => r.responsable).filter(Boolean))];
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td><span class="cat-pill">${ind.codigoCat}</span> ${ind.categoria}</td>
-            <td>
-              <strong>${ind.titulo}</strong>
-              <div class="ind-desc-sub">${ind.enunciado}</div>
-            </td>
-            <td>${instDet}</td>
-            <td>${respList.length ? respList.join(", ") : '<span class="text-muted">Sin asignar</span>'}</td>
-            <td style="text-align:center;">${cPend}</td>
-            <td style="text-align:center;">${cProc}</td>
-            <td style="text-align:center;">${cListo}</td>
-            <td><button class="btn-outline btn-sm" onclick="irAIndicador(${ind.numero})">Inspeccionar</button></td>
-          `;
-          tbodyRes.appendChild(tr);
+          return {
+            numero: ind.numero,
+            codigoCat: ind.codigoCat,
+            categoria: ind.categoria,
+            titulo: ind.titulo,
+            enunciado: ind.enunciado,
+            responsablesTexto: respList.length ? respList.join(", ") : "",
+            pendientes: cPend,
+            proceso: cProc,
+            listo: cListo
+          };
         });
+
+        const filasResumenFiltradas = aplicarFiltroYOrden(
+          filasResumen,
+          "resumen",
+          f => `${f.codigoCat} ${f.categoria} ${f.titulo} ${f.enunciado} ${f.responsablesTexto}`
+        );
+
+        if (!filasResumenFiltradas.length) {
+          tbodyRes.innerHTML = `<tr><td colspan="8" class="text-muted">No hay indicadores que coincidan con el filtro aplicado.</td></tr>`;
+        } else {
+          filasResumenFiltradas.forEach(f => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><span class="cat-pill">${f.codigoCat}</span> ${f.categoria}</td>
+              <td>
+                <strong>${f.titulo}</strong>
+                <div class="ind-desc-sub">${f.enunciado}</div>
+              </td>
+              <td>${instDet}</td>
+              <td>${f.responsablesTexto || '<span class="text-muted">Sin asignar</span>'}</td>
+              <td style="text-align:center;">${f.pendientes}</td>
+              <td style="text-align:center;">${f.proceso}</td>
+              <td style="text-align:center;">${f.listo}</td>
+              <td><button class="btn-outline btn-sm" onclick="irAIndicador(${f.numero})">Inspeccionar</button></td>
+            `;
+            tbodyRes.appendChild(tr);
+          });
+        }
       }
 
       const selInd = document.getElementById("sel-indicador-detalle");
@@ -1699,13 +1836,19 @@
         Number(e.indicadorNumero) === ind.numero
       );
 
+      const rowsFiltradas = aplicarFiltroYOrden(
+        rows,
+        "indicador",
+        act => `${act.codigo || ""} ${act.titulo || ""} ${act.notas || ""} ${act.responsable || ""} ${act.nombreArchivoPdf || ""} ${etiquetaEstado(act.estado)}`
+      );
+
       const tbody = document.getElementById("tbody-acciones-indicador");
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-muted">No hay evidencias ni acciones asociadas registradas para este indicador en el contexto actual.</td></tr>`;
+      if (!rowsFiltradas.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-muted">No hay evidencias ni acciones asociadas que coincidan con el filtro en el contexto actual.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map(act => `
+      tbody.innerHTML = rowsFiltradas.map(act => `
         <tr>
           <td class="mono nowrap-col"><strong>${act.codigo || "—"}</strong></td>
           <td>
