@@ -1046,10 +1046,17 @@
     }
 
     function normalizarEstadoEvidencia(val) {
-      const s = String(val || "").toLowerCase();
-      if (s === "listo" || s === "validado_listo" || s === "completado") return "listo";
-      if (s === "en_proceso" || s === "en_revision" || s === "proceso") return "en_proceso";
+      const s = String(val || "").toLowerCase().trim();
+      if (s === "listo") return "listo";
+      if (s === "en_proceso" || s === "en proceso") return "en_proceso";
       return "pendiente";
+    }
+
+    function etiquetaEstado(val) {
+      const est = normalizarEstadoEvidencia(val);
+      if (est === "listo") return "Listo";
+      if (est === "en_proceso") return "En proceso";
+      return "Pendiente";
     }
 
     function esRolAdmin() {
@@ -1666,7 +1673,7 @@
           <td>${act.responsable || '<span class="text-muted">No asignado</span>'}</td>
           <td>${act.fechaEntrega || '<span class="text-muted">No definida</span>'}</td>
           <td>${act.nombreArchivoPdf ? `<span class="mono">${act.nombreArchivoPdf}</span>` : '<span class="text-muted">Sin PDF</span>'}</td>
-          <td><span class="badge st-${act.estado}">${act.estado.replace("_", " ")}</span></td>
+          <td><span class="badge st-${act.estado}">${etiquetaEstado(act.estado)}</span></td>
           <td class="mono">${act.actualizadoEn || "—"}</td>
           <td>
             <button class="btn-outline btn-sm" onclick="abrirModalEvidencia('${act.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
@@ -1695,7 +1702,7 @@
           <td>${r.responsable || "—"}</td>
           <td>${r.fechaEntrega || "—"}</td>
           <td>${r.nombreArchivoPdf ? `<span class="mono">${r.nombreArchivoPdf}</span>` : "Sin PDF"}</td>
-          <td><span class="badge st-${r.estado}">${r.estado.replace("_", " ")}</span></td>
+          <td><span class="badge st-${r.estado}">${etiquetaEstado(r.estado)}</span></td>
           <td class="mono">${r.actualizadoEn || "—"}</td>
           <td>
             <button class="btn-outline btn-sm" onclick="abrirModalEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
@@ -1865,6 +1872,8 @@
         tamano_pdf_kb: tamanoKb || 0,
         actualizado_en: new Date().toISOString()
       };
+
+      payload.estado = normalizarEstadoEvidencia(estado);
 
       if (idExistente) {
         const { error } = await supabaseClient.from("actividades_evidencias").update(payload).eq("id", idExistente);
