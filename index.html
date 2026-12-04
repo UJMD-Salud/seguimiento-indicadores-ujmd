@@ -206,6 +206,7 @@
     .kpi-val-primary { color: var(--primary); }
     .kpi-val-warn { color: var(--warn); }
     .kpi-val-ok { color: var(--ok); }
+    .kpi-val-err { color: var(--err); }
     .kpi-sub-v1 {
       font-size: 0.76rem;
       color: var(--text-muted);
@@ -250,12 +251,12 @@
       height: fit-content;
     }
 
-@media (min-width: 780px) {
-  #tab-indicadores .grid-2 {
-    grid-template-columns: minmax(270px, 0.72fr) minmax(420px, 1.28fr);
-    align-items: start;
-  }
-}
+    @media (min-width: 780px) {
+      #tab-indicadores .grid-2 {
+        grid-template-columns: minmax(270px, 0.72fr) minmax(420px, 1.28fr);
+        align-items: start;
+      }
+    }
 
     .regla-intervencion-box {
       margin-top: 14px;
@@ -294,6 +295,7 @@
     .st-pendiente { background: var(--warn-soft); color: var(--warn); }
     .st-en_proceso { background: var(--primary-soft); color: var(--primary); }
     .st-listo { background: var(--ok-soft); color: var(--ok); }
+    .st-retraso { background: var(--err-soft); color: var(--err); }
     .st-bloqueado { background: var(--err-soft); color: var(--err); }
 
     .guide-box {
@@ -385,100 +387,100 @@
     .toast.ok { background: var(--ok); }
     .toast.err { background: var(--err); }
     .toast.info { background: var(--primary); }
+
     #tab-indicadores .nowrap-col {
-  white-space: nowrap;
-}
+      white-space: nowrap;
+    }
 
-#tab-indicadores .col-pdf-narrow {
-  max-width: 150px;
-  width: 150px;
-  word-break: break-word;
-  font-size: 0.78rem;
-  
-}
-/* Mantener en una sola fila Código, Fecha límite, Estado y Actualizado en Módulo 3 */
-#tab-actividades .nowrap-col {
-  white-space: nowrap;
-}
+    #tab-indicadores .col-pdf-narrow {
+      max-width: 150px;
+      width: 150px;
+      word-break: break-word;
+      font-size: 0.78rem;
+    }
 
-/* Reducir el ancho de Archivo PDF en Módulo 3 */
-#tab-actividades .col-pdf-narrow {
-  max-width: 145px;
-  width: 145px;
-  word-break: break-word;
-  font-size: 0.78rem;
-}
+    #tab-actividades .nowrap-col {
+      white-space: nowrap;
+    }
 
-/* Ajuste opcional si deseas aligerar un poco Acciones asociadas a la evidencia */
-#tab-actividades .col-evidencia-compact {
-  max-width: 280px;
-}
+    #tab-actividades .col-pdf-narrow {
+      max-width: 145px;
+      width: 145px;
+      word-break: break-word;
+      font-size: 0.78rem;
+    }
+
+    #tab-actividades .col-evidencia-compact {
+      max-width: 280px;
+    }
+
     .table-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
 
-.table-toolbar-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
+    .table-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
 
-.table-toolbar input,
-.table-toolbar select {
-  width: auto;
-  min-width: 140px;
-  padding: 5px 8px;
-  font-size: 0.8rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  background: #fff;
-}
+    .table-toolbar input,
+    .table-toolbar select {
+      width: auto;
+      min-width: 140px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: #fff;
+    }
 
-.table-toolbar input {
-  min-width: 210px;
-}
+    .table-toolbar input {
+      min-width: 210px;
+    }
 
-.btn-filter-pending.active {
-  background: var(--warn-soft);
-  border-color: var(--warn);
-  color: var(--warn);
-  font-weight: 700;
-}
+    .btn-filter-pending.active {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+      font-weight: 700;
+    }
 
-th.sortable-th {
-  cursor: pointer;
-  user-select: none;
-}
+    th.sortable-th {
+      cursor: pointer;
+      user-select: none;
+    }
 
-th.sortable-th:hover {
-  background: #e2e8f0;
-}
+    th.sortable-th:hover {
+      background: #e2e8f0;
+    }
+
     .login-logo-box {
-  width: 76px;
-  height: 76px;
-  margin: 0 auto 12px;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 12px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-.login-header-center {
-  text-align: center;
-}
-      </style>
+    .login-header-center {
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -564,19 +566,19 @@ th.sortable-th:hover {
           <div id="kpi-indicadores-sub" class="kpi-sub-v1">Según tipo de intervención</div>
         </div>
         <div class="kpi-card-v1">
-          <div class="kpi-label-v1">PENDIENTE</div>
+          <div class="kpi-label-v1">PENDIENTE / RETRASO</div>
           <div id="kpi-pendiente" class="kpi-val-v1 kpi-val-warn">0</div>
-          <div class="kpi-sub-v1">Sin evidencia cargada aún</div>
+          <div id="kpi-pendiente-sub" class="kpi-sub-v1">Sin PDF · 0 en retraso</div>
         </div>
         <div class="kpi-card-v1">
           <div class="kpi-label-v1">EN PROCESO</div>
           <div id="kpi-proceso" class="kpi-val-v1 kpi-val-primary">0</div>
-          <div class="kpi-sub-v1">Evidencia parcial o por actualizar</div>
+          <div id="kpi-proceso-sub" class="kpi-sub-v1">Avance parcial o por completar</div>
         </div>
         <div class="kpi-card-v1">
           <div class="kpi-label-v1">LISTO</div>
           <div id="kpi-listo" class="kpi-val-v1 kpi-val-ok">0</div>
-          <div class="kpi-sub-v1">Evidencia definitiva cargada</div>
+          <div id="kpi-listo-sub" class="kpi-sub-v1">Versión definitiva cargada</div>
         </div>
       </div>
 
@@ -586,37 +588,39 @@ th.sortable-th:hover {
           <span class="hint">Seleccione <strong>Inspeccionar</strong> para abrir el detalle del indicador</span>
         </div>
         <div class="table-toolbar" data-table-key="resumen">
-  <div class="table-toolbar-group">
-    <button type="button" class="btn-outline btn-sm btn-filter-pending" onclick="toggleFiltroPendientes('resumen')">
-      Con pendientes
-    </button>
-    <select id="filter-estado-resumen" onchange="actualizarControlTabla('resumen', 'estado', this.value)">
-      <option value="">Todos los indicadores</option>
-      <option value="pendiente">Con evidencias pendientes</option>
-      <option value="en_proceso">Con evidencias en proceso</option>
-      <option value="listo">Con evidencias listas</option>
-    </select>
-    <input
-      type="text"
-      id="filter-texto-resumen"
-      placeholder="Buscar categoría, indicador o responsable..."
-      oninput="actualizarControlTabla('resumen', 'texto', this.value)"
-    />
-  </div>
-  <div class="table-toolbar-group">
-    <select id="sort-campo-resumen" onchange="actualizarControlTabla('resumen', 'sortField', this.value)">
-      <option value="">Ordenar por...</option>
-      <option value="numero">N.º de indicador</option>
-      <option value="categoria">Categoría</option>
-      <option value="pendientes">Pendientes</option>
-      <option value="proceso">En proceso</option>
-      <option value="listo">Listo</option>
-    </select>
-    <button type="button" class="btn-outline btn-sm" id="sort-dir-resumen" onclick="alternarDireccionOrden('resumen')">
-      Asc ↑
-    </button>
-  </div>
-</div>
+          <div class="table-toolbar-group">
+            <button type="button" class="btn-outline btn-sm btn-filter-pending" onclick="toggleFiltroPendientes('resumen')">
+              Con pendientes
+            </button>
+            <select id="filter-estado-resumen" onchange="actualizarControlTabla('resumen', 'estado', this.value)">
+              <option value="">Todos los indicadores</option>
+              <option value="pendiente">Con evidencias pendientes</option>
+              <option value="retraso">Con evidencias en retraso</option>
+              <option value="en_proceso">Con evidencias en proceso</option>
+              <option value="listo">Con evidencias listas</option>
+            </select>
+            <input
+              type="text"
+              id="filter-texto-resumen"
+              placeholder="Buscar categoría, indicador o responsable..."
+              oninput="actualizarControlTabla('resumen', 'texto', this.value)"
+            />
+          </div>
+          <div class="table-toolbar-group">
+            <select id="sort-campo-resumen" onchange="actualizarControlTabla('resumen', 'sortField', this.value)">
+              <option value="">Ordenar por...</option>
+              <option value="numero">N.º de indicador</option>
+              <option value="categoria">Categoría</option>
+              <option value="pendientes">Pendientes</option>
+              <option value="retraso">En retraso</option>
+              <option value="proceso">En proceso</option>
+              <option value="listo">Listo</option>
+            </select>
+            <button type="button" class="btn-outline btn-sm" id="sort-dir-resumen" onclick="alternarDireccionOrden('resumen')">
+              Asc ↑
+            </button>
+          </div>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -625,13 +629,14 @@ th.sortable-th:hover {
                 <th rowspan="2">INDICADOR</th>
                 <th rowspan="2">INSTRUMENTO DE REFERENCIA</th>
                 <th rowspan="2">RESPONSABLES</th>
-                <th colspan="3" style="text-align:center; border-bottom:1px solid var(--border-strong);">ESTADO DE LAS EVIDENCIAS ASOCIADAS</th>
+                <th colspan="4" style="text-align:center; border-bottom:1px solid var(--border-strong);">ESTADO DE LAS EVIDENCIAS ASOCIADAS</th>
                 <th rowspan="2">ACCIÓN</th>
               </tr>
               <tr>
-                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9; white-space:nowrap; min-width:95px;">Pendiente</th>
-                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9; white-space:nowrap; min-width:115px;">En proceso</th>
-                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9; white-space:nowrap; min-width:85px;">Listo</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9; white-space:nowrap; min-width:90px;">Pendiente</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9; white-space:nowrap; min-width:90px;">En retraso</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9; white-space:nowrap; min-width:105px;">En proceso</th>
+                <th style="text-align:center; font-size:0.74rem; text-transform:none; background:#f1f5f9; white-space:nowrap; min-width:80px;">Listo</th>
               </tr>
             </thead>
             <tbody id="tbody-resumen-indicadores"></tbody>
@@ -671,54 +676,55 @@ th.sortable-th:hover {
       <div class="card">
         <div class="card-header">
           <h3>Acciones Registradas, Responsables Asignados y Estado de Evidencias</h3>
-          <span class="hint">Estados operativos: <strong>Pendiente</strong> · <strong>En proceso</strong> · <strong>Listo</strong></span>
+          <span class="hint">Estados operativos: <strong>Pendiente</strong> · <strong>En retraso</strong> · <strong>En proceso</strong> · <strong>Listo</strong></span>
         </div>
         <div class="table-toolbar" data-table-key="indicador">
-  <div class="table-toolbar-group">
-    <button type="button" class="btn-outline btn-sm btn-filter-pending" onclick="toggleFiltroPendientes('indicador')">
-      Solo pendientes
-    </button>
-    <select id="filter-estado-indicador" onchange="actualizarControlTabla('indicador', 'estado', this.value)">
-      <option value="">Todos los estados</option>
-      <option value="pendiente">Pendiente</option>
-      <option value="en_proceso">En proceso</option>
-      <option value="listo">Listo</option>
-    </select>
-    <input
-      type="text"
-      id="filter-texto-indicador"
-      placeholder="Buscar código, acción, responsable o PDF..."
-      oninput="actualizarControlTabla('indicador', 'texto', this.value)"
-    />
-  </div>
-  <div class="table-toolbar-group">
-    <select id="sort-campo-indicador" onchange="actualizarControlTabla('indicador', 'sortField', this.value)">
-      <option value="">Ordenar por...</option>
-      <option value="codigo">Código</option>
-      <option value="estado">Estado (Pendientes primero)</option>
-      <option value="fechaEntrega">Fecha límite de presentación</option>
-      <option value="actualizadoEn">Actualizado</option>
-      <option value="responsable">Responsable asignado</option>
-    </select>
-    <button type="button" class="btn-outline btn-sm" id="sort-dir-indicador" onclick="alternarDireccionOrden('indicador')">
-      Asc ↑
-    </button>
-  </div>
-</div>                
+          <div class="table-toolbar-group">
+            <button type="button" class="btn-outline btn-sm btn-filter-pending" onclick="toggleFiltroPendientes('indicador')">
+              Solo pendientes
+            </button>
+            <select id="filter-estado-indicador" onchange="actualizarControlTabla('indicador', 'estado', this.value)">
+              <option value="">Todos los estados</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="retraso">En retraso</option>
+              <option value="en_proceso">En proceso</option>
+              <option value="listo">Listo</option>
+            </select>
+            <input
+              type="text"
+              id="filter-texto-indicador"
+              placeholder="Buscar código, acción, responsable o PDF..."
+              oninput="actualizarControlTabla('indicador', 'texto', this.value)"
+            />
+          </div>
+          <div class="table-toolbar-group">
+            <select id="sort-campo-indicador" onchange="actualizarControlTabla('indicador', 'sortField', this.value)">
+              <option value="">Ordenar por...</option>
+              <option value="codigo">Código</option>
+              <option value="estado">Estado (Pendientes y retraso primero)</option>
+              <option value="fechaEntrega">Fecha límite de presentación</option>
+              <option value="actualizadoEn">Actualizado</option>
+              <option value="responsable">Responsable asignado</option>
+            </select>
+            <button type="button" class="btn-outline btn-sm" id="sort-dir-indicador" onclick="alternarDireccionOrden('indicador')">
+              Asc ↑
+            </button>
+          </div>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
-                <tr>
-                  <th class="nowrap-col">Código</th>
-                  <th>Acciones asociadas a la evidencia</th>
-                  <th>Responsable asignado</th>
-                  <th class="nowrap-col">Fecha límite de presentación</th>
-                  <th class="col-pdf-narrow">Evidencia PDF</th>
-                  <th class="nowrap-col">Estado</th>
-                  <th class="nowrap-col">Actualizado</th>
-                  <th class="nowrap-col">Operaciones</th>
-                </tr>
-              </thead>
+              <tr>
+                <th class="nowrap-col">Código</th>
+                <th>Acciones asociadas a la evidencia</th>
+                <th>Responsable asignado</th>
+                <th class="nowrap-col">Fecha límite de presentación</th>
+                <th class="col-pdf-narrow">Evidencia PDF</th>
+                <th class="nowrap-col">Estado</th>
+                <th class="nowrap-col">Actualizado</th>
+                <th class="nowrap-col">Operaciones</th>
+              </tr>
+            </thead>
             <tbody id="tbody-acciones-indicador"></tbody>
           </table>
         </div>
@@ -732,38 +738,39 @@ th.sortable-th:hover {
           <button id="btn-nueva-actividad" class="btn-primary" onclick="abrirModalEvidencia(null)">+ Nueva evidencia</button>
         </div>
         <div class="table-toolbar" data-table-key="actividades">
-  <div class="table-toolbar-group">
-    <button type="button" class="btn-outline btn-sm btn-filter-pending" onclick="toggleFiltroPendientes('actividades')">
-      Solo pendientes
-    </button>
-    <select id="filter-estado-actividades" onchange="actualizarControlTabla('actividades', 'estado', this.value)">
-      <option value="">Todos los estados</option>
-      <option value="pendiente">Pendiente</option>
-      <option value="en_proceso">En proceso</option>
-      <option value="listo">Listo</option>
-    </select>
-    <input
-      type="text"
-      id="filter-texto-actividades"
-      placeholder="Buscar indicador, código, evidencia o responsable..."
-      oninput="actualizarControlTabla('actividades', 'texto', this.value)"
-    />
-  </div>
-  <div class="table-toolbar-group">
-    <select id="sort-campo-actividades" onchange="actualizarControlTabla('actividades', 'sortField', this.value)">
-      <option value="">Ordenar por...</option>
-      <option value="indicadorNumero">Indicador</option>
-      <option value="codigo">Código</option>
-      <option value="estado">Estado (Pendientes primero)</option>
-      <option value="fechaEntrega">Fecha límite</option>
-      <option value="actualizadoEn">Actualizado</option>
-      <option value="responsable">Responsable</option>
-    </select>
-    <button type="button" class="btn-outline btn-sm" id="sort-dir-actividades" onclick="alternarDireccionOrden('actividades')">
-      Asc ↑
-    </button>
-  </div>
-</div>
+          <div class="table-toolbar-group">
+            <button type="button" class="btn-outline btn-sm btn-filter-pending" onclick="toggleFiltroPendientes('actividades')">
+              Solo pendientes
+            </button>
+            <select id="filter-estado-actividades" onchange="actualizarControlTabla('actividades', 'estado', this.value)">
+              <option value="">Todos los estados</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="retraso">En retraso</option>
+              <option value="en_proceso">En proceso</option>
+              <option value="listo">Listo</option>
+            </select>
+            <input
+              type="text"
+              id="filter-texto-actividades"
+              placeholder="Buscar indicador, código, evidencia o responsable..."
+              oninput="actualizarControlTabla('actividades', 'texto', this.value)"
+            />
+          </div>
+          <div class="table-toolbar-group">
+            <select id="sort-campo-actividades" onchange="actualizarControlTabla('actividades', 'sortField', this.value)">
+              <option value="">Ordenar por...</option>
+              <option value="indicadorNumero">Indicador</option>
+              <option value="codigo">Código</option>
+              <option value="estado">Estado (Pendientes y retraso primero)</option>
+              <option value="fechaEntrega">Fecha límite</option>
+              <option value="actualizadoEn">Actualizado</option>
+              <option value="responsable">Responsable</option>
+            </select>
+            <button type="button" class="btn-outline btn-sm" id="sort-dir-actividades" onclick="alternarDireccionOrden('actividades')">
+              Asc ↑
+            </button>
+          </div>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -790,7 +797,7 @@ th.sortable-th:hover {
         <div class="card-header">
           <h3>Exportación Estructurada para Remisión y Google Drive</h3>
         </div>
-        <p class="text-muted">Genera la estructura jerárquica por Año / Carrera / Categoría / Indicador con índice de evidencias (.ZIP) y reporte de control (.CSV).</p>
+        <p class="text-muted">Genera la estructura jerárquica por Año / Carrera / Categoría / Indicador con índice de evidencias (.ZIP) y reporte de control (.XLSX).</p>
         <div class="flex-between" style="justify-content:flex-start; margin-bottom:14px;">
           <button id="btn-export-zip" class="btn-primary" onclick="exportarEstructuraZip()">Exportar estructura (.ZIP)</button>
           <button id="btn-export-xlsx" class="btn-outline" onclick="exportarControlExcel()">Exportar control (.XLSX)</button>
@@ -943,6 +950,7 @@ th.sortable-th:hover {
       <h3 id="modal-evidencia-titulo">Nueva evidencia</h3>
       <form id="form-evidencia" onsubmit="guardarEvidencia(event)">
         <input type="hidden" id="ev-id" />
+        <input type="hidden" id="ev-pdf-existente" />
         <div class="field">
           <label for="ev-indicador">Indicador aplicable</label>
           <select id="ev-indicador" onchange="sugerirCodigoEvidencia()"></select>
@@ -962,16 +970,17 @@ th.sortable-th:hover {
           </div>
           <div class="field">
             <label for="ev-fecha">Fecha límite de presentación</label>
-            <input id="ev-fecha" type="date" />
+            <input id="ev-fecha" type="date" onchange="evaluarReglasFormularioEvidencia()" />
           </div>
         </div>
         <div class="field">
           <label for="ev-estado">Estado</label>
-          <select id="ev-estado">
-            <option value="pendiente">Pendiente</option>
-            <option value="en_proceso">En proceso</option>
-            <option value="listo">Listo</option>
+          <select id="ev-estado" onchange="evaluarReglasFormularioEvidencia()">
+            <option value="pendiente">Pendiente (sin PDF o en espera)</option>
+            <option value="en_proceso">En proceso (con PDF parcial / faltan versiones o anexos)</option>
+            <option value="listo">Listo (versión final / completa con PDF)</option>
           </select>
+          <div id="ev-regla-aviso" class="hint" style="margin-top:5px;"></div>
         </div>
         <div class="field">
           <label>Archivo de evidencia (solo PDF)</label>
@@ -1264,6 +1273,46 @@ th.sortable-th:hover {
       return "pendiente";
     }
 
+    function obtenerFechaHoyIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function estaVencidaFechaLimite(fechaEntrega) {
+      if (!fechaEntrega) return false;
+      const limpia = String(fechaEntrega).slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(limpia)) return false;
+      return limpia < obtenerFechaHoyIso();
+    }
+
+    // Estado operativo calculado en UI:
+    // - Si no está 'listo' y ya pasó fechaEntrega -> 'retraso'
+    // - Sin PDF -> 'pendiente' (si el estado base era pendiente)
+    // - Con PDF y estado base 'en_proceso' -> 'en_proceso'
+    // - Versión definitiva -> 'listo'
+    function obtenerEstadoEfectivo(item) {
+      const base = normalizarEstadoEvidencia(item?.estado);
+      const tienePdf = Boolean(String(item?.nombreArchivoPdf || "").trim());
+      if (base !== "listo" && estaVencidaFechaLimite(item?.fechaEntrega)) {
+        return "retraso";
+      }
+      if (!tienePdf && base === "pendiente") {
+        return "pendiente";
+      }
+      return base;
+    }
+
+    function etiquetaEstadoEfectivo(item) {
+      const eff = obtenerEstadoEfectivo(item);
+      if (eff === "retraso") return "En retraso";
+      if (eff === "listo") return "Listo";
+      if (eff === "en_proceso") return "En proceso";
+      return "Pendiente";
+    }
+
     function etiquetaEstado(val) {
       const est = normalizarEstadoEvidencia(val);
       if (est === "listo") return "Listo";
@@ -1282,103 +1331,115 @@ th.sortable-th:hover {
     }
 
     const tableControls = {
-  resumen: { estado: "", texto: "", sortField: "", sortDir: "asc" },
-  indicador: { estado: "", texto: "", sortField: "", sortDir: "asc" },
-  actividades: { estado: "", texto: "", sortField: "", sortDir: "asc" }
-};
+      resumen: { estado: "", texto: "", sortField: "", sortDir: "asc" },
+      indicador: { estado: "", texto: "", sortField: "", sortDir: "asc" },
+      actividades: { estado: "", texto: "", sortField: "", sortDir: "asc" }
+    };
 
-const pesoEstado = {
-  pendiente: 1,
-  en_proceso: 2,
-  listo: 3
-};
+    const pesoEstado = {
+      retraso: 1,
+      pendiente: 2,
+      en_proceso: 3,
+      listo: 4
+    };
 
-function reRenderizarTablaPorClave(key) {
-  if (key === "resumen" && typeof renderTodo === "function") {
-    renderTodo();
-  } else if (key === "indicador" && typeof renderDetalleIndicador === "function") {
-    renderDetalleIndicador();
-  } else if (key === "actividades" && typeof renderTablaActividades === "function") {
-    const anio = getAnioSeleccionado();
-    const plan = getPlanSeleccionado();
-    const catFiltro = document.getElementById("sel-categoria")?.value || "todas";
-    const aplicablesList = getIndicadoresAplicables(plan).filter(i => catFiltro === "todas" || i.codigoCat === catFiltro);
-    const numsSet = new Set(aplicablesList.map(i => i.numero));
-    const evidenciasContexto = state.actividades.filter(a =>
-      (!anio || String(a.anioId) === String(anio.id)) &&
-      (!plan || String(a.planId) === String(plan.id))
-    );
-    renderTablaActividades(evidenciasContexto.filter(a => numsSet.has(Number(a.indicadorNumero))));
-  }
-}
-
-function actualizarControlTabla(key, prop, value) {
-  if (!tableControls[key]) return;
-  tableControls[key][prop] = value;
-
-  const btnPend = document.querySelector(`.table-toolbar[data-table-key="${key}"] .btn-filter-pending`);
-  if (btnPend && prop === "estado") {
-    btnPend.classList.toggle("active", value === "pendiente");
-  }
-  reRenderizarTablaPorClave(key);
-}
-
-function toggleFiltroPendientes(key) {
-  const actual = tableControls[key]?.estado || "";
-  const siguiente = actual === "pendiente" ? "" : "pendiente";
-  const sel = document.getElementById(`filter-estado-${key}`); if (sel) sel.value = siguiente; actualizarControlTabla(key, "estado", siguiente); }  function alternarDireccionOrden(key) { if (!tableControls[key]) return; tableControls[key].sortDir = tableControls[key].sortDir === "asc" ? "desc" : "asc"; const btn = document.getElementById(`sort-dir-${key}`);
-  if (btn) {
-    btn.textContent = tableControls[key].sortDir === "asc" ? "Asc ↑" : "Desc ↓";
-  }
-  reRenderizarTablaPorClave(key);
-}
-
-function aplicarFiltroYOrden(items, key, getSearchText) {
-  const cfg = tableControls[key];
-  if (!cfg || !Array.isArray(items)) return items || [];
-
-  let resultado = items.filter(item => {
-    if (cfg.estado) {
-      if (key === "resumen") {
-        if (cfg.estado === "pendiente" && Number(item.pendientes || 0) <= 0) return false;
-        if (cfg.estado === "en_proceso" && Number(item.proceso || 0) <= 0) return false;
-        if (cfg.estado === "listo" && Number(item.listo || 0) <= 0) return false;
-      } else {
-        const est = String(item.estado || "").toLowerCase();
-        if (est !== cfg.estado.toLowerCase()) return false;
+    function reRenderizarTablaPorClave(key) {
+      if (key === "resumen" && typeof renderTodo === "function") {
+        renderTodo();
+      } else if (key === "indicador" && typeof renderDetalleIndicador === "function") {
+        renderDetalleIndicador();
+      } else if (key === "actividades" && typeof renderTablaActividades === "function") {
+        const anio = getAnioSeleccionado();
+        const plan = getPlanSeleccionado();
+        const catFiltro = document.getElementById("sel-categoria")?.value || "todas";
+        const aplicablesList = getIndicadoresAplicables(plan).filter(i => catFiltro === "todas" || i.codigoCat === catFiltro);
+        const numsSet = new Set(aplicablesList.map(i => i.numero));
+        const evidenciasContexto = state.actividades.filter(a =>
+          (!anio || String(a.anioId) === String(anio.id)) &&
+          (!plan || String(a.planId) === String(plan.id))
+        );
+        renderTablaActividades(evidenciasContexto.filter(a => numsSet.has(Number(a.indicadorNumero))));
       }
     }
 
-    if (cfg.texto && cfg.texto.trim() !== "") {
-      const q = cfg.texto.trim().toLowerCase();
-      const haystack = typeof getSearchText === "function"
-        ? String(getSearchText(item) || "").toLowerCase()
-        : JSON.stringify(item).toLowerCase();
-      if (!haystack.includes(q)) return false;
+    function actualizarControlTabla(key, prop, value) {
+      if (!tableControls[key]) return;
+      tableControls[key][prop] = value;
+
+      const btnPend = document.querySelector(`.table-toolbar[data-table-key="${key}"] .btn-filter-pending`);
+      if (btnPend && prop === "estado") {
+        btnPend.classList.toggle("active", value === "pendiente");
+      }
+      reRenderizarTablaPorClave(key);
     }
 
-    return true;
-  });
+    function toggleFiltroPendientes(key) {
+      const actual = tableControls[key]?.estado || "";
+      const siguiente = actual === "pendiente" ? "" : "pendiente";
+      const sel = document.getElementById(`filter-estado-${key}`);
+      if (sel) sel.value = siguiente;
+      actualizarControlTabla(key, "estado", siguiente);
+    }
 
-  if (cfg.sortField) {
-    const dir = cfg.sortDir === "desc" ? -1 : 1;
-    resultado = [...resultado].sort((a, b) => {
-      if (cfg.sortField === "estado") {
-        const pa = pesoEstado[String(a.estado || "").toLowerCase()] || 99;
-        const pb = pesoEstado[String(b.estado || "").toLowerCase()] || 99;
-        return (pa - pb) * dir;
+    function alternarDireccionOrden(key) {
+      if (!tableControls[key]) return;
+      tableControls[key].sortDir = tableControls[key].sortDir === "asc" ? "desc" : "asc";
+      const btn = document.getElementById(`sort-dir-${key}`);
+      if (btn) {
+        btn.textContent = tableControls[key].sortDir === "asc" ? "Asc ↑" : "Desc ↓";
       }
-      const va = a[cfg.sortField];
-      const vb = b[cfg.sortField];
-      if (typeof va === "number" && typeof vb === "number") {
-        return (va - vb) * dir;
-      }
-      return String(va ?? "").localeCompare(String(vb ?? ""), "es", { numeric: true }) * dir;
-    });
-  }
+      reRenderizarTablaPorClave(key);
+    }
 
-  return resultado;
-}
+    function aplicarFiltroYOrden(items, key, getSearchText) {
+      const cfg = tableControls[key];
+      if (!cfg || !Array.isArray(items)) return items || [];
+
+      let resultado = items.filter(item => {
+        if (cfg.estado) {
+          if (key === "resumen") {
+            if (cfg.estado === "pendiente" && Number(item.pendientes || 0) <= 0) return false;
+            if (cfg.estado === "retraso" && Number(item.retraso || 0) <= 0) return false;
+            if (cfg.estado === "en_proceso" && Number(item.proceso || 0) <= 0) return false;
+            if (cfg.estado === "listo" && Number(item.listo || 0) <= 0) return false;
+          } else {
+            const estEff = obtenerEstadoEfectivo(item);
+            if (estEff !== cfg.estado.toLowerCase()) return false;
+          }
+        }
+
+        if (cfg.texto && cfg.texto.trim() !== "") {
+          const q = cfg.texto.trim().toLowerCase();
+          const haystack = typeof getSearchText === "function"
+            ? String(getSearchText(item) || "").toLowerCase()
+            : JSON.stringify(item).toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
+      });
+
+      if (cfg.sortField) {
+        const dir = cfg.sortDir === "desc" ? -1 : 1;
+        resultado = [...resultado].sort((a, b) => {
+          if (cfg.sortField === "estado") {
+            const ea = obtenerEstadoEfectivo(a);
+            const eb = obtenerEstadoEfectivo(b);
+            const pa = pesoEstado[ea] || 99;
+            const pb = pesoEstado[eb] || 99;
+            return (pa - pb) * dir;
+          }
+          const va = a[cfg.sortField];
+          const vb = b[cfg.sortField];
+          if (typeof va === "number" && typeof vb === "number") {
+            return (va - vb) * dir;
+          }
+          return String(va ?? "").localeCompare(String(vb ?? ""), "es", { numeric: true }) * dir;
+        });
+      }
+
+      return resultado;
+    }
 
     function guardarRespaldoLocal() {
       try {
@@ -1857,28 +1918,31 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
       const numsSet = new Set(aplicablesList.map(i => i.numero));
       const evidenciasFiltradas = evidenciasContexto.filter(a => numsSet.has(Number(a.indicadorNumero)));
 
-      const totalPend = evidenciasFiltradas.filter(e => e.estado === "pendiente").length;
-      const totalProc = evidenciasFiltradas.filter(e => e.estado === "en_proceso").length;
-      const totalListo = evidenciasFiltradas.filter(e => e.estado === "listo").length;
+      const totalPend = evidenciasFiltradas.filter(e => obtenerEstadoEfectivo(e) === "pendiente").length;
+      const totalRetraso = evidenciasFiltradas.filter(e => obtenerEstadoEfectivo(e) === "retraso").length;
+      const totalProc = evidenciasFiltradas.filter(e => obtenerEstadoEfectivo(e) === "en_proceso").length;
+      const totalListo = evidenciasFiltradas.filter(e => obtenerEstadoEfectivo(e) === "listo").length;
 
       document.getElementById("kpi-indicadores").textContent = String(aplicablesList.length);
       document.getElementById("kpi-indicadores-sub").textContent = plan
         ? (plan.intervencion === "nueva" ? "Según tipo de intervención" : "Actualización y rediseño")
         : "Según tipo de intervención";
-      document.getElementById("kpi-pendiente").textContent = String(totalPend);
+      document.getElementById("kpi-pendiente").textContent = String(totalPend + totalRetraso);
+      document.getElementById("kpi-pendiente-sub").textContent = `${totalPend} sin PDF · ${totalRetraso} en retraso`;
       document.getElementById("kpi-proceso").textContent = String(totalProc);
       document.getElementById("kpi-listo").textContent = String(totalListo);
 
       const tbodyRes = document.getElementById("tbody-resumen-indicadores");
       tbodyRes.innerHTML = "";
       if (!aplicablesList.length) {
-        tbodyRes.innerHTML = `<tr><td colspan="8" class="text-muted">No hay indicadores aplicables para el filtro actual.</td></tr>`;
+        tbodyRes.innerHTML = `<tr><td colspan="9" class="text-muted">No hay indicadores aplicables para el filtro actual.</td></tr>`;
       } else {
         const filasResumen = aplicablesList.map(ind => {
           const rowsInd = evidenciasContexto.filter(e => Number(e.indicadorNumero) === ind.numero);
-          const cPend = rowsInd.filter(r => r.estado === "pendiente").length;
-          const cProc = rowsInd.filter(r => r.estado === "en_proceso").length;
-          const cListo = rowsInd.filter(r => r.estado === "listo").length;
+          const cPend = rowsInd.filter(r => obtenerEstadoEfectivo(r) === "pendiente").length;
+          const cRetraso = rowsInd.filter(r => obtenerEstadoEfectivo(r) === "retraso").length;
+          const cProc = rowsInd.filter(r => obtenerEstadoEfectivo(r) === "en_proceso").length;
+          const cListo = rowsInd.filter(r => obtenerEstadoEfectivo(r) === "listo").length;
           const respList = [...new Set(rowsInd.map(r => r.responsable).filter(Boolean))];
           return {
             numero: ind.numero,
@@ -1888,6 +1952,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
             enunciado: ind.enunciado,
             responsablesTexto: respList.length ? respList.join(", ") : "",
             pendientes: cPend,
+            retraso: cRetraso,
             proceso: cProc,
             listo: cListo
           };
@@ -1900,7 +1965,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
         );
 
         if (!filasResumenFiltradas.length) {
-          tbodyRes.innerHTML = `<tr><td colspan="8" class="text-muted">No hay indicadores que coincidan con el filtro aplicado.</td></tr>`;
+          tbodyRes.innerHTML = `<tr><td colspan="9" class="text-muted">No hay indicadores que coincidan con el filtro aplicado.</td></tr>`;
         } else {
           filasResumenFiltradas.forEach(f => {
             const tr = document.createElement("tr");
@@ -1913,6 +1978,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
               <td>${instDet}</td>
               <td>${f.responsablesTexto || '<span class="text-muted">Sin asignar</span>'}</td>
               <td style="text-align:center;">${f.pendientes}</td>
+              <td style="text-align:center;">${f.retraso > 0 ? `<span class="badge st-retraso">${f.retraso}</span>` : "0"}</td>
               <td style="text-align:center;">${f.proceso}</td>
               <td style="text-align:center;">${f.listo}</td>
               <td><button class="btn-outline btn-sm" onclick="irAIndicador(${f.numero})">Inspeccionar</button></td>
@@ -1994,7 +2060,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
       const rowsFiltradas = aplicarFiltroYOrden(
         rows,
         "indicador",
-        act => `${act.codigo || ""} ${act.titulo || ""} ${act.notas || ""} ${act.responsable || ""} ${act.nombreArchivoPdf || ""} ${etiquetaEstado(act.estado)}`
+        act => `${act.codigo || ""} ${act.titulo || ""} ${act.notas || ""} ${act.responsable || ""} ${act.nombreArchivoPdf || ""} ${etiquetaEstadoEfectivo(act)}`
       );
 
       const tbody = document.getElementById("tbody-acciones-indicador");
@@ -2003,24 +2069,28 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
         return;
       }
 
-      tbody.innerHTML = rowsFiltradas.map(act => `
-        <tr>
-          <td class="mono nowrap-col"><strong>${act.codigo || "—"}</strong></td>
-          <td>
-            <strong>${act.titulo}</strong>
-            ${act.notas ? `<div class="hint">${act.notas}</div>` : ""}
-          </td>
-          <td>${act.responsable || '<span class="text-muted">No asignado</span>'}</td>
-          <td class="nowrap-col">${act.fechaEntrega || '<span class="text-muted">No definida</span>'}</td>
-          <td class="col-pdf-narrow">${act.nombreArchivoPdf ? `<span class="mono">${act.nombreArchivoPdf}</span>` : '<span class="text-muted">Sin PDF</span>'}</td>
-          <td class="nowrap-col"><span class="badge st-${act.estado}">${etiquetaEstado(act.estado)}</span></td>
-          <td class="mono nowrap-col">${act.actualizadoEn || "—"}</td>
-          <td class="nowrap-col">
-            <button class="btn-outline btn-sm" onclick="abrirModalEvidencia('${act.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
-            <button class="btn-danger btn-sm" onclick="eliminarEvidencia('${act.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Eliminar</button>
-          </td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = rowsFiltradas.map(act => {
+        const eff = obtenerEstadoEfectivo(act);
+        const vencida = estaVencidaFechaLimite(act.fechaEntrega);
+        return `
+          <tr>
+            <td class="mono nowrap-col"><strong>${act.codigo || "—"}</strong></td>
+            <td>
+              <strong>${act.titulo}</strong>
+              ${act.notas ? `<div class="hint">${act.notas}</div>` : ""}
+            </td>
+            <td>${act.responsable || '<span class="text-muted">No asignado</span>'}</td>
+            <td class="nowrap-col">${act.fechaEntrega || '<span class="text-muted">No definida</span>'}${vencida && eff === "retraso" ? `<div class="hint" style="color:var(--err);">Vencida</div>` : ""}</td>
+            <td class="col-pdf-narrow">${act.nombreArchivoPdf ? `<span class="mono">${act.nombreArchivoPdf}</span>` : '<span class="text-muted">Sin PDF</span>'}</td>
+            <td class="nowrap-col"><span class="badge st-${eff}">${etiquetaEstadoEfectivo(act)}</span></td>
+            <td class="mono nowrap-col">${act.actualizadoEn || "—"}</td>
+            <td class="nowrap-col">
+              <button class="btn-outline btn-sm" onclick="abrirModalEvidencia('${act.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
+              <button class="btn-danger btn-sm" onclick="eliminarEvidencia('${act.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Eliminar</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderTablaActividades(lista) {
@@ -2029,7 +2099,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
       const listaFiltrada = aplicarFiltroYOrden(
         lista,
         "actividades",
-        r => `Indicador ${r.indicadorNumero} ${r.codigo || ""} ${r.titulo || ""} ${r.notas || ""} ${r.responsable || ""} ${r.nombreArchivoPdf || ""} ${etiquetaEstado(r.estado)}`
+        r => `Indicador ${r.indicadorNumero} ${r.codigo || ""} ${r.titulo || ""} ${r.notas || ""} ${r.responsable || ""} ${r.nombreArchivoPdf || ""} ${etiquetaEstadoEfectivo(r)}`
       );
 
       if (!listaFiltrada.length) {
@@ -2037,25 +2107,29 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
         return;
       }
 
-      tbody.innerHTML = listaFiltrada.map(r => `
-        <tr>
-          <td>Indicador ${r.indicadorNumero}</td>
-          <td class="mono nowrap-col"><strong>${r.codigo || "—"}</strong></td>
-          <td class="col-evidencia-compact">
-            <strong>${r.titulo}</strong>
-            ${r.notas ? `<div class="hint">${r.notas}</div>` : ""}
-          </td>
-          <td>${r.responsable || "—"}</td>
-          <td class="nowrap-col">${r.fechaEntrega || "—"}</td>
-          <td class="col-pdf-narrow">${r.nombreArchivoPdf ? `<span class="mono">${r.nombreArchivoPdf}</span>` : "Sin PDF"}</td>
-          <td class="nowrap-col"><span class="badge st-${r.estado}">${etiquetaEstado(r.estado)}</span></td>
-          <td class="mono nowrap-col">${r.actualizadoEn || "—"}</td>
-          <td class="nowrap-col">
-            <button class="btn-outline btn-sm" onclick="abrirModalEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
-            <button class="btn-danger btn-sm" onclick="eliminarEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Eliminar</button>
-          </td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = listaFiltrada.map(r => {
+        const eff = obtenerEstadoEfectivo(r);
+        const vencida = estaVencidaFechaLimite(r.fechaEntrega);
+        return `
+          <tr>
+            <td>Indicador ${r.indicadorNumero}</td>
+            <td class="mono nowrap-col"><strong>${r.codigo || "—"}</strong></td>
+            <td class="col-evidencia-compact">
+              <strong>${r.titulo}</strong>
+              ${r.notas ? `<div class="hint">${r.notas}</div>` : ""}
+            </td>
+            <td>${r.responsable || "—"}</td>
+            <td class="nowrap-col">${r.fechaEntrega || "—"}${vencida && eff === "retraso" ? `<div class="hint" style="color:var(--err);">Vencida</div>` : ""}</td>
+            <td class="col-pdf-narrow">${r.nombreArchivoPdf ? `<span class="mono">${r.nombreArchivoPdf}</span>` : "Sin PDF"}</td>
+            <td class="nowrap-col"><span class="badge st-${eff}">${etiquetaEstadoEfectivo(r)}</span></td>
+            <td class="mono nowrap-col">${r.actualizadoEn || "—"}</td>
+            <td class="nowrap-col">
+              <button class="btn-outline btn-sm" onclick="abrirModalEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
+              <button class="btn-danger btn-sm" onclick="eliminarEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Eliminar</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function sugerirCodigoEvidencia() {
@@ -2072,6 +2146,42 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
       document.getElementById("ev-codigo").value = `${ind.codigoCat}-I${num}-${corr}`;
     }
 
+    function tienePdfEnFormulario() {
+      if (archivoPdfTemporal) return true;
+      const existente = document.getElementById("ev-pdf-existente")?.value || "";
+      return Boolean(existente.trim());
+    }
+
+    function evaluarReglasFormularioEvidencia() {
+      const selEstado = document.getElementById("ev-estado");
+      const fecha = document.getElementById("ev-fecha")?.value || "";
+      const aviso = document.getElementById("ev-regla-aviso");
+      if (!selEstado || !aviso) return;
+
+      const tienePdf = tienePdfEnFormulario();
+      let estadoActual = normalizarEstadoEvidencia(selEstado.value);
+
+      if (!tienePdf && estadoActual === "listo") {
+        estadoActual = "pendiente";
+        selEstado.value = "pendiente";
+      }
+
+      const mensajes = [];
+      if (!tienePdf) {
+        mensajes.push("Sin PDF asociado: se trata como Pendiente.");
+      } else if (estadoActual === "en_proceso") {
+        mensajes.push("Con PDF pero En proceso: indica avance parcial o que faltan versiones/anexos para completar.");
+      } else if (estadoActual === "listo") {
+        mensajes.push("Listo: versión definitiva/completa con PDF respaldado.");
+      }
+
+      if (estaVencidaFechaLimite(fecha) && estadoActual !== "listo") {
+        mensajes.push("La fecha límite ya venció: se mostrará como En retraso en las vistas y reportes mientras no esté Listo.");
+      }
+
+      aviso.textContent = mensajes.join(" ");
+    }
+
     function abrirModalEvidencia(id = null, indicadorForzado = null) {
       const anio = getAnioSeleccionado();
       const plan = getPlanSeleccionado();
@@ -2086,6 +2196,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
 
       archivoPdfTemporal = null;
       document.getElementById("ev-pdf-file").value = "";
+      document.getElementById("ev-pdf-existente").value = "";
       document.getElementById("ev-pdf-info").textContent = "";
 
       const aplicables = getIndicadoresAplicables(plan);
@@ -2108,10 +2219,13 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
         document.getElementById("ev-titulo").value = item.titulo || "";
         document.getElementById("ev-responsable").value = item.responsable || "";
         document.getElementById("ev-fecha").value = item.fechaEntrega || "";
-        document.getElementById("ev-estado").value = item.estado || "pendiente";
         document.getElementById("ev-notas").value = item.notas || "";
         if (item.nombreArchivoPdf) {
+          document.getElementById("ev-pdf-existente").value = item.nombreArchivoPdf;
           document.getElementById("ev-pdf-info").textContent = `Archivo actual: ${item.nombreArchivoPdf}`;
+          document.getElementById("ev-estado").value = normalizarEstadoEvidencia(item.estado);
+        } else {
+          document.getElementById("ev-estado").value = "pendiente";
         }
       } else {
         document.getElementById("modal-evidencia-titulo").textContent = "Nueva evidencia";
@@ -2125,6 +2239,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
         sugerirCodigoEvidencia();
       }
 
+      evaluarReglasFormularioEvidencia();
       document.getElementById("modal-evidencia").classList.add("open");
     }
 
@@ -2142,6 +2257,13 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
       const codigo = document.getElementById("ev-codigo").value.trim() || "EVIDENCIA";
       const sugerido = `${codigo}_Evidencia.pdf`;
       document.getElementById("ev-pdf-info").textContent = `PDF seleccionado: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB) — Nombre sugerido: ${sugerido}`;
+
+      const selEstado = document.getElementById("ev-estado");
+      if (selEstado && normalizarEstadoEvidencia(selEstado.value) === "pendiente") {
+        selEstado.value = "en_proceso";
+        showToast("Se sugirió 'En proceso' al vincular un PDF; cámbielo a 'Listo' si es la versión final.", "info");
+      }
+      evaluarReglasFormularioEvidencia();
     }
 
     async function guardarEvidencia(e) {
@@ -2157,8 +2279,31 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
       const titulo = document.getElementById("ev-titulo").value.trim();
       const responsable = document.getElementById("ev-responsable").value.trim();
       const fechaEntrega = document.getElementById("ev-fecha").value;
-      const estado = document.getElementById("ev-estado").value;
       const notas = document.getElementById("ev-notas").value.trim();
+
+      let nombrePdf = "";
+      let rutaStorage = "";
+      let tamanoKb = 0;
+      if (idExistente) {
+        const prev = state.actividades.find(a => a.id === idExistente);
+        nombrePdf = prev?.nombreArchivoPdf || "";
+        rutaStorage = prev?.rutaStorage || "";
+        tamanoKb = prev?.tamanoPdfKb || 0;
+      }
+
+      const tienePdfFinal = Boolean(archivoPdfTemporal) || Boolean(String(nombrePdf).trim());
+      let estadoSolicitado = normalizarEstadoEvidencia(document.getElementById("ev-estado").value);
+
+      if (estadoSolicitado === "listo" && !tienePdfFinal) {
+        showToast("Para marcar una evidencia como 'Listo' (versión definitiva) debe adjuntar o tener un archivo PDF vinculado.", "err");
+        document.getElementById("ev-estado").value = "pendiente";
+        evaluarReglasFormularioEvidencia();
+        return;
+      }
+
+      if (!tienePdfFinal) {
+        estadoSolicitado = "pendiente";
+      }
 
       let seguimientoPlanCicloId = "";
       try {
@@ -2177,16 +2322,6 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
       if (!catRow?.id) {
         showToast("No se encontró el indicador en indicadores_catalogo.", "err");
         return;
-      }
-
-      let nombrePdf = "";
-      let rutaStorage = "";
-      let tamanoKb = 0;
-      if (idExistente) {
-        const prev = state.actividades.find(a => a.id === idExistente);
-        nombrePdf = prev?.nombreArchivoPdf || "";
-        rutaStorage = prev?.rutaStorage || "";
-        tamanoKb = prev?.tamanoPdfKb || 0;
       }
 
       if (archivoPdfTemporal) {
@@ -2210,7 +2345,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
         responsable_nombre: responsable || null,
         fecha_meta: fechaEntrega || null,
         fecha_entrega: fechaEntrega || null,
-        estado,
+        estado: estadoSolicitado,
         url_evidencia_drive: nombrePdf || null,
         criterio_tecnico_notas: notas || null,
         nombre_archivo_pdf: nombrePdf || null,
@@ -2218,8 +2353,6 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
         tamano_pdf_kb: tamanoKb || 0,
         actualizado_en: new Date().toISOString()
       };
-
-      payload.estado = normalizarEstadoEvidencia(estado);
 
       if (idExistente) {
         const { error } = await supabaseClient.from("actividades_evidencias").update(payload).eq("id", idExistente);
@@ -2566,7 +2699,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
     }
 
     // =========================================================================
-    // MÓDULO 4: EXPORTACIÓN (.ZIP Y .CSV)
+    // MÓDULO 4: EXPORTACIÓN (.ZIP Y .XLSX)
     // =========================================================================
     function renderExportPreview(anio, plan, evidencias) {
       const box = document.getElementById("export-preview");
@@ -2575,185 +2708,185 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
         return;
       }
       const conPdf = evidencias.filter(e => e.nombreArchivoPdf).length;
+      const enRetraso = evidencias.filter(e => obtenerEstadoEfectivo(e) === "retraso").length;
       box.innerHTML = `
         <div><strong>Carpeta raíz:</strong> <span class="mono">${anio.anio}_${anio.etiqueta.replace(/\s+/g, "_")}/${plan.nombre.replace(/\s+/g, "_")}</span></div>
-        <div class="hint" style="margin-top:4px;">Evidencias incluidas: <strong>${evidencias.length}</strong> | Con referencia PDF: <strong>${conPdf}</strong></div>
+        <div class="hint" style="margin-top:4px;">Evidencias incluidas: <strong>${evidencias.length}</strong> | Con referencia PDF: <strong>${conPdf}</strong> | En retraso: <strong>${enRetraso}</strong></div>
       `;
     }
 
     async function exportarControlExcel() {
-  const anio = getAnioSeleccionado();
-  const plan = getPlanSeleccionado();
-  if (!anio || !plan) {
-    showToast("Seleccione año y carrera antes de exportar.", "err");
-    return;
-  }
-  if (!window.ExcelJS) {
-    showToast("No se cargó la librería ExcelJS. Verifique su conexión a internet.", "err");
-    return;
-  }
-
-  const rows = state.actividades.filter(
-    a => String(a.anioId) === String(anio.id) && String(a.planId) === String(plan.id)
-  );
-
-  const wb = new ExcelJS.Workbook();
-  wb.creator = "Sistema de Seguimiento de Indicadores - UJMD";
-  wb.created = new Date();
-
-  const ws = wb.addWorksheet("Control Evidencias", {
-    views: [{ state: "frozen", ySplit: 4 }],
-    pageSetup: {
-      paperSize: 1,          // Carta (Letter)
-      orientation: "landscape",
-      fitToPage: true,
-      fitToWidth: 1,         // Todo el ancho en 1 página horizontal
-      fitToHeight: 0,        // Alto automático según cantidad de filas
-      margins: {
-        left: 0.4,
-        right: 0.4,
-        top: 0.5,
-        bottom: 0.5,
-        header: 0.2,
-        footer: 0.2
+      const anio = getAnioSeleccionado();
+      const plan = getPlanSeleccionado();
+      if (!anio || !plan) {
+        showToast("Seleccione año y carrera antes de exportar.", "err");
+        return;
       }
-    }
-  });
-
-  // Encabezado informativo superior
-  ws.mergeCells("A1:I1");
-  ws.getCell("A1").value = `CONTROL DE EVIDENCIAS Y ACCIONES — ${plan.nombre} (${anio.anio})`;
-  ws.getCell("A1").font = { name: "Calibri", size: 12, bold: true, color: { argb: "FF0F3D6E" } };
-  ws.getCell("A1").alignment = { horizontal: "left", vertical: "middle" };
-  ws.getRow(1).height = 22;
-
-  ws.mergeCells("A2:I2");
-  ws.getCell("A2").value = `Ciclo: ${anio.etiqueta} | Intervención: ${plan.intervencion === "nueva" ? "Carrera nueva" : "Actualización y rediseño"} | Instrumento: ${getInstrumentoReferencia(plan)}`;
-  ws.getCell("A2").font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF475569" } };
-  ws.getCell("A2").alignment = { horizontal: "left", vertical: "middle" };
-  ws.getRow(2).height = 18;
-
-  ws.addRow([]);
-
-  const headers = [
-    "Año",
-    "Carrera / Plan",
-    "Indicador",
-    "Código",
-    "Evidencia y Acción Vinculada",
-    "Responsable",
-    "Fecha Límite",
-    "Archivo PDF",
-    "Estado"
-  ];
-
-  const headerRow = ws.getRow(4);
-  headerRow.values = headers;
-  headerRow.height = 24;
-
-  headerRow.eachCell(cell => {
-    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-    cell.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FF0F3D6E" }
-    };
-    cell.alignment = {
-      horizontal: "center",
-      vertical: "middle",
-      wrapText: true
-    };
-    cell.border = {
-      top: { style: "thin", color: { argb: "FF0F3D6E" } },
-      bottom: { style: "thin", color: { argb: "FF0F3D6E" } },
-      left: { style: "thin", color: { argb: "FFCBD5E1" } },
-      right: { style: "thin", color: { argb: "FFCBD5E1" } }
-    };
-  });
-
-  // Filas de datos
-  rows.forEach((r, idx) => {
-    const row = ws.addRow([
-      anio.anio,
-      plan.nombre,
-      `Indicador ${r.indicadorNumero}`,
-      r.codigo || "",
-      r.titulo || "",
-      r.responsable || "",
-      r.fechaEntrega || "",
-      r.nombreArchivoPdf || "Sin PDF",
-      etiquetaEstado(r.estado)
-    ]);
-
-    const zebraFill = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
-    const estadoNorm = normalizarEstadoEvidencia(r.estado);
-
-    row.eachCell((cell, colNumber) => {
-      cell.font = { name: "Calibri", size: 10, bold: colNumber === 4, color: { argb: "FF0F172A" } };
-      cell.fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: zebraFill }
-      };
-      cell.border = {
-        top: { style: "thin", color: { argb: "FFCBD5E1" } },
-        bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
-        left: { style: "thin", color: { argb: "FFCBD5E1" } },
-        right: { style: "thin", color: { argb: "FFCBD5E1" } }
-      };
-
-      if (colNumber === 1 || colNumber === 3 || colNumber === 4 || colNumber === 7 || colNumber === 9) {
-        cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-      } else {
-        cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
+      if (!window.ExcelJS) {
+        showToast("No se cargó la librería ExcelJS. Verifique su conexión a internet.", "err");
+        return;
       }
 
-      if (colNumber === 9) {
-        if (estadoNorm === "listo") {
-          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDCFCE7" } };
-          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF15803D" } };
-        } else if (estadoNorm === "en_proceso") {
-          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0EEFB" } };
-          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF0F3D6E" } };
-        } else {
-          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
-          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFB45309" } };
+      const rows = state.actividades.filter(
+        a => String(a.anioId) === String(anio.id) && String(a.planId) === String(plan.id)
+      );
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "Sistema de Seguimiento de Indicadores - UJMD";
+      wb.created = new Date();
+
+      const ws = wb.addWorksheet("Control Evidencias", {
+        views: [{ state: "frozen", ySplit: 4 }],
+        pageSetup: {
+          paperSize: 1,
+          orientation: "landscape",
+          fitToPage: true,
+          fitToWidth: 1,
+          fitToHeight: 0,
+          margins: {
+            left: 0.4,
+            right: 0.4,
+            top: 0.5,
+            bottom: 0.5,
+            header: 0.2,
+            footer: 0.2
+          }
         }
-      }
-    });
+      });
 
-    // Altura estimada según longitud del texto para que no se corte
-    const textoLargo = Math.max(String(r.titulo || "").length, String(plan.nombre || "").length);
-    const lineasEstimadas = Math.max(1, Math.ceil(textoLargo / 38));
-    row.height = Math.max(20, lineasEstimadas * 15);
-  });
+      ws.mergeCells("A1:I1");
+      ws.getCell("A1").value = `CONTROL DE EVIDENCIAS Y ACCIONES — ${plan.nombre} (${anio.anio})`;
+      ws.getCell("A1").font = { name: "Calibri", size: 12, bold: true, color: { argb: "FF0F3D6E" } };
+      ws.getCell("A1").alignment = { horizontal: "left", vertical: "middle" };
+      ws.getRow(1).height = 22;
 
-  // Anchos pensados para caber cómodamente en hoja carta horizontal
-  ws.columns = [
-    { width: 8 },   // Año
-    { width: 24 },  // Carrera
-    { width: 13 },  // Indicador
-    { width: 13 },  // Código
-    { width: 42 },  // Evidencia y Acción
-    { width: 20 },  // Responsable
-    { width: 13 },  // Fecha Límite
-    { width: 22 },  // Archivo PDF
-    { width: 13 }   // Estado
-  ];
+      ws.mergeCells("A2:I2");
+      ws.getCell("A2").value = `Ciclo: ${anio.etiqueta} | Intervención: ${plan.intervencion === "nueva" ? "Carrera nueva" : "Actualización y rediseño"} | Instrumento: ${getInstrumentoReferencia(plan)}`;
+      ws.getCell("A2").font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF475569" } };
+      ws.getCell("A2").alignment = { horizontal: "left", vertical: "middle" };
+      ws.getRow(2).height = 18;
 
-  const buffer = await wb.xlsx.writeBuffer();
-  const blob = new Blob(
-    [buffer],
-    { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }
-  );
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Control_Evidencias_${anio.anio}_${plan.codigo || "Plan"}.xlsx`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("Archivo Excel (.XLSX) generado.", "ok");
-}
+      ws.addRow([]);
+
+      const headers = [
+        "Año",
+        "Carrera / Plan",
+        "Indicador",
+        "Código",
+        "Evidencia y Acción Vinculada",
+        "Responsable",
+        "Fecha Límite",
+        "Archivo PDF",
+        "Estado"
+      ];
+
+      const headerRow = ws.getRow(4);
+      headerRow.values = headers;
+      headerRow.height = 24;
+
+      headerRow.eachCell(cell => {
+        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FF0F3D6E" }
+        };
+        cell.alignment = {
+          horizontal: "center",
+          vertical: "middle",
+          wrapText: true
+        };
+        cell.border = {
+          top: { style: "thin", color: { argb: "FF0F3D6E" } },
+          bottom: { style: "thin", color: { argb: "FF0F3D6E" } },
+          left: { style: "thin", color: { argb: "FFCBD5E1" } },
+          right: { style: "thin", color: { argb: "FFCBD5E1" } }
+        };
+      });
+
+      rows.forEach((r, idx) => {
+        const estadoEfectivo = obtenerEstadoEfectivo(r);
+        const row = ws.addRow([
+          anio.anio,
+          plan.nombre,
+          `Indicador ${r.indicadorNumero}`,
+          r.codigo || "",
+          r.titulo || "",
+          r.responsable || "",
+          r.fechaEntrega || "",
+          r.nombreArchivoPdf || "Sin PDF",
+          etiquetaEstadoEfectivo(r)
+        ]);
+
+        const zebraFill = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
+
+        row.eachCell((cell, colNumber) => {
+          cell.font = { name: "Calibri", size: 10, bold: colNumber === 4, color: { argb: "FF0F172A" } };
+          cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: zebraFill }
+          };
+          cell.border = {
+            top: { style: "thin", color: { argb: "FFCBD5E1" } },
+            bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
+            left: { style: "thin", color: { argb: "FFCBD5E1" } },
+            right: { style: "thin", color: { argb: "FFCBD5E1" } }
+          };
+
+          if (colNumber === 1 || colNumber === 3 || colNumber === 4 || colNumber === 7 || colNumber === 9) {
+            cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+          } else {
+            cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
+          }
+
+          if (colNumber === 9) {
+            if (estadoEfectivo === "listo") {
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDCFCE7" } };
+              cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF15803D" } };
+            } else if (estadoEfectivo === "en_proceso") {
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0EEFB" } };
+              cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF0F3D6E" } };
+            } else if (estadoEfectivo === "retraso") {
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEE2E2" } };
+              cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFB91C1C" } };
+            } else {
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
+              cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFB45309" } };
+            }
+          }
+        });
+
+        const textoLargo = Math.max(String(r.titulo || "").length, String(plan.nombre || "").length);
+        const lineasEstimadas = Math.max(1, Math.ceil(textoLargo / 38));
+        row.height = Math.max(20, lineasEstimadas * 15);
+      });
+
+      ws.columns = [
+        { width: 8 },
+        { width: 24 },
+        { width: 13 },
+        { width: 13 },
+        { width: 42 },
+        { width: 20 },
+        { width: 13 },
+        { width: 22 },
+        { width: 14 }
+      ];
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob(
+        [buffer],
+        { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Control_Evidencias_${anio.anio}_${plan.codigo || "Plan"}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Archivo Excel (.XLSX) generado.", "ok");
+    }
 
     async function exportarEstructuraZip() {
       if (!esRolAdmin()) {
@@ -2782,7 +2915,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
       for (const r of rows) {
         const ind = INDICADORES_GUIA.find(i => i.numero === Number(r.indicadorNumero)) || INDICADORES_GUIA[0];
         const subDir = `${baseFolder}/${ind.codigoCat}_Categoria_${ind.categoria.replace(/[^\w\-]+/g, "_")}/Indicador_${r.indicadorNumero}`;
-        indiceLines.push(`[Indicador ${r.indicadorNumero}] ${r.codigo || ""} - ${r.titulo} | Estado: ${r.estado} | PDF: ${r.nombreArchivoPdf || "No adjunto"}`);
+        indiceLines.push(`[Indicador ${r.indicadorNumero}] ${r.codigo || ""} - ${r.titulo} | Estado: ${etiquetaEstadoEfectivo(r)} | PDF: ${r.nombreArchivoPdf || "No adjunto"}`);
 
         let binarioAgregado = false;
         if (state.pdfBinaries[r.id]) {
