@@ -382,6 +382,16 @@
     .toast.ok { background: var(--ok); }
     .toast.err { background: var(--err); }
     .toast.info { background: var(--primary); }
+    #tab-indicadores .nowrap-col {
+  white-space: nowrap;
+}
+
+#tab-indicadores .col-pdf-narrow {
+  max-width: 150px;
+  width: 150px;
+  word-break: break-word;
+  font-size: 0.78rem;
+}
   </style>
 </head>
 <body>
@@ -543,17 +553,17 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>Código</th>
-                <th>Acciones asociadas a la evidencia</th>
-                <th>Responsable asignado</th>
-                <th>Fecha límite de presentación</th>
-                <th>Evidencia PDF</th>
-                <th>Estado</th>
-                <th>Actualizado</th>
-                <th>Operaciones</th>
-              </tr>
-            </thead>
+                <tr>
+                  <th class="nowrap-col">Código</th>
+                  <th>Acciones asociadas a la evidencia</th>
+                  <th>Responsable asignado</th>
+                  <th class="nowrap-col">Fecha límite de presentación</th>
+                  <th class="col-pdf-narrow">Evidencia PDF</th>
+                  <th class="nowrap-col">Estado</th>
+                  <th class="nowrap-col">Actualizado</th>
+                  <th class="nowrap-col">Operaciones</th>
+                </tr>
+              </thead>
             <tbody id="tbody-acciones-indicador"></tbody>
           </table>
         </div>
@@ -1678,17 +1688,17 @@
 
       tbody.innerHTML = rows.map(act => `
         <tr>
-          <td class="mono"><strong>${act.codigo || "—"}</strong></td>
+          <td class="mono nowrap-col"><strong>${act.codigo || "—"}</strong></td>
           <td>
             <strong>${act.titulo}</strong>
             ${act.notas ? `<div class="hint">${act.notas}</div>` : ""}
           </td>
           <td>${act.responsable || '<span class="text-muted">No asignado</span>'}</td>
-          <td>${act.fechaEntrega || '<span class="text-muted">No definida</span>'}</td>
-          <td>${act.nombreArchivoPdf ? `<span class="mono">${act.nombreArchivoPdf}</span>` : '<span class="text-muted">Sin PDF</span>'}</td>
-          <td><span class="badge st-${act.estado}">${etiquetaEstado(act.estado)}</span></td>
-          <td class="mono">${act.actualizadoEn || "—"}</td>
-          <td>
+          <td class="nowrap-col">${act.fechaEntrega || '<span class="text-muted">No definida</span>'}</td>
+          <td class="col-pdf-narrow">${act.nombreArchivoPdf ? `<span class="mono">${act.nombreArchivoPdf}</span>` : '<span class="text-muted">Sin PDF</span>'}</td>
+          <td class="nowrap-col"><span class="badge st-${act.estado}">${etiquetaEstado(act.estado)}</span></td>
+          <td class="mono nowrap-col">${act.actualizadoEn || "—"}</td>
+          <td class="nowrap-col">
             <button class="btn-outline btn-sm" onclick="abrirModalEvidencia('${act.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
             <button class="btn-danger btn-sm" onclick="eliminarEvidencia('${act.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Eliminar</button>
           </td>
