@@ -476,7 +476,6 @@
                 <th rowspan="2">CATEGORÍA</th>
                 <th rowspan="2">INDICADOR</th>
                 <th rowspan="2">INSTRUMENTO DE REFERENCIA</th>
-                <th rowspan="2">ACTIVIDADES / ACCIONES</th>
                 <th rowspan="2">RESPONSABLES</th>
                 <th colspan="3" style="text-align:center; border-bottom:1px solid var(--border-strong);">ESTADO DE LAS EVIDENCIAS ASOCIADAS</th>
                 <th rowspan="2">ACCIÓN</th>
@@ -1561,7 +1560,7 @@
       const tbodyRes = document.getElementById("tbody-resumen-indicadores");
       tbodyRes.innerHTML = "";
       if (!aplicablesList.length) {
-        tbodyRes.innerHTML = `<tr><td colspan="8" class="text-muted">No hay indicadores aplicables para el filtro actual.</td></tr>`;
+        tbodyRes.innerHTML = `<tr><td colspan="7" class="text-muted">No hay indicadores aplicables para el filtro actual.</td></tr>`;
       } else {
         aplicablesList.forEach(ind => {
           const rowsInd = evidenciasContexto.filter(e => Number(e.indicadorNumero) === ind.numero);
@@ -1577,7 +1576,6 @@
               <div class="ind-desc-sub">${ind.enunciado}</div>
             </td>
             <td>${instDet}</td>
-            <td><strong>${rowsInd.length}</strong> evidencia(s)</td>
             <td>${respList.length ? respList.join(", ") : '<span class="text-muted">Sin asignar</span>'}</td>
             <td style="text-align:center;">${cPend}</td>
             <td style="text-align:center;">${cProc}</td>
@@ -1659,7 +1657,7 @@
 
       const tbody = document.getElementById("tbody-acciones-indicador");
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-muted">No hay evidencias ni acciones asociadas registradas para este indicador en el contexto actual.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-muted">No hay evidencias ni acciones asociadas registradas para este indicador en el contexto actual.</td></tr>`;
         return;
       }
 
