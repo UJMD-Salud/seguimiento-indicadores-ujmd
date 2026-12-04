@@ -391,7 +391,26 @@
   width: 150px;
   word-break: break-word;
   font-size: 0.78rem;
+  
 }
+/* Mantener en una sola fila Código, Fecha límite, Estado y Actualizado en Módulo 3 */
+#tab-actividades .nowrap-col {
+  white-space: nowrap;
+}
+
+/* Reducir el ancho de Archivo PDF en Módulo 3 */
+#tab-actividades .col-pdf-narrow {
+  max-width: 145px;
+  width: 145px;
+  word-break: break-word;
+  font-size: 0.78rem;
+}
+
+/* Ajuste opcional si deseas aligerar un poco Evidencias y acciones asociadas */
+#tab-actividades .col-evidencia-compact {
+  max-width: 280px;
+}
+    
   </style>
 </head>
 <body>
@@ -581,14 +600,14 @@
             <thead>
               <tr>
                 <th>Indicador</th>
-                <th>Código</th>
-                <th>Evidencia y acciones asociadas</th>
+                <th class="nowrap-col">Código</th>
+                <th class="col-evidencia-compact">Evidencias y acciones asociadas</th>
                 <th>Responsable</th>
-                <th>Fecha límite</th>
-                <th>Archivo PDF</th>
-                <th>Estado</th>
-                <th>Actualizado</th>
-                <th>Acciones</th>
+                <th class="nowrap-col">Fecha límite</th>
+                <th class="col-pdf-narrow">Archivo PDF</th>
+                <th class="nowrap-col">Estado</th>
+                <th class="nowrap-col">Actualizado</th>
+                <th class="nowrap-col">Acciones</th>
               </tr>
             </thead>
             <tbody id="tbody-actividades"></tbody>
@@ -1717,17 +1736,17 @@
       tbody.innerHTML = lista.map(r => `
         <tr>
           <td>Indicador ${r.indicadorNumero}</td>
-          <td class="mono"><strong>${r.codigo || "—"}</strong></td>
-          <td>
+          <td class="mono nowrap-col"><strong>${r.codigo || "—"}</strong></td>
+          <td class="col-evidencia-compact">
             <strong>${r.titulo}</strong>
             ${r.notas ? `<div class="hint">${r.notas}</div>` : ""}
           </td>
           <td>${r.responsable || "—"}</td>
-          <td>${r.fechaEntrega || "—"}</td>
-          <td>${r.nombreArchivoPdf ? `<span class="mono">${r.nombreArchivoPdf}</span>` : "Sin PDF"}</td>
-          <td><span class="badge st-${r.estado}">${etiquetaEstado(r.estado)}</span></td>
-          <td class="mono">${r.actualizadoEn || "—"}</td>
-          <td>
+          <td class="nowrap-col">${r.fechaEntrega || "—"}</td>
+          <td class="col-pdf-narrow">${r.nombreArchivoPdf ? `<span class="mono">${r.nombreArchivoPdf}</span>` : "Sin PDF"}</td>
+          <td class="nowrap-col"><span class="badge st-${r.estado}">${etiquetaEstado(r.estado)}</span></td>
+          <td class="mono nowrap-col">${r.actualizadoEn || "—"}</td>
+          <td class="nowrap-col">
             <button class="btn-outline btn-sm" onclick="abrirModalEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Editar</button>
             <button class="btn-danger btn-sm" onclick="eliminarEvidencia('${r.id}')" ${(!puedeEditar() || anio?.cerrado) ? "disabled" : ""}>Eliminar</button>
           </td>
