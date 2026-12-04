@@ -708,6 +708,39 @@ th.sortable-th:hover {
           <h3>Registro y Seguimiento de Actividades / Evidencias</h3>
           <button id="btn-nueva-actividad" class="btn-primary" onclick="abrirModalEvidencia(null)">+ Nueva evidencia</button>
         </div>
+        <div class="table-toolbar" data-table-key="actividades">
+  <div class="table-toolbar-group">
+    <button type="button" class="btn-outline btn-sm btn-filter-pending" onclick="toggleFiltroPendientes('actividades')">
+      Solo pendientes
+    </button>
+    <select id="filter-estado-actividades" onchange="actualizarControlTabla('actividades', 'estado', this.value)">
+      <option value="">Todos los estados</option>
+      <option value="pendiente">Pendiente</option>
+      <option value="en_proceso">En proceso</option>
+      <option value="listo">Listo</option>
+    </select>
+    <input
+      type="text"
+      id="filter-texto-actividades"
+      placeholder="Buscar indicador, código, evidencia o responsable..."
+      oninput="actualizarControlTabla('actividades', 'texto', this.value)"
+    />
+  </div>
+  <div class="table-toolbar-group">
+    <select id="sort-campo-actividades" onchange="actualizarControlTabla('actividades', 'sortField', this.value)">
+      <option value="">Ordenar por...</option>
+      <option value="indicadorNumero">Indicador</option>
+      <option value="codigo">Código</option>
+      <option value="estado">Estado (Pendientes primero)</option>
+      <option value="fechaEntrega">Fecha límite</option>
+      <option value="actualizadoEn">Actualizado</option>
+      <option value="responsable">Responsable</option>
+    </select>
+    <button type="button" class="btn-outline btn-sm" id="sort-dir-actividades" onclick="alternarDireccionOrden('actividades')">
+      Asc ↑
+    </button>
+  </div>
+</div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1224,6 +1257,105 @@ th.sortable-th:hover {
       const r = state.sessionUser?.rol;
       return r === "admin_informacion" || r === "disenador_sistema" || r === "usuario_estandar";
     }
+
+    const tableControls = {
+  resumen: { estado: "", texto: "", sortField: "", sortDir: "asc" },
+  indicador: { estado: "", texto: "", sortField: "", sortDir: "asc" },
+  actividades: { estado: "", texto: "", sortField: "", sortDir: "asc" }
+};
+
+const pesoEstado = {
+  pendiente: 1,
+  en_proceso: 2,
+  listo: 3
+};
+
+function reRenderizarTablaPorClave(key) {
+  if (key === "resumen" && typeof renderTodo === "function") {
+    renderTodo();
+  } else if (key === "indicador" && typeof renderDetalleIndicador === "function") {
+    renderDetalleIndicador();
+  } else if (key === "actividades" && typeof renderTablaActividades === "function") {
+    const anio = getAnioSeleccionado();
+    const plan = getPlanSeleccionado();
+    const catFiltro = document.getElementById("sel-categoria")?.value || "todas";
+    const aplicablesList = getIndicadoresAplicables(plan).filter(i => catFiltro === "todas" || i.codigoCat === catFiltro);
+    const numsSet = new Set(aplicablesList.map(i => i.numero));
+    const evidenciasContexto = state.actividades.filter(a =>
+      (!anio || String(a.anioId) === String(anio.id)) &&
+      (!plan || String(a.planId) === String(plan.id))
+    );
+    renderTablaActividades(evidenciasContexto.filter(a => numsSet.has(Number(a.indicadorNumero))));
+  }
+}
+
+function actualizarControlTabla(key, prop, value) {
+  if (!tableControls[key]) return;
+  tableControls[key][prop] = value;
+
+  const btnPend = document.querySelector(`.table-toolbar[data-table-key="${key}"] .btn-filter-pending`);
+  if (btnPend && prop === "estado") {
+    btnPend.classList.toggle("active", value === "pendiente");
+  }
+  reRenderizarTablaPorClave(key);
+}
+
+function toggleFiltroPendientes(key) {
+  const actual = tableControls[key]?.estado || "";
+  const siguiente = actual === "pendiente" ? "" : "pendiente";
+  const sel = document.getElementById(`filter-estado-${key}`); if (sel) sel.value = siguiente; actualizarControlTabla(key, "estado", siguiente); }  function alternarDireccionOrden(key) { if (!tableControls[key]) return; tableControls[key].sortDir = tableControls[key].sortDir === "asc" ? "desc" : "asc"; const btn = document.getElementById(`sort-dir-${key}`);
+  if (btn) {
+    btn.textContent = tableControls[key].sortDir === "asc" ? "Asc ↑" : "Desc ↓";
+  }
+  reRenderizarTablaPorClave(key);
+}
+
+function aplicarFiltroYOrden(items, key, getSearchText) {
+  const cfg = tableControls[key];
+  if (!cfg || !Array.isArray(items)) return items || [];
+
+  let resultado = items.filter(item => {
+    if (cfg.estado) {
+      if (key === "resumen") {
+        if (cfg.estado === "pendiente" && Number(item.pendientes || 0) <= 0) return false;
+        if (cfg.estado === "en_proceso" && Number(item.proceso || 0) <= 0) return false;
+        if (cfg.estado === "listo" && Number(item.listo || 0) <= 0) return false;
+      } else {
+        const est = String(item.estado || "").toLowerCase();
+        if (est !== cfg.estado.toLowerCase()) return false;
+      }
+    }
+
+    if (cfg.texto && cfg.texto.trim() !== "") {
+      const q = cfg.texto.trim().toLowerCase();
+      const haystack = typeof getSearchText === "function"
+        ? String(getSearchText(item) || "").toLowerCase()
+        : JSON.stringify(item).toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+
+    return true;
+  });
+
+  if (cfg.sortField) {
+    const dir = cfg.sortDir === "desc" ? -1 : 1;
+    resultado = [...resultado].sort((a, b) => {
+      if (cfg.sortField === "estado") {
+        const pa = pesoEstado[String(a.estado || "").toLowerCase()] || 99;
+        const pb = pesoEstado[String(b.estado || "").toLowerCase()] || 99;
+        return (pa - pb) * dir;
+      }
+      const va = a[cfg.sortField];
+      const vb = b[cfg.sortField];
+      if (typeof va === "number" && typeof vb === "number") {
+        return (va - vb) * dir;
+      }
+      return String(va ?? "").localeCompare(String(vb ?? ""), "es", { numeric: true }) * dir;
+    });
+  }
+
+  return resultado;
+}
 
     function guardarRespaldoLocal() {
       try {
@@ -1871,12 +2003,18 @@ th.sortable-th:hover {
     function renderTablaActividades(lista) {
       const anio = getAnioSeleccionado();
       const tbody = document.getElementById("tbody-actividades");
-      if (!lista.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="text-muted">No hay evidencias registradas para este año y carrera.</td></tr>`;
+      const listaFiltrada = aplicarFiltroYOrden(
+        lista,
+        "actividades",
+        r => `Indicador ${r.indicadorNumero} ${r.codigo || ""} ${r.titulo || ""} ${r.notas || ""} ${r.responsable || ""} ${r.nombreArchivoPdf || ""} ${etiquetaEstado(r.estado)}`
+      );
+
+      if (!listaFiltrada.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-muted">No hay evidencias que coincidan con el filtro para este año y carrera.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = lista.map(r => `
+      tbody.innerHTML = listaFiltrada.map(r => `
         <tr>
           <td>Indicador ${r.indicadorNumero}</td>
           <td class="mono nowrap-col"><strong>${r.codigo || "—"}</strong></td>
