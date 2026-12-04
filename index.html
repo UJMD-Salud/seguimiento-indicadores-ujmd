@@ -1821,7 +1821,7 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
           : "Año abierto: registro, edición y carga de evidencias PDF habilitadas.";
         planLine.textContent = `${plan.facultad} · Código: ${plan.codigo}`;
         alcanceBox.innerHTML = `
-          <strong>Regla de intervención aplicada:</strong> Para <strong>${plan.nombre}</strong> (${plan.intervencion === "nueva" ? "Carrera Nueva" : "Actualización y Rediseño"}), los indicadores vigentes son <strong>${numsAllStr}</strong>, tomando como instrumento base el <strong>${instDet}</strong>.
+          <strong>Regla de intervención aplicada:</strong> Para <strong>${plan.nombre}</strong> (${plan.intervencion === "nueva" ? "Carrera Nueva" : "Actualización y Rediseño"}), los indicadores vigentes son <strong>${numsAllStr}</strong>, tomando como instrumento base el(la) : <strong>${instDet}</strong>.
         `;
       }
 
