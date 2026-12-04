@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d6e'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23ffffff' font-family='Segoe UI, Arial, sans-serif' font-size='22' font-weight='700'%3EUJMD%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -792,7 +793,7 @@ th.sortable-th:hover {
         <p class="text-muted">Genera la estructura jerárquica por Año / Carrera / Categoría / Indicador con índice de evidencias (.ZIP) y reporte de control (.CSV).</p>
         <div class="flex-between" style="justify-content:flex-start; margin-bottom:14px;">
           <button id="btn-export-zip" class="btn-primary" onclick="exportarEstructuraZip()">Exportar estructura (.ZIP)</button>
-          <button id="btn-export-csv" class="btn-outline" onclick="exportarIndiceCsv()">Exportar control (.CSV)</button>
+          <button id="btn-export-xlsx" class="btn-outline" onclick="exportarControlExcel()">Exportar control (.XLSX)</button>
         </div>
         <div id="export-preview" class="guide-box"></div>
       </div>
@@ -2580,40 +2581,179 @@ function aplicarFiltroYOrden(items, key, getSearchText) {
       `;
     }
 
-    function exportarIndiceCsv() {
-      const anio = getAnioSeleccionado();
-      const plan = getPlanSeleccionado();
-      if (!anio || !plan) {
-        showToast("Seleccione año y carrera antes de exportar.", "err");
-        return;
-      }
-      const rows = state.actividades.filter(a => String(a.anioId) === String(anio.id) && String(a.planId) === String(plan.id));
-      const headers = ["Anio", "Carrera", "Indicador", "Codigo_Evidencia", "Evidencia_Accion", "Responsable", "Fecha_Limite", "PDF", "Estado"];
-      const lines = [headers.join(",")];
-      rows.forEach(r => {
-        const vals = [
-          anio.anio,
-          plan.nombre,
-          `Indicador ${r.indicadorNumero}`,
-          r.codigo || "",
-          r.titulo || "",
-          r.responsable || "",
-          r.fechaEntrega || "",
-          r.nombreArchivoPdf || "",
-          r.estado || ""
-        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
-        lines.push(vals.join(","));
-      });
+    async function exportarControlExcel() {
+  const anio = getAnioSeleccionado();
+  const plan = getPlanSeleccionado();
+  if (!anio || !plan) {
+    showToast("Seleccione año y carrera antes de exportar.", "err");
+    return;
+  }
+  if (!window.ExcelJS) {
+    showToast("No se cargó la librería ExcelJS. Verifique su conexión a internet.", "err");
+    return;
+  }
 
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Control_Evidencias_${anio.anio}_${plan.codigo || "Plan"}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Archivo .CSV generado.", "ok");
+  const rows = state.actividades.filter(
+    a => String(a.anioId) === String(anio.id) && String(a.planId) === String(plan.id)
+  );
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "Sistema de Seguimiento de Indicadores - UJMD";
+  wb.created = new Date();
+
+  const ws = wb.addWorksheet("Control Evidencias", {
+    views: [{ state: "frozen", ySplit: 4 }],
+    pageSetup: {
+      paperSize: 1,          // Carta (Letter)
+      orientation: "landscape",
+      fitToPage: true,
+      fitToWidth: 1,         // Todo el ancho en 1 página horizontal
+      fitToHeight: 0,        // Alto automático según cantidad de filas
+      margins: {
+        left: 0.4,
+        right: 0.4,
+        top: 0.5,
+        bottom: 0.5,
+        header: 0.2,
+        footer: 0.2
+      }
     }
+  });
+
+  // Encabezado informativo superior
+  ws.mergeCells("A1:I1");
+  ws.getCell("A1").value = `CONTROL DE EVIDENCIAS Y ACCIONES — ${plan.nombre} (${anio.anio})`;
+  ws.getCell("A1").font = { name: "Calibri", size: 12, bold: true, color: { argb: "FF0F3D6E" } };
+  ws.getCell("A1").alignment = { horizontal: "left", vertical: "middle" };
+  ws.getRow(1).height = 22;
+
+  ws.mergeCells("A2:I2");
+  ws.getCell("A2").value = `Ciclo: ${anio.etiqueta} | Intervención: ${plan.intervencion === "nueva" ? "Carrera nueva" : "Actualización y rediseño"} | Instrumento: ${getInstrumentoReferencia(plan)}`;
+  ws.getCell("A2").font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF475569" } };
+  ws.getCell("A2").alignment = { horizontal: "left", vertical: "middle" };
+  ws.getRow(2).height = 18;
+
+  ws.addRow([]);
+
+  const headers = [
+    "Año",
+    "Carrera / Plan",
+    "Indicador",
+    "Código",
+    "Evidencia y Acción Vinculada",
+    "Responsable",
+    "Fecha Límite",
+    "Archivo PDF",
+    "Estado"
+  ];
+
+  const headerRow = ws.getRow(4);
+  headerRow.values = headers;
+  headerRow.height = 24;
+
+  headerRow.eachCell(cell => {
+    cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+    cell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF0F3D6E" }
+    };
+    cell.alignment = {
+      horizontal: "center",
+      vertical: "middle",
+      wrapText: true
+    };
+    cell.border = {
+      top: { style: "thin", color: { argb: "FF0F3D6E" } },
+      bottom: { style: "thin", color: { argb: "FF0F3D6E" } },
+      left: { style: "thin", color: { argb: "FFCBD5E1" } },
+      right: { style: "thin", color: { argb: "FFCBD5E1" } }
+    };
+  });
+
+  // Filas de datos
+  rows.forEach((r, idx) => {
+    const row = ws.addRow([
+      anio.anio,
+      plan.nombre,
+      `Indicador ${r.indicadorNumero}`,
+      r.codigo || "",
+      r.titulo || "",
+      r.responsable || "",
+      r.fechaEntrega || "",
+      r.nombreArchivoPdf || "Sin PDF",
+      etiquetaEstado(r.estado)
+    ]);
+
+    const zebraFill = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
+    const estadoNorm = normalizarEstadoEvidencia(r.estado);
+
+    row.eachCell((cell, colNumber) => {
+      cell.font = { name: "Calibri", size: 10, bold: colNumber === 4, color: { argb: "FF0F172A" } };
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: zebraFill }
+      };
+      cell.border = {
+        top: { style: "thin", color: { argb: "FFCBD5E1" } },
+        bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
+        left: { style: "thin", color: { argb: "FFCBD5E1" } },
+        right: { style: "thin", color: { argb: "FFCBD5E1" } }
+      };
+
+      if (colNumber === 1 || colNumber === 3 || colNumber === 4 || colNumber === 7 || colNumber === 9) {
+        cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      } else {
+        cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
+      }
+
+      if (colNumber === 9) {
+        if (estadoNorm === "listo") {
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDCFCE7" } };
+          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF15803D" } };
+        } else if (estadoNorm === "en_proceso") {
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0EEFB" } };
+          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF0F3D6E" } };
+        } else {
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
+          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFB45309" } };
+        }
+      }
+    });
+
+    // Altura estimada según longitud del texto para que no se corte
+    const textoLargo = Math.max(String(r.titulo || "").length, String(plan.nombre || "").length);
+    const lineasEstimadas = Math.max(1, Math.ceil(textoLargo / 38));
+    row.height = Math.max(20, lineasEstimadas * 15);
+  });
+
+  // Anchos pensados para caber cómodamente en hoja carta horizontal
+  ws.columns = [
+    { width: 8 },   // Año
+    { width: 24 },  // Carrera
+    { width: 13 },  // Indicador
+    { width: 13 },  // Código
+    { width: 42 },  // Evidencia y Acción
+    { width: 20 },  // Responsable
+    { width: 13 },  // Fecha Límite
+    { width: 22 },  // Archivo PDF
+    { width: 13 }   // Estado
+  ];
+
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob(
+    [buffer],
+    { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }
+  );
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Control_Evidencias_${anio.anio}_${plan.codigo || "Plan"}.xlsx`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Archivo Excel (.XLSX) generado.", "ok");
+}
 
     async function exportarEstructuraZip() {
       if (!esRolAdmin()) {
